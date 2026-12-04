@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   metadataBase: new URL('https://dmiyc.com'),
   title: {
     default: 'DMIYC · Precios Reales de Vivienda en Madrid por Barrio',
-    template: '%s | DMIYC · Precios Madrid',
+    template: '%s | DMIYC',
   },
   description: 'Consulta precios de cierre de alquiler, compra, venta y rentabilidad en los 131 barrios y 21 distritos de Madrid con datos reales y series oficiales.',
   keywords: [

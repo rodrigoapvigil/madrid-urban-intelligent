@@ -36,7 +36,7 @@ export default function MethodologyPage() {
           <section className="methodology-gallery" aria-labelledby="methodology-gallery-title">
             <div className="methodology-gallery__intro">
               <p className="editorial-page__eyebrow">La anatomía del proyecto</p>
-              <h2 id="methodology-gallery-title">Nueve pasos, una misma trazabilidad.</h2>
+              <h1 id="methodology-gallery-title">Nueve pasos, una misma trazabilidad.</h1>
               <p>Cada imagen representa una pieza concreta del recorrido: desde la fuente pública hasta una respuesta contextualizada de AMBI.</p>
             </div>
             <MethodologySequence assets={METHODOLOGY_ASSETS} phases={METHODOLOGY_PHASES} />
