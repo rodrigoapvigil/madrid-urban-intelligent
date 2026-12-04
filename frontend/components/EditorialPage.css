@@ -544,11 +544,11 @@ body:has(.editorial-page--methodology) {
 .editorial-page.editorial-page--methodology .editorial-page__actions a:not(.editorial-page__button) { color: #00F0FF; }
 
 .methodology-anatomy img { width: 115%; max-width: none; margin-left: -7.5%; }
-.methodology-step__art img { width: 140%; max-width: none; margin-left: -20%; }
+.methodology-step__art img { width: 100%; max-width: 100%; margin-left: 0; }
 
 @media (max-width: 640px) {
   .methodology-anatomy img { width: 128%; margin-left: -14%; }
-  .methodology-step__art img { width: 132%; margin-left: -16%; }
+  .methodology-step__art img { width: 100%; margin-left: 0; }
 }
 
 /* Legal and project pages use light text on the shared midnight background. */

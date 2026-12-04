@@ -47,7 +47,7 @@ export function MethodologySequence({ assets, phases }: MethodologySequenceProps
               return (
                         <figure className={`methodology-step methodology-step--${slug} ${index % 2 === 1 ? 'is-reversed' : ''}`} key={slug}>
                   <div className="methodology-step__art">
-                    <img src={`/assets/methodology/${slug}.svg`} alt={description} loading="eager" width="640" height="420" />
+                    <img src={`/assets/methodology/${slug}.webp`} alt={description} loading="eager" width="1200" height="896" />
                   </div>
                   <figcaption className="methodology-step__copy">
                     <span className="methodology-step__index">{String(index + 1).padStart(2, '0')}</span>
