@@ -55,6 +55,9 @@ export default function DistritoSeoPage({ params }: Props) {
   const sortedVenta = [...barrios].filter((b) => b.venta_m2 !== null).sort((a, b) => (b.venta_m2 ?? 0) - (a.venta_m2 ?? 0));
   const topBarrio = sortedVenta[0] ?? null;
   const lowBarrio = sortedVenta[sortedVenta.length - 1] ?? null;
+  const isVallecas = distrito.slug === 'puente-de-vallecas' || distrito.slug === 'villa-de-vallecas';
+  const puenteVallecas = territories.distritos.find((d) => d.slug === 'puente-de-vallecas');
+  const villaVallecas = territories.distritos.find((d) => d.slug === 'villa-de-vallecas');
 
   const faqItems = [
     {
@@ -155,6 +158,35 @@ export default function DistritoSeoPage({ params }: Props) {
                 </tbody>
               </table>
             </div>
+          </section>
+
+          {isVallecas && puenteVallecas && villaVallecas && (
+            <section className="editorial-page__section">
+              <h2>¿Cuál es el precio del metro cuadrado en Vallecas: Puente de Vallecas o Villa de Vallecas?</h2>
+              <p>
+                En el corte de {distrito.periodo} de DMIYC, el metro cuadrado en Vallecas cuesta {fmt(puenteVallecas.venta_m2, ' €/m²')} en compra y {fmt(puenteVallecas.alquiler_m2, ' €/m²/mes')} en alquiler en Puente de Vallecas ({puenteVallecas.rentabilidad_bruta_pct} % de rentabilidad bruta), frente a {fmt(villaVallecas.venta_m2, ' €/m²')} en compra y {fmt(villaVallecas.alquiler_m2, ' €/m²/mes')} en alquiler en Villa de Vallecas ({villaVallecas.rentabilidad_bruta_pct} % de rentabilidad).
+              </p>
+              <ul>
+                <li>
+                  <strong><Link href="/madrid/distrito/puente-de-vallecas">Puente de Vallecas</Link> (mayor rentabilidad):</strong> Más asequible en compra ({fmt(puenteVallecas.venta_m2, ' €/m²')}) con alquileres más tensionados ({fmt(puenteVallecas.alquiler_m2, ' €/m²/mes')}), destacando <Link href="/madrid/barrio/numancia">Numancia</Link> y <Link href="/madrid/barrio/entrevias">Entrevías</Link> como extremos.
+                </li>
+                <li>
+                  <strong><Link href="/madrid/distrito/villa-de-vallecas">Villa de Vallecas</Link> (vivienda más reciente):</strong> Precio medio de compra de {fmt(villaVallecas.venta_m2, ' €/m²')}, impulsado por <Link href="/madrid/barrio/ensanche-de-vallecas">Ensanche de Vallecas</Link> frente al <Link href="/madrid/barrio/casco-historico-de-vallecas">Casco Histórico de Vallecas</Link>.
+                </li>
+              </ul>
+            </section>
+          )}
+
+          <section className="editorial-page__section">
+            <h2>¿Cuánto vale mi piso en {distrito.nombre} y cómo calcularlo con datos reales?</h2>
+            <p>
+              Según los datos consolidados de DMIYC ({distrito.periodo}), un piso medio de 80 m² en {distrito.nombre} se sitúa en torno a {compra80 ? `${compra80.toLocaleString('es-ES')} €` : 'sin muestra suficiente'} en compraventa ({fmt(distrito.venta_m2, ' €/m²')}) y {alquiler80 ? `${alquiler80.toLocaleString('es-ES')} €/mes` : 'sin muestra suficiente'} en alquiler ({fmt(distrito.alquiler_m2, ' €/m²/mes')}), aunque el valor real cambia según el barrio concreto del distrito.
+            </p>
+            <ul>
+              <li><strong>1. Ubica tu barrio:</strong> Dentro de {distrito.nombre}, {topBarrio ? <>la referencia más alta en compra corresponde a <Link href={`/madrid/barrio/${topBarrio.slug}`}>{topBarrio.nombre}</Link> ({fmt(topBarrio.venta_m2, ' €/m²')})</> : 'puedes revisar cada barrio en la tabla superior'}{lowBarrio && topBarrio && lowBarrio.cod_barrio !== topBarrio.cod_barrio ? <> y la más contenida a <Link href={`/madrid/barrio/${lowBarrio.slug}`}>{lowBarrio.nombre}</Link> ({fmt(lowBarrio.venta_m2, ' €/m²')})</> : ''}.</li>
+              <li><strong>2. Ajusta por características propias:</strong> El €/m² es una referencia estadística de zona; el precio final depende de estado de conservación, altura, ascensor, luminosidad, garaje o terraza.</li>
+              <li><strong>3. Contrasta tu cifra antes de negociar:</strong> Introduce el importe y la superficie en <Link href="/madrid/veredicto">Comprobar un precio (Veredicto)</Link> para verificar si queda por encima o por debajo de los cierres de {distrito.nombre}. Para hipoteca o herencia, solicita una tasación oficial homologada.</li>
+            </ul>
           </section>
 
           <section className="editorial-page__section">

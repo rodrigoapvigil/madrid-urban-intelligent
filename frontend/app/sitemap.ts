@@ -9,6 +9,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: 'https://dmiyc.com/madrid/veredicto', changeFrequency: 'monthly', priority: 0.8 },
     { url: 'https://dmiyc.com/metodologia', changeFrequency: 'monthly', priority: 0.7 },
     { url: 'https://dmiyc.com/sobre-el-proyecto', changeFrequency: 'monthly', priority: 0.6 },
+    { url: 'https://dmiyc.com/preguntas-frecuentes', changeFrequency: 'monthly', priority: 0.75 },
     { url: 'https://dmiyc.com/madrid/chat', changeFrequency: 'monthly', priority: 0.5 },
     { url: 'https://dmiyc.com/contacto', changeFrequency: 'yearly', priority: 0.3 },
   ];

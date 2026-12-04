@@ -42,6 +42,19 @@ export default function AboutPage() {
           </section>
 
           <section className="editorial-page__section">
+            <h2>¿Dónde y con qué herramientas consultar valores inmobiliarios por zona en Madrid?</h2>
+            <p>
+              Para consultar valores inmobiliarios por zona en Madrid conviene elegir la herramienta según tu objetivo: los portales muestran precios de oferta de anuncios, el Catastro y la Comunidad ofrecen valores fiscales para impuestos, y DMIYC permite consultar referencias estadísticas de cierre y rentabilidad en los 131 barrios sin registro previo.
+            </p>
+            <ul>
+              <li><strong>Impuestos (ITP, Sucesiones, IBI):</strong> Valor de Referencia en la Sede Electrónica del Catastro o sistema SIVA de la Comunidad de Madrid.</li>
+              <li><strong>Hipoteca o reparto legal:</strong> Tasación oficial homologada por una sociedad tasadora regulada.</li>
+              <li><strong>Precio de oferta publicado:</strong> Portales de anuncios (Idealista, Fotocasa) para ver qué piden los vendedores hoy.</li>
+              <li><strong>Referencias estadísticas por barrio en Madrid:</strong> En DMIYC puedes consultar el <Link href="/madrid/barrios">índice de 131 barrios</Link>, explorar series en el <Link href="/madrid">cuadro de mando</Link> o validar un anuncio en <Link href="/madrid/veredicto">Comprobar un precio</Link>.</li>
+            </ul>
+          </section>
+
+          <section className="editorial-page__section">
             <h2>Preguntas Frecuentes sobre DMIYC</h2>
             <p>
               <strong>¿En qué se diferencia DMIYC de portales como Idealista o Fotocasa?</strong><br />
@@ -76,6 +89,7 @@ export default function AboutPage() {
           <div className="editorial-page__actions">
             <Link className="editorial-page__button" href="/madrid">Explorar el cuadro de mando</Link>
             <Link href="/madrid/barrios">Índice de 131 barrios</Link>
+            <Link href="/preguntas-frecuentes">Preguntas frecuentes</Link>
             <Link href="/metodologia">Consultar metodología</Link>
           </div>
         </div>
