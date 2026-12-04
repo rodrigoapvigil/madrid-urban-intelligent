@@ -64,7 +64,6 @@ export default function MethodologyPage() {
                 <p>En la validación temporal de 2026, el error absoluto medio fue 472,68 €/m² en venta (MAPE 9,33 %) y 1,12 €/m² en alquiler (MAPE 5,24 %). La muestra y el periodo limitan la precisión: una estimación estadística no es una tasación ni garantiza precios futuros.</p>
               </article>
             </div>
-            <p className="editorial-page__note">Los valores proyectados parten de observaciones oficiales hasta junio de 2026. No sustituimos datos ausentes por medias de otras zonas y no presentamos las proyecciones como datos observados.</p>
           </section>
 
           <section className="editorial-page__section">
