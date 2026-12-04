@@ -317,6 +317,7 @@ export function SiteHeader({
               <div className="mi-mobile-drawer__secondary-links">
                 <Link href="/metodologia" onClick={() => setIsMobileMenuOpen(false)}>Metodología</Link>
                 <Link href="/sobre-el-proyecto" onClick={() => setIsMobileMenuOpen(false)}>Sobre el proyecto</Link>
+                <Link href="/preguntas-frecuentes" onClick={() => setIsMobileMenuOpen(false)}>Preguntas frecuentes</Link>
                 <Link href="/contacto" onClick={() => setIsMobileMenuOpen(false)}>Contacto</Link>
                 <Link href="/privacidad" onClick={() => setIsMobileMenuOpen(false)}>Privacidad</Link>
                 <Link href="/aviso-legal" onClick={() => setIsMobileMenuOpen(false)}>Aviso legal</Link>
@@ -369,6 +370,7 @@ export function SiteFooter() {
             <Link href="/madrid/veredicto">{PRICE_ANALYSIS_LABEL.toLocaleUpperCase('es-ES')}</Link>
             <Link href="/metodologia">METODOLOGÍA</Link>
             <Link href="/sobre-el-proyecto">SOBRE EL PROYECTO</Link>
+            <Link href="/preguntas-frecuentes">PREGUNTAS FRECUENTES</Link>
             <Link href="/contacto">CONTACTO</Link>
             <Link href="/privacidad">PRIVACIDAD</Link>
             <Link href="/aviso-legal">AVISO LEGAL</Link>

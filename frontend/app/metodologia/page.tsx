@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { MethodologySequence } from '../../components/MethodologySequence';
 import { SiteFooter, SiteHeader } from '../../components/SiteChrome';
 import '../editorial.css';
@@ -64,18 +63,6 @@ export default function MethodologyPage() {
                 <p>En la validación temporal de 2026, el error absoluto medio fue 472,68 €/m² en venta (MAPE 9,33 %) y 1,12 €/m² en alquiler (MAPE 5,24 %). La muestra y el periodo limitan la precisión: una estimación estadística no es una tasación ni garantiza precios futuros.</p>
               </article>
             </div>
-          </section>
-
-          <section className="editorial-page__section">
-            <h2>¿Dónde consultar el cuadro de precios del Ayuntamiento de Madrid?</h2>
-            <p>
-              Si buscas el cuadro de precios de construcción y obra pública del Ayuntamiento de Madrid, se descarga gratis en el portal municipal madrid.es en formato Presto, BC3 o PDF; si buscas precios reales de cierre de vivienda por barrio, puedes consultarlos directamente en el cuadro de mando y el índice territorial de DMIYC.
-            </p>
-            <ul>
-              <li><strong>Cuadro de Precios de Edificación y Urbanización (madrid.es):</strong> Base técnica para proyectos de obra municipal y presupuestos de construcción, complementada por la Base de Precios de la Construcción de la Comunidad de Madrid.</li>
-              <li><strong>Series de operaciones de vivienda (DMIYC):</strong> Datos abiertos del Ayuntamiento de Madrid, Comunidad de Madrid e INE agregados por mes, distrito y barrio hasta junio de 2026.</li>
-              <li><strong>Consulta directa sin descargas técnicas:</strong> Explora el <Link href="/madrid/barrios">índice de los 131 barrios y 21 distritos</Link> o abre el <Link href="/madrid">cuadro de mando interactivo</Link>.</li>
-            </ul>
           </section>
         </div>
       </main>

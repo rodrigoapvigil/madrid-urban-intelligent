@@ -593,6 +593,17 @@ body:has(.editorial-page--methodology) {
 }
 .editorial-page__table-wrap { overflow-x: auto; margin: 20px 0; border: 1px solid rgba(186, 204, 214, .2); border-radius: 12px; }
 .editorial-page__table { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.6; color: #FFFFFF; }
+.editorial-page p,
+.editorial-page li {
+  text-align: justify;
+}
+.editorial-page .editorial-page__eyebrow {
+  text-align: left;
+}
+.editorial-page__table td,
+.editorial-page__table th {
+  text-align: left;
+}
 .editorial-page__table th { padding: 10px 12px; border-bottom: 1px solid rgba(186, 204, 214, .3); color: #FFFFFF; text-align: left; }
 .editorial-page__table td { padding: 10px 12px; border-bottom: 1px solid rgba(186, 204, 214, .14); color: #FFFFFF; }
 .editorial-page__table tr:last-child td { border-bottom: 0; }
