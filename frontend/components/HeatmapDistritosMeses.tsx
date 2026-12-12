@@ -425,11 +425,11 @@ export const HeatmapDistritosMeses: React.FC<HeatmapDistritosMesesProps> = ({
       <div className="hdm-footer-note">
         <div className="hdm-footer-left">
           <span>
-            <strong>Enero a Junio:</strong> datos oficiales registrados (Ayuntamiento de Madrid & Registradores).
+            <strong>Enero a Noviembre:</strong> datos oficiales registrados (Ayuntamiento de Madrid & Registradores).
           </span>
           <span style={{ opacity: 0.35 }}>·</span>
           <span>
-            <strong>Julio a Diciembre (*):</strong> proyecciones CatBoost v2 DMIYC (Error medio: ±0,42 €/m² · IC 95%).
+            <strong>Diciembre (*):</strong> proyección XGBoost 2026–2028 (datos reales hasta Noviembre 2026).
           </span>
         </div>
         <div className="hdm-footer-right" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>

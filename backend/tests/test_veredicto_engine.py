@@ -39,8 +39,8 @@ def test_evaluar_inmueble_barato():
 
 
 def test_evaluar_inmueble_en_linea():
-    # En Goya a 10.000 €/m2 (~ -3.75% de 10.390) debe ser EN_LINEA
-    res = evaluar_inmueble(precio=800000, metros=80, zona_str="Goya", operacion="Venta")
+    # En Goya a ~11.100 €/m2 (en línea con 11.104 €/m2 de Nov 2026) debe ser EN_LINEA
+    res = evaluar_inmueble(precio=888000, metros=80, zona_str="Goya", operacion="Venta")
     assert isinstance(res, VeredictoResponse)
     assert res.estado == "EN_LINEA"
     assert -8.0 <= res.desviacion_pct_barrio <= 8.0
