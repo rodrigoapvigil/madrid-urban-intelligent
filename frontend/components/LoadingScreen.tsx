@@ -94,7 +94,7 @@ export default function LoadingScreen({
             phase = "Calibrando telemetría y algoritmos de mercado…";
           } else if (elapsed >= 1400) {
             target = 70 + ((elapsed - 1400) / 800) * 15;
-            phase = "16.779 registros auditados sincronizados.";
+            phase = "12.684 registros auditados sincronizados.";
           } else if (elapsed >= 850) {
             target = 50 + ((elapsed - 850) / 550) * 20;
             phase = "Cargando registros auditados (Colegio de Registradores)…";
@@ -198,9 +198,9 @@ export default function LoadingScreen({
                   <small>Detalle micro-zona</small>
                 </div>
                 <div className="dmiyc-ls__telemetry-item dmiyc-ls__telemetry-item--dual">
-                  <strong>16.779</strong>
+                  <strong>12.684</strong>
                   <span>Registros analizados</span>
-                  <small className="dmiyc-ls__telemetry-subnote">10.794 compraventas · 5.985 fianzas</small>
+                  <small className="dmiyc-ls__telemetry-subnote">6.722 compraventas · 5.962 alquileres</small>
                 </div>
                 <div className="dmiyc-ls__telemetry-item">
                   <strong>3,49 M</strong>
