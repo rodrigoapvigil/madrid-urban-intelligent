@@ -166,7 +166,7 @@ export default function MadridLanding() {
           ¿De dónde sale cada cifra? <span>Datos oficiales de cierre, cero especulación.</span>
         </p>
 
-        {/* MÓDULO 3A: Escala y rigor analítico (16.779 transacciones oficiales) */}
+        {/* MÓDULO 3A: Escala y rigor analítico (19.559 registros totales) */}
         <section className="mi-scale" id="impacto" aria-labelledby="mi-scale-title">
           <div className="mi-wrap">
             <div className="mi-scale__heading">
@@ -178,8 +178,8 @@ export default function MadridLanding() {
               <article className="mi-scale__stat mi-scale__stat--volume">
                 <span className="mi-scale__stat-label">REGISTROS ANALÍTICOS</span>
                 <div className="mi-scale__stat-bottom">
-                  <strong className="mi-scale__stat-number"><StatCounter end={16779} /></strong>
-                  <small className="mi-scale__stat-desc">10.794 transacciones oficiales de cierre y 5.985 estimaciones auditadas.</small>
+                  <strong className="mi-scale__stat-number"><StatCounter end={19559} /></strong>
+                  <small className="mi-scale__stat-desc">12.684 registros oficiales hasta nov. 2026 y 6.875 proyecciones XGBoost.</small>
                 </div>
               </article>
 

@@ -78,14 +78,14 @@ export const TrustTelemetryBadge: React.FC<TrustTelemetryBadgeProps> = ({
               <span className="v2-telemetry-item__label">
                 <Database size={11} aria-hidden="true" /> Registros analizados
               </span>
-              <strong className="v2-telemetry-item__val">16.779 observaciones</strong>
+              <strong className="v2-telemetry-item__val">19.559 observaciones</strong>
             </div>
 
             <div className="v2-telemetry-item">
               <span className="v2-telemetry-item__label">
                 <Calendar size={11} aria-hidden="true" /> Última actualización
               </span>
-              <strong className="v2-telemetry-item__val">15 / 11 / 2026</strong>
+              <strong className="v2-telemetry-item__val">14 / 12 / 2026</strong>
             </div>
 
             <div className="v2-telemetry-item">
