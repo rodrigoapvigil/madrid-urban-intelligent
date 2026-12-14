@@ -335,7 +335,7 @@ export const HeatmapDistritosMeses: React.FC<HeatmapDistritosMesesProps> = ({
                     className={`hdm-th hdm-th-month ${isSelected ? 'is-selected' : ''} ${isEstimated ? 'is-estimated' : ''}`}
                     title={
                       isEstimated
-                        ? `${MONTH_NAMES[i]}: Estimación predictiva DMIYC (CatBoost v2)`
+                        ? `${MONTH_NAMES[i]}: Estimación predictiva DMIYC (XGBoost)`
                         : `${MONTH_NAMES[i]}: Registro oficial Ayto. Madrid y Registradores`
                     }
                   >
@@ -378,7 +378,7 @@ export const HeatmapDistritosMeses: React.FC<HeatmapDistritosMesesProps> = ({
                       const errorMargin = profileId === 'inversion' ? 0.3 : Math.max(0.42, Number((val * 0.032).toFixed(2)));
                       const minVal = Math.max(0, val - errorMargin);
                       const maxVal = val + errorMargin;
-                      tooltipText = `✦ MODELO PREDICTIVO DMIYC\n${row.zona} · ${MONTH_NAMES[i]} ${year}: ${formatted} (${unitLabel})\n• Rango estimado (IC 95%): ${formatCellDisplay(minVal, profileId)} – ${formatCellDisplay(maxVal, profileId)}\n• Algoritmo: CatBoost v2 calibrado sobre estacionalidad municipal\n• Precisión: Error medio absoluto ±0,42 €/m² (±3,2%)`;
+                      tooltipText = `✦ MODELO PREDICTIVO DMIYC\n${row.zona} · ${MONTH_NAMES[i]} ${year}: ${formatted} (${unitLabel})\n• Rango estimado (IC 95%): ${formatCellDisplay(minVal, profileId)} – ${formatCellDisplay(maxVal, profileId)}\n• Algoritmo: XGBoost calibrado sobre estacionalidad municipal (hasta Nov 2026)\n• Precisión test ciego: Error medio 0,25 €/m² alquiler (1,26%) · 47,9 €/m² venta (0,87%)`;
                     } else {
                       tooltipText = `✓ DATO OFICIAL REGISTRADO\n${row.zona} · ${MONTH_NAMES[i]} ${year}: ${formatted} (${unitLabel})\nFuente: Registro oficial del Ayuntamiento de Madrid y Colegio de Registradores`;
                     }

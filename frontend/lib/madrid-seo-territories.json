@@ -1,215 +1,215 @@
 {
-  "updated_at": "2026-11-26",
-  "source_period": "2026-06",
+  "updated_at": "2026-12-14",
+  "source_period": "2026-11",
   "distritos": [
     {
       "cod_distrito": 1,
       "nombre": "Centro",
       "slug": "centro",
-      "alquiler_m2": 26.87,
-      "venta_m2": 7636.0,
-      "rentabilidad_bruta_pct": 4.22,
-      "periodo": "2026-06",
+      "alquiler_m2": 26.71,
+      "venta_m2": 7838.0,
+      "rentabilidad_bruta_pct": 4.09,
+      "periodo": "2026-11",
       "barrios_count": 6
     },
     {
       "cod_distrito": 2,
       "nombre": "Arganzuela",
       "slug": "arganzuela",
-      "alquiler_m2": 22.58,
-      "venta_m2": 6389.0,
-      "rentabilidad_bruta_pct": 4.24,
-      "periodo": "2026-06",
+      "alquiler_m2": 22.17,
+      "venta_m2": 6373.0,
+      "rentabilidad_bruta_pct": 4.17,
+      "periodo": "2026-11",
       "barrios_count": 7
     },
     {
       "cod_distrito": 3,
       "nombre": "Retiro",
       "slug": "retiro",
-      "alquiler_m2": 24.37,
-      "venta_m2": 7655.0,
-      "rentabilidad_bruta_pct": 3.82,
-      "periodo": "2026-06",
+      "alquiler_m2": 23.72,
+      "venta_m2": 8315.0,
+      "rentabilidad_bruta_pct": 3.42,
+      "periodo": "2026-11",
       "barrios_count": 6
     },
     {
       "cod_distrito": 4,
       "nombre": "Salamanca",
       "slug": "salamanca",
-      "alquiler_m2": 28.77,
-      "venta_m2": 9988.0,
-      "rentabilidad_bruta_pct": 3.46,
-      "periodo": "2026-06",
+      "alquiler_m2": 28.35,
+      "venta_m2": 10825.0,
+      "rentabilidad_bruta_pct": 3.14,
+      "periodo": "2026-11",
       "barrios_count": 6
     },
     {
       "cod_distrito": 5,
       "nombre": "Chamartín",
       "slug": "chamartin",
-      "alquiler_m2": 23.37,
-      "venta_m2": 8150.0,
-      "rentabilidad_bruta_pct": 3.44,
-      "periodo": "2026-06",
+      "alquiler_m2": 23.67,
+      "venta_m2": 8173.0,
+      "rentabilidad_bruta_pct": 3.48,
+      "periodo": "2026-11",
       "barrios_count": 6
     },
     {
       "cod_distrito": 6,
       "nombre": "Tetuán",
       "slug": "tetuan",
-      "alquiler_m2": 23.31,
-      "venta_m2": 6147.0,
-      "rentabilidad_bruta_pct": 4.55,
-      "periodo": "2026-06",
+      "alquiler_m2": 23.05,
+      "venta_m2": 6173.0,
+      "rentabilidad_bruta_pct": 4.48,
+      "periodo": "2026-11",
       "barrios_count": 6
     },
     {
       "cod_distrito": 7,
       "nombre": "Chamberí",
       "slug": "chamberi",
-      "alquiler_m2": 26.37,
-      "venta_m2": 8971.0,
-      "rentabilidad_bruta_pct": 3.53,
-      "periodo": "2026-06",
+      "alquiler_m2": 26.53,
+      "venta_m2": 9072.0,
+      "rentabilidad_bruta_pct": 3.51,
+      "periodo": "2026-11",
       "barrios_count": 6
     },
     {
       "cod_distrito": 8,
       "nombre": "Fuencarral - El Pardo",
       "slug": "fuencarral-el-pardo",
-      "alquiler_m2": 18.3,
-      "venta_m2": 5485.0,
-      "rentabilidad_bruta_pct": 4.0,
-      "periodo": "2026-06",
+      "alquiler_m2": 19.13,
+      "venta_m2": 5621.0,
+      "rentabilidad_bruta_pct": 4.08,
+      "periodo": "2026-11",
       "barrios_count": 8
     },
     {
       "cod_distrito": 9,
       "nombre": "Moncloa - Aravaca",
       "slug": "moncloa-aravaca",
-      "alquiler_m2": 22.18,
-      "venta_m2": 6293.0,
-      "rentabilidad_bruta_pct": 4.23,
-      "periodo": "2026-06",
+      "alquiler_m2": 21.6,
+      "venta_m2": 6394.0,
+      "rentabilidad_bruta_pct": 4.05,
+      "periodo": "2026-11",
       "barrios_count": 7
     },
     {
       "cod_distrito": 10,
       "nombre": "Latina",
       "slug": "latina",
-      "alquiler_m2": 18.46,
-      "venta_m2": 3932.0,
-      "rentabilidad_bruta_pct": 5.63,
-      "periodo": "2026-06",
+      "alquiler_m2": 19.19,
+      "venta_m2": 4004.0,
+      "rentabilidad_bruta_pct": 5.75,
+      "periodo": "2026-11",
       "barrios_count": 7
     },
     {
       "cod_distrito": 11,
       "nombre": "Carabanchel",
       "slug": "carabanchel",
-      "alquiler_m2": 18.38,
-      "venta_m2": 3790.0,
-      "rentabilidad_bruta_pct": 5.82,
-      "periodo": "2026-06",
+      "alquiler_m2": 19.23,
+      "venta_m2": 3898.0,
+      "rentabilidad_bruta_pct": 5.92,
+      "periodo": "2026-11",
       "barrios_count": 7
     },
     {
       "cod_distrito": 12,
       "nombre": "Usera",
       "slug": "usera",
-      "alquiler_m2": 19.67,
-      "venta_m2": 3603.0,
-      "rentabilidad_bruta_pct": 6.55,
-      "periodo": "2026-06",
+      "alquiler_m2": 20.22,
+      "venta_m2": 3656.0,
+      "rentabilidad_bruta_pct": 6.64,
+      "periodo": "2026-11",
       "barrios_count": 7
     },
     {
       "cod_distrito": 13,
       "nombre": "Puente de Vallecas",
       "slug": "puente-de-vallecas",
-      "alquiler_m2": 19.92,
-      "venta_m2": 3391.0,
-      "rentabilidad_bruta_pct": 7.05,
-      "periodo": "2026-06",
+      "alquiler_m2": 19.96,
+      "venta_m2": 3568.0,
+      "rentabilidad_bruta_pct": 6.71,
+      "periodo": "2026-11",
       "barrios_count": 6
     },
     {
       "cod_distrito": 14,
       "nombre": "Moratalaz",
       "slug": "moratalaz",
-      "alquiler_m2": 17.14,
-      "venta_m2": 4607.0,
-      "rentabilidad_bruta_pct": 4.46,
-      "periodo": "2026-06",
+      "alquiler_m2": 18.39,
+      "venta_m2": 4476.0,
+      "rentabilidad_bruta_pct": 4.93,
+      "periodo": "2026-11",
       "barrios_count": 6
     },
     {
       "cod_distrito": 15,
       "nombre": "Ciudad Lineal",
       "slug": "ciudad-lineal",
-      "alquiler_m2": 19.7,
-      "venta_m2": 5174.0,
-      "rentabilidad_bruta_pct": 4.57,
-      "periodo": "2026-06",
+      "alquiler_m2": 20.19,
+      "venta_m2": 5243.0,
+      "rentabilidad_bruta_pct": 4.62,
+      "periodo": "2026-11",
       "barrios_count": 9
     },
     {
       "cod_distrito": 16,
       "nombre": "Hortaleza",
       "slug": "hortaleza",
-      "alquiler_m2": 18.51,
-      "venta_m2": 5431.0,
-      "rentabilidad_bruta_pct": 4.09,
-      "periodo": "2026-06",
+      "alquiler_m2": 19.88,
+      "venta_m2": 5472.0,
+      "rentabilidad_bruta_pct": 4.36,
+      "periodo": "2026-11",
       "barrios_count": 6
     },
     {
       "cod_distrito": 17,
       "nombre": "Villaverde",
       "slug": "villaverde",
-      "alquiler_m2": 17.6,
-      "venta_m2": 3210.0,
-      "rentabilidad_bruta_pct": 6.58,
-      "periodo": "2026-06",
+      "alquiler_m2": 17.65,
+      "venta_m2": 3392.0,
+      "rentabilidad_bruta_pct": 6.24,
+      "periodo": "2026-11",
       "barrios_count": 5
     },
     {
       "cod_distrito": 18,
       "nombre": "Villa de Vallecas",
       "slug": "villa-de-vallecas",
-      "alquiler_m2": 17.85,
-      "venta_m2": 3829.0,
-      "rentabilidad_bruta_pct": 5.59,
-      "periodo": "2026-06",
+      "alquiler_m2": 17.36,
+      "venta_m2": 3860.0,
+      "rentabilidad_bruta_pct": 5.4,
+      "periodo": "2026-11",
       "barrios_count": 3
     },
     {
       "cod_distrito": 19,
       "nombre": "Vicálvaro",
       "slug": "vicalvaro",
-      "alquiler_m2": 16.79,
-      "venta_m2": 3999.0,
-      "rentabilidad_bruta_pct": 5.04,
-      "periodo": "2026-06",
+      "alquiler_m2": 17.66,
+      "venta_m2": 4107.0,
+      "rentabilidad_bruta_pct": 5.16,
+      "periodo": "2026-11",
       "barrios_count": 4
     },
     {
       "cod_distrito": 20,
       "nombre": "San Blas - Canillejas",
       "slug": "san-blas-canillejas",
-      "alquiler_m2": 17.84,
-      "venta_m2": 4030.0,
-      "rentabilidad_bruta_pct": 5.31,
-      "periodo": "2026-06",
+      "alquiler_m2": 18.13,
+      "venta_m2": 4200.0,
+      "rentabilidad_bruta_pct": 5.18,
+      "periodo": "2026-11",
       "barrios_count": 8
     },
     {
       "cod_distrito": 21,
       "nombre": "Barajas",
       "slug": "barajas",
-      "alquiler_m2": 17.06,
-      "venta_m2": 5111.0,
-      "rentabilidad_bruta_pct": 4.01,
-      "periodo": "2026-06",
+      "alquiler_m2": 18.12,
+      "venta_m2": 5112.0,
+      "rentabilidad_bruta_pct": 4.25,
+      "periodo": "2026-11",
       "barrios_count": 5
     }
   ],
@@ -221,10 +221,10 @@
       "cod_distrito": 1,
       "distrito": "Centro",
       "distrito_slug": "centro",
-      "alquiler_m2": 25.72,
-      "venta_m2": 7601.0,
-      "rentabilidad_bruta_pct": 4.06,
-      "periodo": "2026-06"
+      "alquiler_m2": 25.0,
+      "venta_m2": 7366.0,
+      "rentabilidad_bruta_pct": 4.07,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 12,
@@ -233,10 +233,10 @@
       "cod_distrito": 1,
       "distrito": "Centro",
       "distrito_slug": "centro",
-      "alquiler_m2": 25.89,
-      "venta_m2": 6346.0,
-      "rentabilidad_bruta_pct": 4.9,
-      "periodo": "2026-06"
+      "alquiler_m2": 25.7,
+      "venta_m2": 6224.0,
+      "rentabilidad_bruta_pct": 4.96,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 13,
@@ -245,10 +245,10 @@
       "cod_distrito": 1,
       "distrito": "Centro",
       "distrito_slug": "centro",
-      "alquiler_m2": 26.43,
-      "venta_m2": 8035.0,
-      "rentabilidad_bruta_pct": 3.95,
-      "periodo": "2026-06"
+      "alquiler_m2": 27.0,
+      "venta_m2": 8814.0,
+      "rentabilidad_bruta_pct": 3.68,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 14,
@@ -257,10 +257,10 @@
       "cod_distrito": 1,
       "distrito": "Centro",
       "distrito_slug": "centro",
-      "alquiler_m2": 29.55,
-      "venta_m2": 9471.0,
-      "rentabilidad_bruta_pct": 3.74,
-      "periodo": "2026-06"
+      "alquiler_m2": 28.9,
+      "venta_m2": 10000.0,
+      "rentabilidad_bruta_pct": 3.47,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 15,
@@ -269,10 +269,10 @@
       "cod_distrito": 1,
       "distrito": "Centro",
       "distrito_slug": "centro",
-      "alquiler_m2": 27.48,
-      "venta_m2": 7879.0,
-      "rentabilidad_bruta_pct": 4.19,
-      "periodo": "2026-06"
+      "alquiler_m2": 27.3,
+      "venta_m2": 7941.0,
+      "rentabilidad_bruta_pct": 4.13,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 16,
@@ -281,10 +281,10 @@
       "cod_distrito": 1,
       "distrito": "Centro",
       "distrito_slug": "centro",
-      "alquiler_m2": 26.07,
-      "venta_m2": 7924.0,
-      "rentabilidad_bruta_pct": 3.95,
-      "periodo": "2026-06"
+      "alquiler_m2": 26.0,
+      "venta_m2": 7848.0,
+      "rentabilidad_bruta_pct": 3.98,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 21,
@@ -293,10 +293,10 @@
       "cod_distrito": 2,
       "distrito": "Arganzuela",
       "distrito_slug": "arganzuela",
-      "alquiler_m2": 22.08,
-      "venta_m2": 6429.0,
-      "rentabilidad_bruta_pct": 4.12,
-      "periodo": "2026-06"
+      "alquiler_m2": 21.9,
+      "venta_m2": 6559.0,
+      "rentabilidad_bruta_pct": 4.01,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 22,
@@ -305,10 +305,10 @@
       "cod_distrito": 2,
       "distrito": "Arganzuela",
       "distrito_slug": "arganzuela",
-      "alquiler_m2": 22.64,
-      "venta_m2": 6460.0,
-      "rentabilidad_bruta_pct": 4.21,
-      "periodo": "2026-06"
+      "alquiler_m2": 21.9,
+      "venta_m2": 6305.0,
+      "rentabilidad_bruta_pct": 4.17,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 23,
@@ -317,10 +317,10 @@
       "cod_distrito": 2,
       "distrito": "Arganzuela",
       "distrito_slug": "arganzuela",
-      "alquiler_m2": 22.45,
-      "venta_m2": 6037.0,
-      "rentabilidad_bruta_pct": 4.46,
-      "periodo": "2026-06"
+      "alquiler_m2": 22.9,
+      "venta_m2": 5774.0,
+      "rentabilidad_bruta_pct": 4.76,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 24,
@@ -329,10 +329,10 @@
       "cod_distrito": 2,
       "distrito": "Arganzuela",
       "distrito_slug": "arganzuela",
-      "alquiler_m2": 20.4,
-      "venta_m2": 6688.0,
-      "rentabilidad_bruta_pct": 3.66,
-      "periodo": "2026-06"
+      "alquiler_m2": 20.0,
+      "venta_m2": 6781.0,
+      "rentabilidad_bruta_pct": 3.54,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 25,
@@ -341,10 +341,10 @@
       "cod_distrito": 2,
       "distrito": "Arganzuela",
       "distrito_slug": "arganzuela",
-      "alquiler_m2": 23.79,
-      "venta_m2": 6443.0,
-      "rentabilidad_bruta_pct": 4.43,
-      "periodo": "2026-06"
+      "alquiler_m2": 22.5,
+      "venta_m2": 6335.0,
+      "rentabilidad_bruta_pct": 4.26,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 26,
@@ -353,10 +353,10 @@
       "cod_distrito": 2,
       "distrito": "Arganzuela",
       "distrito_slug": "arganzuela",
-      "alquiler_m2": 23.26,
-      "venta_m2": 6304.0,
-      "rentabilidad_bruta_pct": 4.43,
-      "periodo": "2026-06"
+      "alquiler_m2": 22.9,
+      "venta_m2": 6538.0,
+      "rentabilidad_bruta_pct": 4.2,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 27,
@@ -377,10 +377,10 @@
       "cod_distrito": 3,
       "distrito": "Retiro",
       "distrito_slug": "retiro",
-      "alquiler_m2": 22.22,
-      "venta_m2": 6721.0,
-      "rentabilidad_bruta_pct": 3.97,
-      "periodo": "2026-06"
+      "alquiler_m2": 21.8,
+      "venta_m2": 6908.0,
+      "rentabilidad_bruta_pct": 3.79,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 32,
@@ -389,10 +389,10 @@
       "cod_distrito": 3,
       "distrito": "Retiro",
       "distrito_slug": "retiro",
-      "alquiler_m2": 20.78,
-      "venta_m2": 6343.0,
-      "rentabilidad_bruta_pct": 3.93,
-      "periodo": "2026-06"
+      "alquiler_m2": 20.7,
+      "venta_m2": 6197.0,
+      "rentabilidad_bruta_pct": 4.01,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 33,
@@ -401,10 +401,10 @@
       "cod_distrito": 3,
       "distrito": "Retiro",
       "distrito_slug": "retiro",
-      "alquiler_m2": 21.77,
-      "venta_m2": 6701.0,
-      "rentabilidad_bruta_pct": 3.9,
-      "periodo": "2026-06"
+      "alquiler_m2": 20.6,
+      "venta_m2": 6667.0,
+      "rentabilidad_bruta_pct": 3.71,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 34,
@@ -413,10 +413,10 @@
       "cod_distrito": 3,
       "distrito": "Retiro",
       "distrito_slug": "retiro",
-      "alquiler_m2": 27.0,
-      "venta_m2": 9504.0,
-      "rentabilidad_bruta_pct": 3.41,
-      "periodo": "2026-06"
+      "alquiler_m2": 25.7,
+      "venta_m2": 9754.0,
+      "rentabilidad_bruta_pct": 3.16,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 35,
@@ -425,10 +425,10 @@
       "cod_distrito": 3,
       "distrito": "Retiro",
       "distrito_slug": "retiro",
-      "alquiler_m2": 26.08,
-      "venta_m2": 7980.0,
-      "rentabilidad_bruta_pct": 3.92,
-      "periodo": "2026-06"
+      "alquiler_m2": 28.0,
+      "venta_m2": 11834.0,
+      "rentabilidad_bruta_pct": 2.84,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 36,
@@ -437,10 +437,10 @@
       "cod_distrito": 3,
       "distrito": "Retiro",
       "distrito_slug": "retiro",
-      "alquiler_m2": 23.64,
-      "venta_m2": 7568.0,
-      "rentabilidad_bruta_pct": 3.75,
-      "periodo": "2026-06"
+      "alquiler_m2": 22.5,
+      "venta_m2": 8218.0,
+      "rentabilidad_bruta_pct": 3.29,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 41,
@@ -449,10 +449,10 @@
       "cod_distrito": 4,
       "distrito": "Salamanca",
       "distrito_slug": "salamanca",
-      "alquiler_m2": 32.26,
-      "venta_m2": 11111.0,
-      "rentabilidad_bruta_pct": 3.48,
-      "periodo": "2026-06"
+      "alquiler_m2": 32.5,
+      "venta_m2": 14544.0,
+      "rentabilidad_bruta_pct": 2.68,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 42,
@@ -461,10 +461,10 @@
       "cod_distrito": 4,
       "distrito": "Salamanca",
       "distrito_slug": "salamanca",
-      "alquiler_m2": 29.33,
-      "venta_m2": 10390.0,
-      "rentabilidad_bruta_pct": 3.39,
-      "periodo": "2026-06"
+      "alquiler_m2": 28.7,
+      "venta_m2": 11104.0,
+      "rentabilidad_bruta_pct": 3.1,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 43,
@@ -473,10 +473,10 @@
       "cod_distrito": 4,
       "distrito": "Salamanca",
       "distrito_slug": "salamanca",
-      "alquiler_m2": 23.76,
-      "venta_m2": 7739.0,
-      "rentabilidad_bruta_pct": 3.68,
-      "periodo": "2026-06"
+      "alquiler_m2": 23.9,
+      "venta_m2": 7669.0,
+      "rentabilidad_bruta_pct": 3.74,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 44,
@@ -485,10 +485,10 @@
       "cod_distrito": 4,
       "distrito": "Salamanca",
       "distrito_slug": "salamanca",
-      "alquiler_m2": 24.68,
-      "venta_m2": 7268.0,
-      "rentabilidad_bruta_pct": 4.07,
-      "periodo": "2026-06"
+      "alquiler_m2": 24.4,
+      "venta_m2": 7269.0,
+      "rentabilidad_bruta_pct": 4.03,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 45,
@@ -497,10 +497,10 @@
       "cod_distrito": 4,
       "distrito": "Salamanca",
       "distrito_slug": "salamanca",
-      "alquiler_m2": 27.93,
-      "venta_m2": 10612.0,
-      "rentabilidad_bruta_pct": 3.16,
-      "periodo": "2026-06"
+      "alquiler_m2": 28.2,
+      "venta_m2": 10747.0,
+      "rentabilidad_bruta_pct": 3.15,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 46,
@@ -509,10 +509,10 @@
       "cod_distrito": 4,
       "distrito": "Salamanca",
       "distrito_slug": "salamanca",
-      "alquiler_m2": 30.0,
-      "venta_m2": 11093.0,
-      "rentabilidad_bruta_pct": 3.25,
-      "periodo": "2026-06"
+      "alquiler_m2": 29.1,
+      "venta_m2": 11908.0,
+      "rentabilidad_bruta_pct": 2.93,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 51,
@@ -521,10 +521,10 @@
       "cod_distrito": 5,
       "distrito": "Chamartín",
       "distrito_slug": "chamartin",
-      "alquiler_m2": 25.6,
-      "venta_m2": 9618.0,
-      "rentabilidad_bruta_pct": 3.19,
-      "periodo": "2026-06"
+      "alquiler_m2": 25.3,
+      "venta_m2": 9622.0,
+      "rentabilidad_bruta_pct": 3.16,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 52,
@@ -533,10 +533,10 @@
       "cod_distrito": 5,
       "distrito": "Chamartín",
       "distrito_slug": "chamartin",
-      "alquiler_m2": 22.99,
-      "venta_m2": 7502.0,
-      "rentabilidad_bruta_pct": 3.68,
-      "periodo": "2026-06"
+      "alquiler_m2": 23.1,
+      "venta_m2": 7181.0,
+      "rentabilidad_bruta_pct": 3.86,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 53,
@@ -545,10 +545,10 @@
       "cod_distrito": 5,
       "distrito": "Chamartín",
       "distrito_slug": "chamartin",
-      "alquiler_m2": 24.0,
-      "venta_m2": 7342.0,
-      "rentabilidad_bruta_pct": 3.92,
-      "periodo": "2026-06"
+      "alquiler_m2": 24.6,
+      "venta_m2": 7237.0,
+      "rentabilidad_bruta_pct": 4.08,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 54,
@@ -557,10 +557,10 @@
       "cod_distrito": 5,
       "distrito": "Chamartín",
       "distrito_slug": "chamartin",
-      "alquiler_m2": 24.04,
-      "venta_m2": 8622.0,
-      "rentabilidad_bruta_pct": 3.35,
-      "periodo": "2026-06"
+      "alquiler_m2": 23.8,
+      "venta_m2": 8551.0,
+      "rentabilidad_bruta_pct": 3.34,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 55,
@@ -569,10 +569,10 @@
       "cod_distrito": 5,
       "distrito": "Chamartín",
       "distrito_slug": "chamartin",
-      "alquiler_m2": 23.27,
-      "venta_m2": 8706.0,
-      "rentabilidad_bruta_pct": 3.21,
-      "periodo": "2026-06"
+      "alquiler_m2": 23.7,
+      "venta_m2": 8659.0,
+      "rentabilidad_bruta_pct": 3.28,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 56,
@@ -581,10 +581,10 @@
       "cod_distrito": 5,
       "distrito": "Chamartín",
       "distrito_slug": "chamartin",
-      "alquiler_m2": 20.55,
-      "venta_m2": 7117.0,
-      "rentabilidad_bruta_pct": 3.46,
-      "periodo": "2026-06"
+      "alquiler_m2": 21.5,
+      "venta_m2": 7189.0,
+      "rentabilidad_bruta_pct": 3.59,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 61,
@@ -593,10 +593,10 @@
       "cod_distrito": 6,
       "distrito": "Tetuán",
       "distrito_slug": "tetuan",
-      "alquiler_m2": 23.73,
-      "venta_m2": 5486.0,
-      "rentabilidad_bruta_pct": 5.19,
-      "periodo": "2026-06"
+      "alquiler_m2": 23.3,
+      "venta_m2": 5542.0,
+      "rentabilidad_bruta_pct": 5.05,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 62,
@@ -605,10 +605,10 @@
       "cod_distrito": 6,
       "distrito": "Tetuán",
       "distrito_slug": "tetuan",
-      "alquiler_m2": 24.36,
-      "venta_m2": 7286.0,
-      "rentabilidad_bruta_pct": 4.01,
-      "periodo": "2026-06"
+      "alquiler_m2": 24.0,
+      "venta_m2": 7094.0,
+      "rentabilidad_bruta_pct": 4.06,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 63,
@@ -617,10 +617,10 @@
       "cod_distrito": 6,
       "distrito": "Tetuán",
       "distrito_slug": "tetuan",
-      "alquiler_m2": 23.94,
-      "venta_m2": 7500.0,
-      "rentabilidad_bruta_pct": 3.83,
-      "periodo": "2026-06"
+      "alquiler_m2": 22.8,
+      "venta_m2": 7222.0,
+      "rentabilidad_bruta_pct": 3.79,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 64,
@@ -629,10 +629,10 @@
       "cod_distrito": 6,
       "distrito": "Tetuán",
       "distrito_slug": "tetuan",
-      "alquiler_m2": 23.5,
-      "venta_m2": 5164.0,
-      "rentabilidad_bruta_pct": 5.46,
-      "periodo": "2026-06"
+      "alquiler_m2": 23.4,
+      "venta_m2": 5562.0,
+      "rentabilidad_bruta_pct": 5.05,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 65,
@@ -641,10 +641,10 @@
       "cod_distrito": 6,
       "distrito": "Tetuán",
       "distrito_slug": "tetuan",
-      "alquiler_m2": 21.52,
-      "venta_m2": 5303.0,
-      "rentabilidad_bruta_pct": 4.87,
-      "periodo": "2026-06"
+      "alquiler_m2": 22.6,
+      "venta_m2": 5346.0,
+      "rentabilidad_bruta_pct": 5.07,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 66,
@@ -653,10 +653,10 @@
       "cod_distrito": 6,
       "distrito": "Tetuán",
       "distrito_slug": "tetuan",
-      "alquiler_m2": 21.67,
-      "venta_m2": 5368.0,
-      "rentabilidad_bruta_pct": 4.84,
-      "periodo": "2026-06"
+      "alquiler_m2": 21.8,
+      "venta_m2": 5330.0,
+      "rentabilidad_bruta_pct": 4.91,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 71,
@@ -665,10 +665,10 @@
       "cod_distrito": 7,
       "distrito": "Chamberí",
       "distrito_slug": "chamberi",
-      "alquiler_m2": 24.98,
-      "venta_m2": 8264.0,
-      "rentabilidad_bruta_pct": 3.63,
-      "periodo": "2026-06"
+      "alquiler_m2": 25.8,
+      "venta_m2": 7932.0,
+      "rentabilidad_bruta_pct": 3.9,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 72,
@@ -677,10 +677,10 @@
       "cod_distrito": 7,
       "distrito": "Chamberí",
       "distrito_slug": "chamberi",
-      "alquiler_m2": 25.0,
-      "venta_m2": 8512.0,
-      "rentabilidad_bruta_pct": 3.52,
-      "periodo": "2026-06"
+      "alquiler_m2": 26.0,
+      "venta_m2": 8177.0,
+      "rentabilidad_bruta_pct": 3.82,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 73,
@@ -689,10 +689,10 @@
       "cod_distrito": 7,
       "distrito": "Chamberí",
       "distrito_slug": "chamberi",
-      "alquiler_m2": 28.26,
-      "venta_m2": 9464.0,
-      "rentabilidad_bruta_pct": 3.58,
-      "periodo": "2026-06"
+      "alquiler_m2": 28.0,
+      "venta_m2": 9363.0,
+      "rentabilidad_bruta_pct": 3.59,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 74,
@@ -701,10 +701,10 @@
       "cod_distrito": 7,
       "distrito": "Chamberí",
       "distrito_slug": "chamberi",
-      "alquiler_m2": 28.89,
-      "venta_m2": 10582.0,
-      "rentabilidad_bruta_pct": 3.28,
-      "periodo": "2026-06"
+      "alquiler_m2": 28.3,
+      "venta_m2": 11049.0,
+      "rentabilidad_bruta_pct": 3.07,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 75,
@@ -713,10 +713,10 @@
       "cod_distrito": 7,
       "distrito": "Chamberí",
       "distrito_slug": "chamberi",
-      "alquiler_m2": 26.0,
-      "venta_m2": 8835.0,
-      "rentabilidad_bruta_pct": 3.53,
-      "periodo": "2026-06"
+      "alquiler_m2": 25.6,
+      "venta_m2": 8718.0,
+      "rentabilidad_bruta_pct": 3.52,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 76,
@@ -725,10 +725,10 @@
       "cod_distrito": 7,
       "distrito": "Chamberí",
       "distrito_slug": "chamberi",
-      "alquiler_m2": 23.68,
-      "venta_m2": 7952.0,
-      "rentabilidad_bruta_pct": 3.57,
-      "periodo": "2026-06"
+      "alquiler_m2": 24.0,
+      "venta_m2": 7838.0,
+      "rentabilidad_bruta_pct": 3.67,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 81,
@@ -749,10 +749,10 @@
       "cod_distrito": 8,
       "distrito": "Fuencarral - El Pardo",
       "distrito_slug": "fuencarral-el-pardo",
-      "alquiler_m2": null,
-      "venta_m2": null,
-      "rentabilidad_bruta_pct": null,
-      "periodo": "2026-06"
+      "alquiler_m2": 11.9,
+      "venta_m2": 5608.0,
+      "rentabilidad_bruta_pct": 2.55,
+      "periodo": "2026-07"
     },
     {
       "cod_barrio": 83,
@@ -761,10 +761,10 @@
       "cod_distrito": 8,
       "distrito": "Fuencarral - El Pardo",
       "distrito_slug": "fuencarral-el-pardo",
-      "alquiler_m2": 19.25,
-      "venta_m2": 5151.0,
-      "rentabilidad_bruta_pct": 4.48,
-      "periodo": "2026-06"
+      "alquiler_m2": 18.4,
+      "venta_m2": 5609.0,
+      "rentabilidad_bruta_pct": 3.94,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 84,
@@ -773,10 +773,10 @@
       "cod_distrito": 8,
       "distrito": "Fuencarral - El Pardo",
       "distrito_slug": "fuencarral-el-pardo",
-      "alquiler_m2": 20.83,
-      "venta_m2": 5536.0,
-      "rentabilidad_bruta_pct": 4.52,
-      "periodo": "2026-06"
+      "alquiler_m2": 21.3,
+      "venta_m2": 5667.0,
+      "rentabilidad_bruta_pct": 4.51,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 85,
@@ -785,10 +785,10 @@
       "cod_distrito": 8,
       "distrito": "Fuencarral - El Pardo",
       "distrito_slug": "fuencarral-el-pardo",
-      "alquiler_m2": 18.65,
-      "venta_m2": 5886.0,
-      "rentabilidad_bruta_pct": 3.8,
-      "periodo": "2026-06"
+      "alquiler_m2": 17.7,
+      "venta_m2": 5685.0,
+      "rentabilidad_bruta_pct": 3.74,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 86,
@@ -797,10 +797,10 @@
       "cod_distrito": 8,
       "distrito": "Fuencarral - El Pardo",
       "distrito_slug": "fuencarral-el-pardo",
-      "alquiler_m2": 18.13,
-      "venta_m2": 4955.0,
-      "rentabilidad_bruta_pct": 4.39,
-      "periodo": "2026-06"
+      "alquiler_m2": 19.21,
+      "venta_m2": 5090.0,
+      "rentabilidad_bruta_pct": 4.53,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 87,
@@ -809,10 +809,10 @@
       "cod_distrito": 8,
       "distrito": "Fuencarral - El Pardo",
       "distrito_slug": "fuencarral-el-pardo",
-      "alquiler_m2": 18.44,
-      "venta_m2": 6435.0,
-      "rentabilidad_bruta_pct": 3.44,
-      "periodo": "2026-06"
+      "alquiler_m2": 17.9,
+      "venta_m2": 6556.0,
+      "rentabilidad_bruta_pct": 3.28,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 88,
@@ -821,10 +821,10 @@
       "cod_distrito": 8,
       "distrito": "Fuencarral - El Pardo",
       "distrito_slug": "fuencarral-el-pardo",
-      "alquiler_m2": 16.13,
-      "venta_m2": 6821.0,
-      "rentabilidad_bruta_pct": 2.84,
-      "periodo": "2026-06"
+      "alquiler_m2": 17.4,
+      "venta_m2": 6308.0,
+      "rentabilidad_bruta_pct": 3.31,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 91,
@@ -833,10 +833,10 @@
       "cod_distrito": 9,
       "distrito": "Moncloa - Aravaca",
       "distrito_slug": "moncloa-aravaca",
-      "alquiler_m2": 21.0,
-      "venta_m2": 6208.0,
-      "rentabilidad_bruta_pct": 4.06,
-      "periodo": "2026-06"
+      "alquiler_m2": 20.7,
+      "venta_m2": 6431.0,
+      "rentabilidad_bruta_pct": 3.86,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 92,
@@ -845,10 +845,10 @@
       "cod_distrito": 9,
       "distrito": "Moncloa - Aravaca",
       "distrito_slug": "moncloa-aravaca",
-      "alquiler_m2": 25.94,
-      "venta_m2": 8180.0,
-      "rentabilidad_bruta_pct": 3.81,
-      "periodo": "2026-06"
+      "alquiler_m2": 24.9,
+      "venta_m2": 7949.0,
+      "rentabilidad_bruta_pct": 3.76,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 93,
@@ -857,10 +857,10 @@
       "cod_distrito": 9,
       "distrito": "Moncloa - Aravaca",
       "distrito_slug": "moncloa-aravaca",
-      "alquiler_m2": 20.93,
-      "venta_m2": 6107.0,
-      "rentabilidad_bruta_pct": 4.11,
-      "periodo": "2026-06"
+      "alquiler_m2": 20.3,
+      "venta_m2": 6046.0,
+      "rentabilidad_bruta_pct": 4.03,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 94,
@@ -869,10 +869,10 @@
       "cod_distrito": 9,
       "distrito": "Moncloa - Aravaca",
       "distrito_slug": "moncloa-aravaca",
-      "alquiler_m2": 19.38,
-      "venta_m2": 5096.0,
+      "alquiler_m2": 19.6,
+      "venta_m2": 5157.0,
       "rentabilidad_bruta_pct": 4.56,
-      "periodo": "2026-06"
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 95,
@@ -881,10 +881,10 @@
       "cod_distrito": 9,
       "distrito": "Moncloa - Aravaca",
       "distrito_slug": "moncloa-aravaca",
-      "alquiler_m2": 18.3,
-      "venta_m2": 6643.0,
-      "rentabilidad_bruta_pct": 3.31,
-      "periodo": "2026-06"
+      "alquiler_m2": 19.0,
+      "venta_m2": 6699.0,
+      "rentabilidad_bruta_pct": 3.4,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 96,
@@ -894,9 +894,9 @@
       "distrito": "Moncloa - Aravaca",
       "distrito_slug": "moncloa-aravaca",
       "alquiler_m2": null,
-      "venta_m2": 4287.0,
+      "venta_m2": 4392.0,
       "rentabilidad_bruta_pct": null,
-      "periodo": "2026-06"
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 97,
@@ -905,10 +905,10 @@
       "cod_distrito": 9,
       "distrito": "Moncloa - Aravaca",
       "distrito_slug": "moncloa-aravaca",
-      "alquiler_m2": 17.83,
-      "venta_m2": 5444.0,
-      "rentabilidad_bruta_pct": 3.93,
-      "periodo": "2026-06"
+      "alquiler_m2": 18.6,
+      "venta_m2": 5625.0,
+      "rentabilidad_bruta_pct": 3.97,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 101,
@@ -917,10 +917,10 @@
       "cod_distrito": 10,
       "distrito": "Latina",
       "distrito_slug": "latina",
-      "alquiler_m2": null,
-      "venta_m2": 4090.0,
-      "rentabilidad_bruta_pct": null,
-      "periodo": "2026-06"
+      "alquiler_m2": 19.8,
+      "venta_m2": 3754.0,
+      "rentabilidad_bruta_pct": 6.33,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 102,
@@ -929,10 +929,10 @@
       "cod_distrito": 10,
       "distrito": "Latina",
       "distrito_slug": "latina",
-      "alquiler_m2": 19.99,
-      "venta_m2": 4224.0,
-      "rentabilidad_bruta_pct": 5.68,
-      "periodo": "2026-06"
+      "alquiler_m2": 20.9,
+      "venta_m2": 4439.0,
+      "rentabilidad_bruta_pct": 5.65,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 103,
@@ -941,10 +941,10 @@
       "cod_distrito": 10,
       "distrito": "Latina",
       "distrito_slug": "latina",
-      "alquiler_m2": 18.97,
-      "venta_m2": 3999.0,
-      "rentabilidad_bruta_pct": 5.69,
-      "periodo": "2026-06"
+      "alquiler_m2": 19.0,
+      "venta_m2": 3929.0,
+      "rentabilidad_bruta_pct": 5.8,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 104,
@@ -953,10 +953,10 @@
       "cod_distrito": 10,
       "distrito": "Latina",
       "distrito_slug": "latina",
-      "alquiler_m2": 16.68,
-      "venta_m2": 3913.0,
+      "alquiler_m2": 16.7,
+      "venta_m2": 3916.0,
       "rentabilidad_bruta_pct": 5.12,
-      "periodo": "2026-06"
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 105,
@@ -965,10 +965,10 @@
       "cod_distrito": 10,
       "distrito": "Latina",
       "distrito_slug": "latina",
-      "alquiler_m2": null,
-      "venta_m2": 3861.0,
-      "rentabilidad_bruta_pct": null,
-      "periodo": "2026-06"
+      "alquiler_m2": 18.4,
+      "venta_m2": 4050.0,
+      "rentabilidad_bruta_pct": 5.45,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 106,
@@ -989,10 +989,10 @@
       "cod_distrito": 10,
       "distrito": "Latina",
       "distrito_slug": "latina",
-      "alquiler_m2": 15.87,
-      "venta_m2": 3774.0,
-      "rentabilidad_bruta_pct": 5.05,
-      "periodo": "2026-06"
+      "alquiler_m2": 17.3,
+      "venta_m2": 3699.0,
+      "rentabilidad_bruta_pct": 5.61,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 111,
@@ -1001,10 +1001,10 @@
       "cod_distrito": 11,
       "distrito": "Carabanchel",
       "distrito_slug": "carabanchel",
-      "alquiler_m2": 18.88,
-      "venta_m2": 4651.0,
-      "rentabilidad_bruta_pct": 4.87,
-      "periodo": "2026-06"
+      "alquiler_m2": 18.8,
+      "venta_m2": 4980.0,
+      "rentabilidad_bruta_pct": 4.53,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 112,
@@ -1013,10 +1013,10 @@
       "cod_distrito": 11,
       "distrito": "Carabanchel",
       "distrito_slug": "carabanchel",
-      "alquiler_m2": 18.91,
-      "venta_m2": 4028.0,
-      "rentabilidad_bruta_pct": 5.63,
-      "periodo": "2026-06"
+      "alquiler_m2": 18.8,
+      "venta_m2": 4097.0,
+      "rentabilidad_bruta_pct": 5.51,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 113,
@@ -1025,10 +1025,10 @@
       "cod_distrito": 11,
       "distrito": "Carabanchel",
       "distrito_slug": "carabanchel",
-      "alquiler_m2": 19.07,
+      "alquiler_m2": 20.8,
       "venta_m2": 3944.0,
-      "rentabilidad_bruta_pct": 5.8,
-      "periodo": "2026-06"
+      "rentabilidad_bruta_pct": 6.33,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 114,
@@ -1037,10 +1037,10 @@
       "cod_distrito": 11,
       "distrito": "Carabanchel",
       "distrito_slug": "carabanchel",
-      "alquiler_m2": 19.17,
-      "venta_m2": 3732.0,
-      "rentabilidad_bruta_pct": 6.16,
-      "periodo": "2026-06"
+      "alquiler_m2": 18.9,
+      "venta_m2": 3798.0,
+      "rentabilidad_bruta_pct": 5.97,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 115,
@@ -1049,10 +1049,10 @@
       "cod_distrito": 11,
       "distrito": "Carabanchel",
       "distrito_slug": "carabanchel",
-      "alquiler_m2": 18.56,
-      "venta_m2": 3534.0,
-      "rentabilidad_bruta_pct": 6.3,
-      "periodo": "2026-06"
+      "alquiler_m2": 20.0,
+      "venta_m2": 3610.0,
+      "rentabilidad_bruta_pct": 6.65,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 116,
@@ -1061,10 +1061,10 @@
       "cod_distrito": 11,
       "distrito": "Carabanchel",
       "distrito_slug": "carabanchel",
-      "alquiler_m2": 18.43,
-      "venta_m2": 3836.0,
-      "rentabilidad_bruta_pct": 5.77,
-      "periodo": "2026-06"
+      "alquiler_m2": 18.63,
+      "venta_m2": 3733.0,
+      "rentabilidad_bruta_pct": 5.99,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 117,
@@ -1073,10 +1073,10 @@
       "cod_distrito": 11,
       "distrito": "Carabanchel",
       "distrito_slug": "carabanchel",
-      "alquiler_m2": null,
-      "venta_m2": 3558.0,
-      "rentabilidad_bruta_pct": null,
-      "periodo": "2026-06"
+      "alquiler_m2": 18.3,
+      "venta_m2": 3540.0,
+      "rentabilidad_bruta_pct": 6.2,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 121,
@@ -1086,9 +1086,9 @@
       "distrito": "Usera",
       "distrito_slug": "usera",
       "alquiler_m2": null,
-      "venta_m2": 2989.0,
+      "venta_m2": 3097.0,
       "rentabilidad_bruta_pct": null,
-      "periodo": "2026-06"
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 122,
@@ -1097,10 +1097,10 @@
       "cod_distrito": 12,
       "distrito": "Usera",
       "distrito_slug": "usera",
-      "alquiler_m2": null,
-      "venta_m2": 2650.0,
-      "rentabilidad_bruta_pct": null,
-      "periodo": "2026-06"
+      "alquiler_m2": 12.4,
+      "venta_m2": 2698.0,
+      "rentabilidad_bruta_pct": 5.52,
+      "periodo": "2026-09"
     },
     {
       "cod_barrio": 123,
@@ -1109,10 +1109,10 @@
       "cod_distrito": 12,
       "distrito": "Usera",
       "distrito_slug": "usera",
-      "alquiler_m2": null,
-      "venta_m2": 3488.0,
-      "rentabilidad_bruta_pct": null,
-      "periodo": "2026-06"
+      "alquiler_m2": 13.0,
+      "venta_m2": 3551.0,
+      "rentabilidad_bruta_pct": 4.39,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 124,
@@ -1121,10 +1121,10 @@
       "cod_distrito": 12,
       "distrito": "Usera",
       "distrito_slug": "usera",
-      "alquiler_m2": 23.89,
-      "venta_m2": 4022.0,
-      "rentabilidad_bruta_pct": 7.13,
-      "periodo": "2026-06"
+      "alquiler_m2": 21.1,
+      "venta_m2": 4052.0,
+      "rentabilidad_bruta_pct": 6.25,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 125,
@@ -1133,10 +1133,10 @@
       "cod_distrito": 12,
       "distrito": "Usera",
       "distrito_slug": "usera",
-      "alquiler_m2": 19.23,
-      "venta_m2": 3990.0,
-      "rentabilidad_bruta_pct": 5.78,
-      "periodo": "2026-06"
+      "alquiler_m2": 20.0,
+      "venta_m2": 3942.0,
+      "rentabilidad_bruta_pct": 6.09,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 126,
@@ -1145,10 +1145,10 @@
       "cod_distrito": 12,
       "distrito": "Usera",
       "distrito_slug": "usera",
-      "alquiler_m2": null,
-      "venta_m2": 3707.0,
-      "rentabilidad_bruta_pct": null,
-      "periodo": "2026-06"
+      "alquiler_m2": 21.8,
+      "venta_m2": 3688.0,
+      "rentabilidad_bruta_pct": 7.09,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 127,
@@ -1157,10 +1157,10 @@
       "cod_distrito": 12,
       "distrito": "Usera",
       "distrito_slug": "usera",
-      "alquiler_m2": 20.31,
-      "venta_m2": 3559.0,
-      "rentabilidad_bruta_pct": 6.85,
-      "periodo": "2026-06"
+      "alquiler_m2": 20.5,
+      "venta_m2": 3720.0,
+      "rentabilidad_bruta_pct": 6.61,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 131,
@@ -1169,10 +1169,10 @@
       "cod_distrito": 13,
       "distrito": "Puente de Vallecas",
       "distrito_slug": "puente-de-vallecas",
-      "alquiler_m2": null,
-      "venta_m2": 2902.0,
-      "rentabilidad_bruta_pct": null,
-      "periodo": "2026-06"
+      "alquiler_m2": 16.7,
+      "venta_m2": 3191.0,
+      "rentabilidad_bruta_pct": 6.28,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 132,
@@ -1181,10 +1181,10 @@
       "cod_distrito": 13,
       "distrito": "Puente de Vallecas",
       "distrito_slug": "puente-de-vallecas",
-      "alquiler_m2": 20.97,
-      "venta_m2": 3487.0,
-      "rentabilidad_bruta_pct": 7.22,
-      "periodo": "2026-06"
+      "alquiler_m2": 21.6,
+      "venta_m2": 3625.0,
+      "rentabilidad_bruta_pct": 7.15,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 133,
@@ -1193,10 +1193,10 @@
       "cod_distrito": 13,
       "distrito": "Puente de Vallecas",
       "distrito_slug": "puente-de-vallecas",
-      "alquiler_m2": null,
-      "venta_m2": 3500.0,
-      "rentabilidad_bruta_pct": null,
-      "periodo": "2026-06"
+      "alquiler_m2": 18.4,
+      "venta_m2": 3545.0,
+      "rentabilidad_bruta_pct": 6.23,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 134,
@@ -1205,10 +1205,10 @@
       "cod_distrito": 13,
       "distrito": "Puente de Vallecas",
       "distrito_slug": "puente-de-vallecas",
-      "alquiler_m2": 16.8,
-      "venta_m2": 3459.0,
-      "rentabilidad_bruta_pct": 5.83,
-      "periodo": "2026-06"
+      "alquiler_m2": 16.4,
+      "venta_m2": 3507.0,
+      "rentabilidad_bruta_pct": 5.61,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 135,
@@ -1217,10 +1217,10 @@
       "cod_distrito": 13,
       "distrito": "Puente de Vallecas",
       "distrito_slug": "puente-de-vallecas",
-      "alquiler_m2": null,
-      "venta_m2": 3307.0,
-      "rentabilidad_bruta_pct": null,
-      "periodo": "2026-06"
+      "alquiler_m2": 17.6,
+      "venta_m2": 3636.0,
+      "rentabilidad_bruta_pct": 5.81,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 136,
@@ -1229,10 +1229,10 @@
       "cod_distrito": 13,
       "distrito": "Puente de Vallecas",
       "distrito_slug": "puente-de-vallecas",
-      "alquiler_m2": 22.32,
-      "venta_m2": 3549.0,
-      "rentabilidad_bruta_pct": 7.55,
-      "periodo": "2026-06"
+      "alquiler_m2": 21.2,
+      "venta_m2": 3762.0,
+      "rentabilidad_bruta_pct": 6.76,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 141,
@@ -1242,9 +1242,9 @@
       "distrito": "Moratalaz",
       "distrito_slug": "moratalaz",
       "alquiler_m2": null,
-      "venta_m2": null,
+      "venta_m2": 2077.0,
       "rentabilidad_bruta_pct": null,
-      "periodo": "2026-06"
+      "periodo": "2023-01"
     },
     {
       "cod_barrio": 142,
@@ -1265,10 +1265,10 @@
       "cod_distrito": 14,
       "distrito": "Moratalaz",
       "distrito_slug": "moratalaz",
-      "alquiler_m2": 17.86,
-      "venta_m2": 4891.0,
-      "rentabilidad_bruta_pct": 4.38,
-      "periodo": "2026-06"
+      "alquiler_m2": 17.1,
+      "venta_m2": 4804.0,
+      "rentabilidad_bruta_pct": 4.27,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 144,
@@ -1277,10 +1277,10 @@
       "cod_distrito": 14,
       "distrito": "Moratalaz",
       "distrito_slug": "moratalaz",
-      "alquiler_m2": null,
-      "venta_m2": 4720.0,
-      "rentabilidad_bruta_pct": null,
-      "periodo": "2026-06"
+      "alquiler_m2": 12.7,
+      "venta_m2": 4539.0,
+      "rentabilidad_bruta_pct": 3.36,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 145,
@@ -1289,10 +1289,10 @@
       "cod_distrito": 14,
       "distrito": "Moratalaz",
       "distrito_slug": "moratalaz",
-      "alquiler_m2": null,
-      "venta_m2": 4167.0,
-      "rentabilidad_bruta_pct": null,
-      "periodo": "2026-06"
+      "alquiler_m2": 13.1,
+      "venta_m2": 4077.0,
+      "rentabilidad_bruta_pct": 3.86,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 146,
@@ -1301,10 +1301,10 @@
       "cod_distrito": 14,
       "distrito": "Moratalaz",
       "distrito_slug": "moratalaz",
-      "alquiler_m2": null,
-      "venta_m2": 4608.0,
-      "rentabilidad_bruta_pct": null,
-      "periodo": "2026-06"
+      "alquiler_m2": 15.0,
+      "venta_m2": 4509.0,
+      "rentabilidad_bruta_pct": 3.99,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 151,
@@ -1313,10 +1313,10 @@
       "cod_distrito": 15,
       "distrito": "Ciudad Lineal",
       "distrito_slug": "ciudad-lineal",
-      "alquiler_m2": 19.26,
-      "venta_m2": 4782.0,
-      "rentabilidad_bruta_pct": 4.83,
-      "periodo": "2026-06"
+      "alquiler_m2": 20.0,
+      "venta_m2": 4766.0,
+      "rentabilidad_bruta_pct": 5.04,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 152,
@@ -1325,10 +1325,10 @@
       "cod_distrito": 15,
       "distrito": "Ciudad Lineal",
       "distrito_slug": "ciudad-lineal",
-      "alquiler_m2": 20.75,
-      "venta_m2": 4429.0,
-      "rentabilidad_bruta_pct": 5.62,
-      "periodo": "2026-06"
+      "alquiler_m2": 19.6,
+      "venta_m2": 4453.0,
+      "rentabilidad_bruta_pct": 5.28,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 153,
@@ -1337,10 +1337,10 @@
       "cod_distrito": 15,
       "distrito": "Ciudad Lineal",
       "distrito_slug": "ciudad-lineal",
-      "alquiler_m2": 19.98,
-      "venta_m2": 5251.0,
-      "rentabilidad_bruta_pct": 4.57,
-      "periodo": "2026-06"
+      "alquiler_m2": 20.6,
+      "venta_m2": 5134.0,
+      "rentabilidad_bruta_pct": 4.81,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 154,
@@ -1349,10 +1349,10 @@
       "cod_distrito": 15,
       "distrito": "Ciudad Lineal",
       "distrito_slug": "ciudad-lineal",
-      "alquiler_m2": 20.22,
-      "venta_m2": 5364.0,
-      "rentabilidad_bruta_pct": 4.52,
-      "periodo": "2026-06"
+      "alquiler_m2": 20.7,
+      "venta_m2": 5384.0,
+      "rentabilidad_bruta_pct": 4.61,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 155,
@@ -1361,10 +1361,10 @@
       "cod_distrito": 15,
       "distrito": "Ciudad Lineal",
       "distrito_slug": "ciudad-lineal",
-      "alquiler_m2": 19.77,
-      "venta_m2": 5998.0,
-      "rentabilidad_bruta_pct": 3.96,
-      "periodo": "2026-06"
+      "alquiler_m2": 19.6,
+      "venta_m2": 5895.0,
+      "rentabilidad_bruta_pct": 3.99,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 156,
@@ -1373,10 +1373,10 @@
       "cod_distrito": 15,
       "distrito": "Ciudad Lineal",
       "distrito_slug": "ciudad-lineal",
-      "alquiler_m2": 19.8,
-      "venta_m2": 6883.0,
-      "rentabilidad_bruta_pct": 3.45,
-      "periodo": "2026-06"
+      "alquiler_m2": 20.3,
+      "venta_m2": 6341.0,
+      "rentabilidad_bruta_pct": 3.84,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 157,
@@ -1385,10 +1385,10 @@
       "cod_distrito": 15,
       "distrito": "Ciudad Lineal",
       "distrito_slug": "ciudad-lineal",
-      "alquiler_m2": 21.34,
-      "venta_m2": 6676.0,
-      "rentabilidad_bruta_pct": 3.84,
-      "periodo": "2026-06"
+      "alquiler_m2": 22.5,
+      "venta_m2": 6829.0,
+      "rentabilidad_bruta_pct": 3.95,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 158,
@@ -1409,10 +1409,10 @@
       "cod_distrito": 15,
       "distrito": "Ciudad Lineal",
       "distrito_slug": "ciudad-lineal",
-      "alquiler_m2": 19.05,
-      "venta_m2": 6298.0,
-      "rentabilidad_bruta_pct": 3.63,
-      "periodo": "2026-06"
+      "alquiler_m2": 19.4,
+      "venta_m2": 6336.0,
+      "rentabilidad_bruta_pct": 3.67,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 161,
@@ -1421,10 +1421,10 @@
       "cod_distrito": 16,
       "distrito": "Hortaleza",
       "distrito_slug": "hortaleza",
-      "alquiler_m2": 16.35,
-      "venta_m2": 5473.0,
-      "rentabilidad_bruta_pct": 3.58,
-      "periodo": "2026-06"
+      "alquiler_m2": 18.0,
+      "venta_m2": 5540.0,
+      "rentabilidad_bruta_pct": 3.9,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 162,
@@ -1433,10 +1433,10 @@
       "cod_distrito": 16,
       "distrito": "Hortaleza",
       "distrito_slug": "hortaleza",
-      "alquiler_m2": 18.17,
-      "venta_m2": 6532.0,
-      "rentabilidad_bruta_pct": 3.34,
-      "periodo": "2026-06"
+      "alquiler_m2": 19.0,
+      "venta_m2": 6656.0,
+      "rentabilidad_bruta_pct": 3.43,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 163,
@@ -1445,10 +1445,10 @@
       "cod_distrito": 16,
       "distrito": "Hortaleza",
       "distrito_slug": "hortaleza",
-      "alquiler_m2": 17.64,
-      "venta_m2": 5165.0,
-      "rentabilidad_bruta_pct": 4.1,
-      "periodo": "2026-06"
+      "alquiler_m2": 19.2,
+      "venta_m2": 5138.0,
+      "rentabilidad_bruta_pct": 4.48,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 164,
@@ -1457,10 +1457,10 @@
       "cod_distrito": 16,
       "distrito": "Hortaleza",
       "distrito_slug": "hortaleza",
-      "alquiler_m2": 18.89,
-      "venta_m2": 4982.0,
-      "rentabilidad_bruta_pct": 4.55,
-      "periodo": "2026-06"
+      "alquiler_m2": 21.3,
+      "venta_m2": 4818.0,
+      "rentabilidad_bruta_pct": 5.31,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 165,
@@ -1469,10 +1469,10 @@
       "cod_distrito": 16,
       "distrito": "Hortaleza",
       "distrito_slug": "hortaleza",
-      "alquiler_m2": null,
-      "venta_m2": 4876.0,
-      "rentabilidad_bruta_pct": null,
-      "periodo": "2026-06"
+      "alquiler_m2": 14.1,
+      "venta_m2": 4608.0,
+      "rentabilidad_bruta_pct": 3.67,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 166,
@@ -1481,10 +1481,10 @@
       "cod_distrito": 16,
       "distrito": "Hortaleza",
       "distrito_slug": "hortaleza",
-      "alquiler_m2": 18.92,
-      "venta_m2": 5948.0,
-      "rentabilidad_bruta_pct": 3.82,
-      "periodo": "2026-06"
+      "alquiler_m2": 19.99,
+      "venta_m2": 5992.0,
+      "rentabilidad_bruta_pct": 4.0,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 171,
@@ -1493,10 +1493,10 @@
       "cod_distrito": 17,
       "distrito": "Villaverde",
       "distrito_slug": "villaverde",
-      "alquiler_m2": 19.6,
-      "venta_m2": 2997.0,
-      "rentabilidad_bruta_pct": 7.85,
-      "periodo": "2026-06"
+      "alquiler_m2": 19.3,
+      "venta_m2": 3385.0,
+      "rentabilidad_bruta_pct": 6.84,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 172,
@@ -1505,10 +1505,10 @@
       "cod_distrito": 17,
       "distrito": "Villaverde",
       "distrito_slug": "villaverde",
-      "alquiler_m2": null,
-      "venta_m2": 2704.0,
-      "rentabilidad_bruta_pct": null,
-      "periodo": "2026-06"
+      "alquiler_m2": 15.9,
+      "venta_m2": 2923.0,
+      "rentabilidad_bruta_pct": 6.53,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 173,
@@ -1517,10 +1517,10 @@
       "cod_distrito": 17,
       "distrito": "Villaverde",
       "distrito_slug": "villaverde",
-      "alquiler_m2": 19.29,
-      "venta_m2": 3740.0,
-      "rentabilidad_bruta_pct": 6.19,
-      "periodo": "2026-06"
+      "alquiler_m2": 15.9,
+      "venta_m2": 3704.0,
+      "rentabilidad_bruta_pct": 5.15,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 174,
@@ -1529,10 +1529,10 @@
       "cod_distrito": 17,
       "distrito": "Villaverde",
       "distrito_slug": "villaverde",
-      "alquiler_m2": 17.77,
-      "venta_m2": 3354.0,
-      "rentabilidad_bruta_pct": 6.36,
-      "periodo": "2026-06"
+      "alquiler_m2": 16.0,
+      "venta_m2": 3571.0,
+      "rentabilidad_bruta_pct": 5.38,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 175,
@@ -1541,10 +1541,10 @@
       "cod_distrito": 17,
       "distrito": "Villaverde",
       "distrito_slug": "villaverde",
-      "alquiler_m2": null,
-      "venta_m2": 3372.0,
-      "rentabilidad_bruta_pct": null,
-      "periodo": "2026-06"
+      "alquiler_m2": 15.3,
+      "venta_m2": 3292.0,
+      "rentabilidad_bruta_pct": 5.58,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 181,
@@ -1553,10 +1553,10 @@
       "cod_distrito": 18,
       "distrito": "Villa de Vallecas",
       "distrito_slug": "villa-de-vallecas",
-      "alquiler_m2": 17.95,
-      "venta_m2": 3262.0,
-      "rentabilidad_bruta_pct": 6.6,
-      "periodo": "2026-06"
+      "alquiler_m2": 18.3,
+      "venta_m2": 3523.0,
+      "rentabilidad_bruta_pct": 6.23,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 182,
@@ -1565,10 +1565,10 @@
       "cod_distrito": 18,
       "distrito": "Villa de Vallecas",
       "distrito_slug": "villa-de-vallecas",
-      "alquiler_m2": null,
-      "venta_m2": 3877.0,
-      "rentabilidad_bruta_pct": null,
-      "periodo": "2026-06"
+      "alquiler_m2": 10.0,
+      "venta_m2": 3746.0,
+      "rentabilidad_bruta_pct": 3.2,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 183,
@@ -1577,10 +1577,10 @@
       "cod_distrito": 18,
       "distrito": "Villa de Vallecas",
       "distrito_slug": "villa-de-vallecas",
-      "alquiler_m2": 18.0,
-      "venta_m2": 4429.0,
-      "rentabilidad_bruta_pct": 4.88,
-      "periodo": "2026-06"
+      "alquiler_m2": 17.3,
+      "venta_m2": 4184.0,
+      "rentabilidad_bruta_pct": 4.96,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 191,
@@ -1589,10 +1589,10 @@
       "cod_distrito": 19,
       "distrito": "Vicálvaro",
       "distrito_slug": "vicalvaro",
-      "alquiler_m2": null,
-      "venta_m2": 3711.0,
-      "rentabilidad_bruta_pct": null,
-      "periodo": "2026-06"
+      "alquiler_m2": 20.3,
+      "venta_m2": 3773.0,
+      "rentabilidad_bruta_pct": 6.46,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 192,
@@ -1601,10 +1601,10 @@
       "cod_distrito": 19,
       "distrito": "Vicálvaro",
       "distrito_slug": "vicalvaro",
-      "alquiler_m2": null,
-      "venta_m2": 3648.0,
-      "rentabilidad_bruta_pct": null,
-      "periodo": "2026-06"
+      "alquiler_m2": 20.0,
+      "venta_m2": 3810.0,
+      "rentabilidad_bruta_pct": 6.3,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 193,
@@ -1613,10 +1613,10 @@
       "cod_distrito": 19,
       "distrito": "Vicálvaro",
       "distrito_slug": "vicalvaro",
-      "alquiler_m2": null,
-      "venta_m2": 4381.0,
-      "rentabilidad_bruta_pct": null,
-      "periodo": "2026-06"
+      "alquiler_m2": 14.9,
+      "venta_m2": 4386.0,
+      "rentabilidad_bruta_pct": 4.08,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 194,
@@ -1625,10 +1625,10 @@
       "cod_distrito": 19,
       "distrito": "Vicálvaro",
       "distrito_slug": "vicalvaro",
-      "alquiler_m2": 16.37,
-      "venta_m2": 4449.0,
-      "rentabilidad_bruta_pct": 4.42,
-      "periodo": "2026-06"
+      "alquiler_m2": 16.7,
+      "venta_m2": 4728.0,
+      "rentabilidad_bruta_pct": 4.24,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 201,
@@ -1637,10 +1637,10 @@
       "cod_distrito": 20,
       "distrito": "San Blas - Canillejas",
       "distrito_slug": "san-blas-canillejas",
-      "alquiler_m2": 18.7,
-      "venta_m2": 4122.0,
-      "rentabilidad_bruta_pct": 5.44,
-      "periodo": "2026-06"
+      "alquiler_m2": 19.2,
+      "venta_m2": 4271.0,
+      "rentabilidad_bruta_pct": 5.39,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 202,
@@ -1650,9 +1650,9 @@
       "distrito": "San Blas - Canillejas",
       "distrito_slug": "san-blas-canillejas",
       "alquiler_m2": null,
-      "venta_m2": 3571.0,
+      "venta_m2": 3619.0,
       "rentabilidad_bruta_pct": null,
-      "periodo": "2026-06"
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 203,
@@ -1661,10 +1661,10 @@
       "cod_distrito": 20,
       "distrito": "San Blas - Canillejas",
       "distrito_slug": "san-blas-canillejas",
-      "alquiler_m2": null,
-      "venta_m2": 3375.0,
-      "rentabilidad_bruta_pct": null,
-      "periodo": "2026-06"
+      "alquiler_m2": 15.3,
+      "venta_m2": 3793.0,
+      "rentabilidad_bruta_pct": 4.84,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 204,
@@ -1673,10 +1673,10 @@
       "cod_distrito": 20,
       "distrito": "San Blas - Canillejas",
       "distrito_slug": "san-blas-canillejas",
-      "alquiler_m2": null,
-      "venta_m2": 3702.0,
-      "rentabilidad_bruta_pct": null,
-      "periodo": "2026-06"
+      "alquiler_m2": 16.5,
+      "venta_m2": 3776.0,
+      "rentabilidad_bruta_pct": 5.24,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 205,
@@ -1685,10 +1685,10 @@
       "cod_distrito": 20,
       "distrito": "San Blas - Canillejas",
       "distrito_slug": "san-blas-canillejas",
-      "alquiler_m2": null,
-      "venta_m2": 4898.0,
-      "rentabilidad_bruta_pct": null,
-      "periodo": "2026-06"
+      "alquiler_m2": 15.4,
+      "venta_m2": 4619.0,
+      "rentabilidad_bruta_pct": 4.0,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 206,
@@ -1697,10 +1697,10 @@
       "cod_distrito": 20,
       "distrito": "San Blas - Canillejas",
       "distrito_slug": "san-blas-canillejas",
-      "alquiler_m2": 15.13,
-      "venta_m2": 4196.0,
-      "rentabilidad_bruta_pct": 4.33,
-      "periodo": "2026-06"
+      "alquiler_m2": 17.6,
+      "venta_m2": 4469.0,
+      "rentabilidad_bruta_pct": 4.73,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 207,
@@ -1709,10 +1709,10 @@
       "cod_distrito": 20,
       "distrito": "San Blas - Canillejas",
       "distrito_slug": "san-blas-canillejas",
-      "alquiler_m2": 19.37,
-      "venta_m2": 4123.0,
-      "rentabilidad_bruta_pct": 5.64,
-      "periodo": "2026-06"
+      "alquiler_m2": 17.7,
+      "venta_m2": 4149.0,
+      "rentabilidad_bruta_pct": 5.12,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 208,
@@ -1721,10 +1721,10 @@
       "cod_distrito": 20,
       "distrito": "San Blas - Canillejas",
       "distrito_slug": "san-blas-canillejas",
-      "alquiler_m2": 19.45,
-      "venta_m2": 5652.0,
-      "rentabilidad_bruta_pct": 4.13,
-      "periodo": "2026-06"
+      "alquiler_m2": 17.0,
+      "venta_m2": 5479.0,
+      "rentabilidad_bruta_pct": 3.72,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 211,
@@ -1733,10 +1733,10 @@
       "cod_distrito": 21,
       "distrito": "Barajas",
       "distrito_slug": "barajas",
-      "alquiler_m2": 16.3,
-      "venta_m2": 5426.0,
-      "rentabilidad_bruta_pct": 3.6,
-      "periodo": "2026-06"
+      "alquiler_m2": 15.5,
+      "venta_m2": 5481.0,
+      "rentabilidad_bruta_pct": 3.39,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 212,
@@ -1757,10 +1757,10 @@
       "cod_distrito": 21,
       "distrito": "Barajas",
       "distrito_slug": "barajas",
-      "alquiler_m2": null,
-      "venta_m2": 4743.0,
-      "rentabilidad_bruta_pct": null,
-      "periodo": "2026-06"
+      "alquiler_m2": 19.2,
+      "venta_m2": 4643.0,
+      "rentabilidad_bruta_pct": 4.96,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 214,
@@ -1769,10 +1769,10 @@
       "cod_distrito": 21,
       "distrito": "Barajas",
       "distrito_slug": "barajas",
-      "alquiler_m2": 18.01,
-      "venta_m2": null,
-      "rentabilidad_bruta_pct": null,
-      "periodo": "2026-06"
+      "alquiler_m2": 16.7,
+      "venta_m2": 4665.0,
+      "rentabilidad_bruta_pct": 4.3,
+      "periodo": "2026-11"
     },
     {
       "cod_barrio": 215,
@@ -1781,10 +1781,10 @@
       "cod_distrito": 21,
       "distrito": "Barajas",
       "distrito_slug": "barajas",
-      "alquiler_m2": null,
-      "venta_m2": 5358.0,
-      "rentabilidad_bruta_pct": null,
-      "periodo": "2026-06"
+      "alquiler_m2": 16.1,
+      "venta_m2": 5565.0,
+      "rentabilidad_bruta_pct": 3.47,
+      "periodo": "2026-11"
     }
   ]
 }

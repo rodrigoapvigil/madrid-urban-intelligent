@@ -485,7 +485,7 @@ export default function DashboardRankingTable({
             <p style={{ margin: 0, fontSize: '11.5px', lineHeight: '1.45', color: '#c5d5e6' }}>
               Actualmente, solo {sortedRows.map(r => formatName(r.name)).join(', ') || 'determinadas zonas'} alcanza{sortedRows.length === 1 ? '' : 'n'} el umbral del {minYieldThreshold}% en rentabilidad bruta de cierre notarial. En distritos consolidados como Salamanca (3,2%) o Chamberí (3,5%), la fuerte escalada del precio de compraventa comprime la rentabilidad por alquiler a mínimos históricos.
             </p>
-            <span style={{ fontSize: '10px', color: '#8fa6ba' }}>Registro de la Propiedad & Catastro · Modelo CatBoost v2 DMIYC</span>
+            <span style={{ fontSize: '10px', color: '#8fa6ba' }}>Registro de la Propiedad & Catastro · Modelo XGBoost v2 DMIYC</span>
           </div>
         )}
       </div>

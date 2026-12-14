@@ -58,7 +58,7 @@ export default function MadridVeredicto() {
       setDistrictOptions(districts);
       const latest = data.latest_observed_period;
       const year = latest?.year || 2026;
-      const month = latest?.month || 'Junio';
+      const month = latest?.month || 'Noviembre';
       return apiFetch(`/map?year=${encodeURIComponent(year)}&month=${encodeURIComponent(month)}&interest=Compra-venta`);
     }).then(res => {
       if (!res || !res.ok) return null;

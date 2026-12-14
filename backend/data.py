@@ -190,7 +190,7 @@ def get_months_for_year(anio: int) -> list:
 def get_latest_observed_period() -> dict:
     """Último mes con operaciones observadas; excluye periodos futuros vacíos."""
     if not os.path.exists(DB_PATH):
-        return {"year": 2026, "month": "Junio"}
+        return {"year": 2026, "month": "Noviembre"}
     conn = _conn()
     try:
         row = conn.execute("""
@@ -203,8 +203,8 @@ def get_latest_observed_period() -> dict:
             LIMIT 1
         """).fetchone()
         if row:
-            return {"year": int(row[0]), "month": MONTH_NAMES.get(int(row[1]), "Junio")}
-        return {"year": 2026, "month": "Junio"}
+            return {"year": int(row[0]), "month": MONTH_NAMES.get(int(row[1]), "Noviembre")}
+        return {"year": 2026, "month": "Noviembre"}
     finally:
         conn.close()
 

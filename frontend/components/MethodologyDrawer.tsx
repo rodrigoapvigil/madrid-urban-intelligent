@@ -75,7 +75,7 @@ export const MethodologyDrawer: React.FC<MethodologyDrawerProps> = ({
   const drawerBodyRef = React.useRef<HTMLDivElement>(null);
 
   // Fechas dinámicas derivadas de la misma variable del selector/pastilla
-  const officialMonth = latestOfficialPeriod?.month || 'Junio';
+  const officialMonth = latestOfficialPeriod?.month || 'Noviembre';
   const officialYear = latestOfficialPeriod?.year || '2026';
   const monthIdx = MONTHS_ORDER.indexOf(officialMonth);
   const nextMonthIdx = monthIdx >= 0 ? (monthIdx + 1) % 12 : 6;
@@ -252,7 +252,7 @@ export const MethodologyDrawer: React.FC<MethodologyDrawerProps> = ({
               <div className="v2-math-block">
                 <h4>Arquitectura Predictiva Híbrida y Trazabilidad Algorítmica</h4>
                 <p>
-                  El motor predictivo de DMIYC combina un <strong>modelo jerárquico híbrido</strong> con algoritmos de Gradient Boosting diferenciados por mercado (<strong>LightGBM para Alquiler</strong> y <strong>XGBoost para Venta</strong>), un router de fallback por densidad muestral y un modelo hedónico multivariante con dinámica temporal.
+                  El motor predictivo de DMIYC combina un <strong>modelo jerárquico</strong> basado en <strong>XGBoost</strong> para ambos mercados (<strong>Venta y Alquiler</strong>, tanto a nivel Distrito como Barrio), un router de fallback por densidad muestral y un modelo hedónico multivariante con dinámica temporal entrenado hasta noviembre de 2026.
                 </p>
 
                 <div className="v2-formula-card">
@@ -325,27 +325,27 @@ export const MethodologyDrawer: React.FC<MethodologyDrawerProps> = ({
                         <strong>R² Venta · Modelo Granular Barrio (XGBoost)</strong>
                         <span>Capacidad explicativa de la varianza territorial en compraventa</span>
                       </div>
-                      <span className="v2-metric-value v2-metric-value--cyan">0,994 (99,4 %)</span>
+                      <span className="v2-metric-value v2-metric-value--cyan">0,997 (99,7 %)</span>
                     </div>
                     <div className="v2-metric-track">
-                      <div className="v2-metric-fill v2-metric-fill--cyan" style={{ width: '99.4%' }} />
+                      <div className="v2-metric-fill v2-metric-fill--cyan" style={{ width: '99.7%' }} />
                     </div>
-                    <small>El modelo granular de venta explica el 99,44 % de la varianza de precios por barrio.</small>
+                    <small>El modelo granular de venta explica el 99,72 % de la varianza de precios por barrio (MAE 87,63 €/m² · MAPE 1,62 %).</small>
                   </div>
 
                   {/* METRIC 2: R2 ALQUILER */}
                   <div className="v2-metric-bar-item">
                     <div className="v2-metric-bar-header">
                       <div>
-                        <strong>R² Alquiler · Modelo Granular Barrio (LightGBM)</strong>
+                        <strong>R² Alquiler · Modelo Granular Barrio (XGBoost)</strong>
                         <span>Capacidad explicativa de la dispersión mensual de rentas</span>
                       </div>
-                      <span className="v2-metric-value v2-metric-value--cyan">0,973 (97,3 %)</span>
+                      <span className="v2-metric-value v2-metric-value--cyan">0,979 (97,9 %)</span>
                     </div>
                     <div className="v2-metric-track">
-                      <div className="v2-metric-fill v2-metric-fill--cyan" style={{ width: '97.3%' }} />
+                      <div className="v2-metric-fill v2-metric-fill--cyan" style={{ width: '97.9%' }} />
                     </div>
-                    <small>El modelo granular de alquiler explica el 97,33 % de la varianza de rentas por m².</small>
+                    <small>El modelo granular de alquiler explica el 97,92 % de la varianza de rentas por m².</small>
                   </div>
 
                   {/* METRIC 3: MAE / MAPE ALQUILER */}
@@ -353,9 +353,9 @@ export const MethodologyDrawer: React.FC<MethodologyDrawerProps> = ({
                     <div className="v2-metric-bar-header">
                       <div>
                         <strong>MAE y MAPE en Alquiler Granular</strong>
-                        <span>Error absoluto y relativo medio en el 91 % de los barrios</span>
+                        <span>Error absoluto y relativo medio en test ciego (Oct–Nov 2026)</span>
                       </div>
-                      <span className="v2-metric-value v2-metric-value--emerald">0,49 €/m² (MAPE 2,38 %)</span>
+                      <span className="v2-metric-value v2-metric-value--emerald">0,40 €/m² (MAPE 1,84 %)</span>
                     </div>
                     <div className="v2-metric-track">
                       <div className="v2-metric-fill v2-metric-fill--emerald" style={{ width: '97.62%' }} />

@@ -595,7 +595,7 @@ const MadridDashboardV2: React.FC = () => {
   const [activeComparePicker, setActiveComparePicker] = useState<'a' | 'b' | null>(null);
   const selectedZoneA = comparisonZoneA.name;
   const selectedZoneB = comparisonZoneB.name;
-  const [latestAvailablePeriod, setLatestAvailablePeriod] = useState({ year: '2026', month: 'Junio' });
+  const [latestAvailablePeriod, setLatestAvailablePeriod] = useState({ year: '2026', month: 'Noviembre' });
   const [selectedDistrict, setSelectedDistrict] = useState('Todos');
   const [selectedBarrio, setSelectedBarrio] = useState('Todos');
   const [compareMapTarget, setCompareMapTarget] = useState<'A' | 'B'>('A');

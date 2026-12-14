@@ -91,7 +91,7 @@ export default function MadridLanding() {
                       onMouseLeave={() => setTrendHighlight('all')}
                     >
                       <div className="mi-auros-feature__header">
-                        <h3>Modelado predictivo CatBoost (2023–2027)</h3>
+                        <h3>Modelado predictivo XGBoost (2023–2028)</h3>
                         <span className="mi-auros-arrow" aria-hidden="true"><ArrowUpRight /></span>
                       </div>
                       <p>Modelos predictivos calibrados por distrito que proyectan la evolución del precio distinguiendo el dato oficial de la estimación.</p>
