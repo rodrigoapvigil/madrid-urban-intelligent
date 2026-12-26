@@ -47,7 +47,7 @@ export default function OpenGraphImage() {
           El mercado de Madrid,
         </div>
         <div style={{ fontSize: 64, lineHeight: 1.05, fontWeight: 700, color: '#FF6B5B' }}>
-          con datos reales sin sesgo.
+          con precios de oferta sin sesgo.
         </div>
         <div
           style={{
@@ -58,7 +58,7 @@ export default function OpenGraphImage() {
             color: 'rgba(244, 237, 224, 0.75)',
           }}
         >
-          Compra o alquila con precios de cierre oficial en los 131 barrios de Madrid. Sin caer en ofertas infladas.
+          Compra o alquila con precios de oferta en Madrid (125 barrios en venta · 121 en alquiler). Sin caer en ofertas infladas.
         </div>
       </div>
 

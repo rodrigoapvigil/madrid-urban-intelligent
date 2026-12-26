@@ -35,15 +35,20 @@ export type MapZoneHoverContext = {
   bounds: { left: number; top: number; right: number; bottom: number };
 };
 
+const DISTRICT_CANONICAL_ALIASES: Record<string, string> = {
+  'san blas': 'san blas-canillejas',
+};
+
 const normalize = (str: string) => {
   if (!str) return '';
-  return str
+  const base = str
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
     .replace(/\s*[-–—]\s*/g, '-')
     .replace(/\s+/g, ' ')
     .trim();
+  return DISTRICT_CANONICAL_ALIASES[base] || base;
 };
 
 const MADRID_NAME_EXCEPTIONS: Record<string, string> = {

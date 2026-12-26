@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { X, Database, BarChart3, Binary, ShieldCheck, Check, Compass } from 'lucide-react';
 import { lockScroll, unlockScroll } from '../lib/scrollLock';
+import { MODEL_VALIDATION_METRICS, SOURCE_SERIES } from '../lib/dmiyc-config';
 
 export interface MethodologySource {
   id: string;
@@ -28,7 +29,7 @@ export const METHODOLOGY_SOURCES: MethodologySource[] = [
     badge: 'TRANSACCIONES REALES',
     freq: 'Registros oficiales',
     title: 'Colegio de Registradores de la Propiedad de España',
-    description: 'Estadística Registral Inmobiliaria de precios reales de cierre en escritura pública notarial, excluyendo márgenes de negociación u ofertas desactualizadas, junto con importes de hipoteca media y tipos de interés efectivos.',
+    description: 'Series municipales de precios de oferta facilitados por Idealista al Banco de Datos del Ayuntamiento de Madrid (Alquiler: serie 0504030000215 / 4.3.21.E; Venta: serie 0504030000154 / 4.3.15.D, actualización de 4.3.15.C; periodo 01/2023–11/2026) y estadística registral de referencia.',
     meta: ['Validez jurídica de cierre', 'Transacciones de compra y venta'],
   },
   {
@@ -277,7 +278,7 @@ export const MethodologyDrawer: React.FC<MethodologyDrawerProps> = ({
                   <ul className="v2-benchmarks-list" style={{ marginTop: '10px' }}>
                     <li>
                       <Check size={14} className="v2-check-icon" />
-                      <span><strong>Modelo Granular de Barrio</strong> (para zonas con ≥ 20 observaciones de entrenamiento): Activo en el <strong>91 % de los barrios</strong> de Madrid, capturando identidades de precio hiperlocales (MAE de 111,99 €/m² en venta y 0,49 €/m² en alquiler).</span>
+                      <span><strong>Modelo Granular de Barrio</strong> (para zonas con ≥ 20 observaciones de entrenamiento): Activo en el <strong>91 % de los barrios</strong> de Madrid, capturando identidades de precio hiperlocales (MAE de {MODEL_VALIDATION_METRICS.barrio.venta.maeLabel} en venta y {MODEL_VALIDATION_METRICS.barrio.alquiler.maeLabel} en alquiler, validación {MODEL_VALIDATION_METRICS.periodo}).</span>
                     </li>
                     <li>
                       <Check size={14} className="v2-check-icon" />
@@ -314,7 +315,7 @@ export const MethodologyDrawer: React.FC<MethodologyDrawerProps> = ({
               <div className="v2-metrics-summary">
                 <h4>Validación Estadística del Modelo en Banco de Pruebas</h4>
                 <p>
-                  Métricas empíricas reales obtenidas sobre el conjunto de test fuera de muestra (<em>out-of-sample</em>) evaluando estimaciones frente a datos reales de transacciones:
+                  Métricas empíricas obtenidas sobre el conjunto de test fuera de muestra (<em>out-of-sample</em>) evaluando estimaciones frente a datos observados de oferta ({SOURCE_SERIES.venta.serieId} y {SOURCE_SERIES.alquiler.serieId}):
                 </p>
 
                 <div className="v2-metric-bars">
@@ -352,30 +353,30 @@ export const MethodologyDrawer: React.FC<MethodologyDrawerProps> = ({
                   <div className="v2-metric-bar-item">
                     <div className="v2-metric-bar-header">
                       <div>
-                        <strong>MAE y MAPE en Alquiler Granular</strong>
-                        <span>Error absoluto y relativo medio en test ciego (Oct–Nov 2026)</span>
+                        <strong>MAE y MAPE en Alquiler Granular (Barrio)</strong>
+                        <span>Error absoluto y relativo medio en test ciego ({MODEL_VALIDATION_METRICS.periodo}, N={MODEL_VALIDATION_METRICS.barrio.alquiler.n})</span>
                       </div>
-                      <span className="v2-metric-value v2-metric-value--emerald">0,40 €/m² (MAPE 1,84 %)</span>
+                      <span className="v2-metric-value v2-metric-value--emerald">{MODEL_VALIDATION_METRICS.barrio.alquiler.maeLabel} (MAPE {MODEL_VALIDATION_METRICS.barrio.alquiler.mapeLabel})</span>
                     </div>
                     <div className="v2-metric-track">
-                      <div className="v2-metric-fill v2-metric-fill--emerald" style={{ width: '97.62%' }} />
+                      <div className="v2-metric-fill v2-metric-fill--emerald" style={{ width: '98.16%' }} />
                     </div>
-                    <small>El 100 % de las predicciones queda dentro de ±20 % del valor real (RMSE: 0,63 €/m²).</small>
+                    <small>El precio de oferta de alquiler por barrio puede estar {MODEL_VALIDATION_METRICS.barrio.alquiler.maeLabel} por encima o por debajo a 2 meses (nivel distrito: {MODEL_VALIDATION_METRICS.distrito.alquiler.maeLabel}, MAPE {MODEL_VALIDATION_METRICS.distrito.alquiler.mapeLabel}).</small>
                   </div>
 
                   {/* METRIC 4: MAE / MAPE VENTA */}
                   <div className="v2-metric-bar-item">
                     <div className="v2-metric-bar-header">
                       <div>
-                        <strong>MAE y MAPE en Venta Granular</strong>
-                        <span>Error absoluto y relativo medio en el 91 % de los barrios</span>
+                        <strong>MAE y MAPE en Venta Granular (Barrio)</strong>
+                        <span>Error absoluto y relativo medio en test ciego ({MODEL_VALIDATION_METRICS.periodo}, N={MODEL_VALIDATION_METRICS.barrio.venta.n})</span>
                       </div>
-                      <span className="v2-metric-value v2-metric-value--emerald">111,99 €/m² (MAPE 2,09 %)</span>
+                      <span className="v2-metric-value v2-metric-value--emerald">{MODEL_VALIDATION_METRICS.barrio.venta.maeLabel} (MAPE {MODEL_VALIDATION_METRICS.barrio.venta.mapeLabel})</span>
                     </div>
                     <div className="v2-metric-track">
-                      <div className="v2-metric-fill v2-metric-fill--emerald" style={{ width: '97.91%' }} />
+                      <div className="v2-metric-fill v2-metric-fill--emerald" style={{ width: '98.38%' }} />
                     </div>
-                    <small>El 100 % de las predicciones queda dentro de ±20 % del valor real (RMSE: 155,15 €/m²).</small>
+                    <small>El precio de oferta de venta por barrio puede estar {MODEL_VALIDATION_METRICS.barrio.venta.maeLabel} por encima o por debajo a 2 meses (nivel distrito: {MODEL_VALIDATION_METRICS.distrito.venta.maeLabel}, MAPE {MODEL_VALIDATION_METRICS.distrito.venta.mapeLabel}). En proyecciones más largas (como 2027) el error crece progresivamente.</small>
                   </div>
                 </div>
 

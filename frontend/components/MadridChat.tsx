@@ -88,7 +88,7 @@ const MadridChat: React.FC = () => {
               </span>
               <span>
                 <ShieldCheck size={14} aria-hidden="true" />
-                131 barrios y 21 distritos
+                21 distritos · 125 barrios venta / 121 alquiler
               </span>
             </div>
           </section>

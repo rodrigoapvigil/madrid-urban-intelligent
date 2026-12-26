@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { MethodologySequence } from '../../components/MethodologySequence';
 import { SiteFooter, SiteHeader } from '../../components/SiteChrome';
+import { MODEL_VALIDATION_METRICS, OBSERVED_CUTOFF, PROJECTION_START, SOURCE_ATTRIBUTION, SOURCE_SERIES, TERRITORIAL_COVERAGE } from '../../lib/dmiyc-config';
 import '../editorial.css';
 
 export const metadata: Metadata = {
@@ -49,19 +50,67 @@ export default function MethodologyPage() {
             <div className="methodology-facts__grid">
               <article>
                 <span>01</span>
-                <h3>Operaciones observadas</h3>
-                <p>Las series históricas de operaciones proceden de los datos de cierre publicados por el Ayuntamiento de Madrid y se agregan por mes y zona. Los indicadores de renta del hogar usan fuentes estadísticas del INE.</p>
+                <h3>Series de oferta observadas</h3>
+                <p>Las series históricas proceden del <strong>{SOURCE_ATTRIBUTION}</strong>: en alquiler la serie <strong>{SOURCE_SERIES.alquiler.serieId}</strong> ({SOURCE_SERIES.alquiler.tabla}, {SOURCE_SERIES.alquiler.periodo}) y en venta la serie <strong>{SOURCE_SERIES.venta.serieId}</strong> ({SOURCE_SERIES.venta.tabla}, actualización de {SOURCE_SERIES.venta.serieAnterior}, {SOURCE_SERIES.venta.periodo}). El corte observado llega hasta <strong>{OBSERVED_CUTOFF.labelEs}</strong> ({OBSERVED_CUTOFF.iso}); desde <strong>{PROJECTION_START.labelEs}</strong> ({PROJECTION_START.iso}) son estimaciones del modelo. Los indicadores de renta usan fuentes del INE.</p>
               </article>
               <article>
                 <span>02</span>
-                <h3>Modelo y licencia</h3>
-                <p>Las proyecciones de alquiler y venta se calculan con modelos XGBoost separados. Usan variables temporales, precio histórico y contexto espacial, como accesibilidad a transporte y servicios. El código se distribuye bajo Apache License 2.0; los datos de origen conservan la licencia y condiciones de reutilización de cada fuente.</p>
+                <h3>Cobertura territorial ({TERRITORIAL_COVERAGE.barriosOficiales} barrios)</h3>
+                <p>Las tablas municipales suman {TERRITORIAL_COVERAGE.unidadesSerieMunicipal} unidades ({TERRITORIAL_COVERAGE.distritosOficiales} distritos + {TERRITORIAL_COVERAGE.barriosOficiales} barrios oficiales). Tienen serie en venta {TERRITORIAL_COVERAGE.barriosConSerieVenta} barrios (quedan fuera sin muestra {TERRITORIAL_COVERAGE.barriosExcluidosSinSerie.join(', ')}) y {TERRITORIAL_COVERAGE.barriosConSerieAlquiler} en alquiler (además sin muestra {TERRITORIAL_COVERAGE.barriosAdicionalesSinAlquiler.join(', ')}). El código es Apache License 2.0.</p>
               </article>
               <article>
                 <span>03</span>
                 <h3>Validación y límites</h3>
-                <p>En la validación temporal de 2026, el error absoluto medio fue 472,68 €/m² en venta (MAPE 9,33 %) y 1,12 €/m² en alquiler (MAPE 5,24 %). La muestra y el periodo limitan la precisión: una estimación estadística no es una tasación ni garantiza precios futuros.</p>
+                <p>{MODEL_VALIDATION_METRICS.notaExplicativa} En términos llanos: el precio de oferta observado puede situarse alrededor de {MODEL_VALIDATION_METRICS.barrio.venta.maeLabel} por encima o por debajo en venta por barrio ({MODEL_VALIDATION_METRICS.distrito.venta.maeLabel} por distrito) y {MODEL_VALIDATION_METRICS.barrio.alquiler.maeLabel} en alquiler por barrio ({MODEL_VALIDATION_METRICS.distrito.alquiler.maeLabel} por distrito). Una estimación estadística no es una tasación ni garantiza precios futuros.</p>
               </article>
+            </div>
+            <div style={{ marginTop: '1.5rem', overflowX: 'auto' }}>
+              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.92rem' }}>
+                <thead>
+                  <tr style={{ textAlign: 'left', borderBottom: '1px solid rgba(255,255,255,0.18)' }}>
+                    <th style={{ padding: '0.55rem 0.5rem' }}>Nivel</th>
+                    <th style={{ padding: '0.55rem 0.5rem' }}>Mercado</th>
+                    <th style={{ padding: '0.55rem 0.5rem' }}>Error medio (MAE)</th>
+                    <th style={{ padding: '0.55rem 0.5rem' }}>Error relativo (MAPE)</th>
+                    <th style={{ padding: '0.55rem 0.5rem' }}>Muestra (N)</th>
+                    <th style={{ padding: '0.55rem 0.5rem' }}>Periodo ciego</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
+                    <td style={{ padding: '0.5rem' }}>Distrito</td>
+                    <td style={{ padding: '0.5rem' }}>Venta</td>
+                    <td style={{ padding: '0.5rem' }}>{MODEL_VALIDATION_METRICS.distrito.venta.maeLabel}</td>
+                    <td style={{ padding: '0.5rem' }}>{MODEL_VALIDATION_METRICS.distrito.venta.mapeLabel}</td>
+                    <td style={{ padding: '0.5rem' }}>{MODEL_VALIDATION_METRICS.distrito.venta.n}</td>
+                    <td style={{ padding: '0.5rem' }}>{MODEL_VALIDATION_METRICS.periodo}</td>
+                  </tr>
+                  <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
+                    <td style={{ padding: '0.5rem' }}>Distrito</td>
+                    <td style={{ padding: '0.5rem' }}>Alquiler</td>
+                    <td style={{ padding: '0.5rem' }}>{MODEL_VALIDATION_METRICS.distrito.alquiler.maeLabel}</td>
+                    <td style={{ padding: '0.5rem' }}>{MODEL_VALIDATION_METRICS.distrito.alquiler.mapeLabel}</td>
+                    <td style={{ padding: '0.5rem' }}>{MODEL_VALIDATION_METRICS.distrito.alquiler.n}</td>
+                    <td style={{ padding: '0.5rem' }}>{MODEL_VALIDATION_METRICS.periodo}</td>
+                  </tr>
+                  <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
+                    <td style={{ padding: '0.5rem' }}>Barrio</td>
+                    <td style={{ padding: '0.5rem' }}>Venta</td>
+                    <td style={{ padding: '0.5rem' }}>{MODEL_VALIDATION_METRICS.barrio.venta.maeLabel}</td>
+                    <td style={{ padding: '0.5rem' }}>{MODEL_VALIDATION_METRICS.barrio.venta.mapeLabel}</td>
+                    <td style={{ padding: '0.5rem' }}>{MODEL_VALIDATION_METRICS.barrio.venta.n}</td>
+                    <td style={{ padding: '0.5rem' }}>{MODEL_VALIDATION_METRICS.periodo}</td>
+                  </tr>
+                  <tr>
+                    <td style={{ padding: '0.5rem' }}>Barrio</td>
+                    <td style={{ padding: '0.5rem' }}>Alquiler</td>
+                    <td style={{ padding: '0.5rem' }}>{MODEL_VALIDATION_METRICS.barrio.alquiler.maeLabel}</td>
+                    <td style={{ padding: '0.5rem' }}>{MODEL_VALIDATION_METRICS.barrio.alquiler.mapeLabel}</td>
+                    <td style={{ padding: '0.5rem' }}>{MODEL_VALIDATION_METRICS.barrio.alquiler.n}</td>
+                    <td style={{ padding: '0.5rem' }}>{MODEL_VALIDATION_METRICS.periodo}</td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
           </section>
         </div>

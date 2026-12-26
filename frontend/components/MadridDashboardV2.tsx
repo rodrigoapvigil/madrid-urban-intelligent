@@ -19,6 +19,7 @@ import { DilemaVenderAlquilar } from './DilemaVenderAlquilar';
 import { HeatmapDistritosMeses } from './HeatmapDistritosMeses';
 import { StructuralDisparityBadge } from './StructuralDisparityBadge';
 import { apiFetch } from '../lib/api';
+import { OBSERVED_CUTOFF, PLAUSIBLE_RANGES, SOURCE_ATTRIBUTION, inPlausibleRange } from '../lib/dmiyc-config';
 import { SiteFooter, SiteHeader } from './SiteChrome';
 import BackgroundAurora from './BackgroundAurora';
 import LoadingScreen from './LoadingScreen';
@@ -595,7 +596,7 @@ const MadridDashboardV2: React.FC = () => {
   const [activeComparePicker, setActiveComparePicker] = useState<'a' | 'b' | null>(null);
   const selectedZoneA = comparisonZoneA.name;
   const selectedZoneB = comparisonZoneB.name;
-  const [latestAvailablePeriod, setLatestAvailablePeriod] = useState({ year: '2026', month: 'Noviembre' });
+  const [latestAvailablePeriod, setLatestAvailablePeriod] = useState({ year: String(OBSERVED_CUTOFF.year), month: OBSERVED_CUTOFF.labelEs.split(' ')[0] });
   const [selectedDistrict, setSelectedDistrict] = useState('Todos');
   const [selectedBarrio, setSelectedBarrio] = useState('Todos');
   const [compareMapTarget, setCompareMapTarget] = useState<'A' | 'B'>('A');
@@ -1100,7 +1101,12 @@ const MadridDashboardV2: React.FC = () => {
         const currentPeriod = getCurrentMadridPeriod();
         const observedPeriod = data.latest_observed_period;
         if (observedPeriod?.year && observedPeriod?.month) {
-          setLatestAvailablePeriod({ year: String(observedPeriod.year), month: String(observedPeriod.month) });
+          const obsY = Number(observedPeriod.year);
+          const obsMIdx = MONTHS_ES.indexOf(String(observedPeriod.month));
+          const isAtLeastCutoff = obsY > OBSERVED_CUTOFF.year || (obsY === OBSERVED_CUTOFF.year && obsMIdx >= OBSERVED_CUTOFF.monthIndex);
+          if (isAtLeastCutoff) {
+            setLatestAvailablePeriod({ year: String(observedPeriod.year), month: String(observedPeriod.month) });
+          }
         }
         if (!allYears.includes(currentPeriod.year)) allYears.push(currentPeriod.year);
         allYears.sort((a, b) => Number(a) - Number(b));
@@ -1315,6 +1321,7 @@ const MadridDashboardV2: React.FC = () => {
     const op = activeProfile.op;
     let isCurrent = true;
     setIsZoneALoading(true);
+    setKpiDataA({});
 
     const type = comparisonZoneA.kind === 'district' ? 'distrito' : 'barrio';
     const id = Number(comparisonZoneA.id.split(':')[1]);
@@ -1336,10 +1343,14 @@ const MadridDashboardV2: React.FC = () => {
       .then(res => res.json())
       .then(data => {
         if (!isCurrent) return;
-        if (activeProfile.id === 'alquiler' && Number(data.precio_m2) > 100) return;
-        setKpiDataA({ ...data, esfuerzo_compra: data.esfuerzo_alquiler ?? data.esfuerzo_compra });
+        const pM2 = Number(data?.precio_m2);
+        if (activeProfile.id === 'alquiler' && (!Number.isFinite(pM2) || !inPlausibleRange(pM2, PLAUSIBLE_RANGES.alquilerM2))) {
+          setKpiDataA({});
+          return;
+        }
+        setKpiDataA({ ...data, _op: op, _zoneId: comparisonZoneA.id, esfuerzo_compra: data.esfuerzo_alquiler ?? data.esfuerzo_compra });
       })
-      .catch(() => {});
+      .catch(() => { if (isCurrent) setKpiDataA({}); });
 
     Promise.allSettled([pSeries, pKpi]).finally(() => {
       if (isCurrent) setIsZoneALoading(false);
@@ -1354,6 +1365,7 @@ const MadridDashboardV2: React.FC = () => {
     const op = activeProfile.op;
     let isCurrent = true;
     setIsZoneBLoading(true);
+    setKpiDataB({});
 
     const type = comparisonZoneB.kind === 'district' ? 'distrito' : 'barrio';
     const id = Number(comparisonZoneB.id.split(':')[1]);
@@ -1375,10 +1387,14 @@ const MadridDashboardV2: React.FC = () => {
       .then(res => res.json())
       .then(data => {
         if (!isCurrent) return;
-        if (activeProfile.id === 'alquiler' && Number(data.precio_m2) > 100) return;
-        setKpiDataB({ ...data, esfuerzo_compra: data.esfuerzo_alquiler ?? data.esfuerzo_compra });
+        const pM2 = Number(data?.precio_m2);
+        if (activeProfile.id === 'alquiler' && (!Number.isFinite(pM2) || !inPlausibleRange(pM2, PLAUSIBLE_RANGES.alquilerM2))) {
+          setKpiDataB({});
+          return;
+        }
+        setKpiDataB({ ...data, _op: op, _zoneId: comparisonZoneB.id, esfuerzo_compra: data.esfuerzo_alquiler ?? data.esfuerzo_compra });
       })
-      .catch(() => {});
+      .catch(() => { if (isCurrent) setKpiDataB({}); });
 
     Promise.allSettled([pSeries, pKpi]).finally(() => {
       if (isCurrent) setIsZoneBLoading(false);
@@ -2855,7 +2871,7 @@ const MadridDashboardV2: React.FC = () => {
                 e.currentTarget.style.backgroundColor = 'rgba(1, 16, 36, 0.92)';
                 e.currentTarget.style.boxShadow = '0 2px 10px rgba(0, 0, 0, 0.5)';
               }}
-              title="Aprende a interpretar los datos reales y las proyecciones"
+              title="Aprende a interpretar los datos observados de oferta y las proyecciones"
             >
               <span style={{
                 width: '16px',
@@ -4539,10 +4555,10 @@ const MadridDashboardV2: React.FC = () => {
                     <StructuralDisparityBadge
                       zoneAName={formatZoneOption(selectedZoneA)}
                       zoneBName={formatZoneOption(selectedZoneB)}
-                      priceA={Number(kpiDataA.precio_m2) || 0}
-                      priceB={Number(kpiDataB.precio_m2) || 0}
-                      incomeA={Number(kpiDataA.renta_media) || undefined}
-                      incomeB={Number(kpiDataB.renta_media) || undefined}
+                      priceA={(kpiDataA?._op && kpiDataA._op !== activeProfile.op) ? 0 : (Number(kpiDataA?.precio_m2) || 0)}
+                      priceB={(kpiDataB?._op && kpiDataB._op !== activeProfile.op) ? 0 : (Number(kpiDataB?.precio_m2) || 0)}
+                      incomeA={Number(kpiDataA?.renta_media) || undefined}
+                      incomeB={Number(kpiDataB?.renta_media) || undefined}
                       profileId={activeProfile.id}
                       headerRight={
                         <div className="v2-compare-view-switch-wrap">
@@ -4573,8 +4589,10 @@ const MadridDashboardV2: React.FC = () => {
                   const isA = target === 'A';
                   const zoneName = isA ? formatZoneOption(selectedZoneA) : formatZoneOption(selectedZoneB);
                   const otherZoneName = isA ? formatZoneOption(selectedZoneB) : formatZoneOption(selectedZoneA);
-                  const kpi = isA ? kpiDataA : kpiDataB;
-                  const otherKpi = isA ? kpiDataB : kpiDataA;
+                  const rawKpi = isA ? kpiDataA : kpiDataB;
+                  const rawOtherKpi = isA ? kpiDataB : kpiDataA;
+                  const kpi = rawKpi && (!rawKpi._op || rawKpi._op === p.op) ? rawKpi : {};
+                  const otherKpi = rawOtherKpi && (!rawOtherKpi._op || rawOtherKpi._op === p.op) ? rawOtherKpi : {};
                   const hasData = isA ? comparisonAHasData : comparisonBHasData;
                   if (!hasData) return null;
 
@@ -4584,20 +4602,25 @@ const MadridDashboardV2: React.FC = () => {
                   const diffPct = diffBase ? ((price - otherPrice) / diffBase) * 100 : 0;
                   const formattedDiff = `${diffPct >= 0 ? '+' : '\u2212'}${Math.abs(diffPct).toLocaleString('es-ES', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} %`;
 
-                  const statusLabel = isProjectionPeriod ? 'Proyección' : 'Dato oficial';
+                  const statusLabel = isProjectionPeriod ? 'Estimación' : 'Dato oficial';
                   const statusDotClass = isProjectionPeriod ? 'is-projection' : 'is-official';
 
                   let col1 = null;
                   let col2 = null;
 
                   if (p.id === 'alquiler') {
-                    const rentPrice70 = Math.round(price * 70);
-                    const rentDisplay = price > 0 ? `${new Intl.NumberFormat('es-ES').format(rentPrice70)} €/mes` : '—';
-                    const priceM2Display = price > 0 ? `${new Intl.NumberFormat('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(price)} €/m²` : '—';
+                    const priceValid = inPlausibleRange(price, PLAUSIBLE_RANGES.alquilerM2);
+                    const otherPriceValid = inPlausibleRange(otherPrice, PLAUSIBLE_RANGES.alquilerM2);
+                    const rentPrice70 = priceValid ? Math.round(price * 70) : 0;
+                    const rentValid = priceValid && inPlausibleRange(rentPrice70, PLAUSIBLE_RANGES.alquilerMensual70);
+                    const rentDisplay = rentValid ? `${new Intl.NumberFormat('es-ES').format(rentPrice70)} €/mes` : 'Sin datos';
+                    const priceM2Display = priceValid ? `${new Intl.NumberFormat('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(price)} €/m²` : 'Sin datos';
                     const annualIncome = Number(kpi.renta_media) || 0;
                     const monthlyIncome = annualIncome > 0 ? Math.round(annualIncome / 12) : 0;
-                    const effort70 = (rentPrice70 > 0 && monthlyIncome > 0) ? (rentPrice70 / monthlyIncome) * 100 : (Number(kpi.esfuerzo_compra) || 0);
-                    const effortDisplay = effort70 > 0 ? `${effort70.toLocaleString('es-ES', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} %` : '—';
+                    const rawEffort70 = (rentValid && monthlyIncome > 0) ? (rentPrice70 / monthlyIncome) * 100 : (Number(kpi.esfuerzo_compra) || 0);
+                    const effortValid = rentValid && inPlausibleRange(rawEffort70, PLAUSIBLE_RANGES.esfuerzoPct);
+                    const effort70 = effortValid ? rawEffort70 : 0;
+                    const effortDisplay = effortValid ? `${effort70.toLocaleString('es-ES', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} %` : 'Sin datos';
                     const isHighEffort = effort70 > 30;
                     const clampedEffort = Math.min(100, Math.max(0, effort70));
 
@@ -4609,7 +4632,7 @@ const MadridDashboardV2: React.FC = () => {
                         </div>
                         <div className="v2-zone-kpi-value">{rentDisplay}</div>
                         <div className="v2-zone-kpi-sub">
-                          {priceM2Display} · {formattedDiff} frente a {otherZoneName}
+                          {priceValid && otherPriceValid ? `${priceM2Display} · ${formattedDiff} frente a ${otherZoneName}` : priceM2Display}
                         </div>
                       </div>
                     );
@@ -4634,12 +4657,16 @@ const MadridDashboardV2: React.FC = () => {
                       </div>
                     );
                   } else if (p.id === 'compra') {
-                    const totalPrice70 = isMobile ? Math.round(price) * VIVIENDA_TIPO_M2 : Math.round(price * VIVIENDA_TIPO_M2);
-                    const totalDisplay = price > 0 ? `${formatGroupedIntEs(totalPrice70)} €` : '—';
-                    const priceM2Display = price > 0 ? `${isMobile ? formatGroupedIntEs(price) : new Intl.NumberFormat('es-ES', { maximumFractionDigits: 0 }).format(Math.round(price))} €/m²` : '—';
+                    const priceValid = inPlausibleRange(price, PLAUSIBLE_RANGES.ventaM2);
+                    const otherPriceValid = inPlausibleRange(otherPrice, PLAUSIBLE_RANGES.ventaM2);
+                    const totalPrice70 = priceValid ? (isMobile ? Math.round(price) * VIVIENDA_TIPO_M2 : Math.round(price * VIVIENDA_TIPO_M2)) : 0;
+                    const totalValid = priceValid && inPlausibleRange(totalPrice70, PLAUSIBLE_RANGES.ventaTotal70);
+                    const totalDisplay = totalValid ? `${formatGroupedIntEs(totalPrice70)} €` : 'Sin datos';
+                    const priceM2Display = priceValid ? `${isMobile ? formatGroupedIntEs(price) : new Intl.NumberFormat('es-ES', { maximumFractionDigits: 0 }).format(Math.round(price))} €/m²` : 'Sin datos';
                     const annualIncome = Number(kpi.renta_media) || 0;
                     const monthlyIncome = annualIncome > 0 ? Math.round(annualIncome / 12) : 0;
-                    const yearsToBuy = (annualIncome > 0 && totalPrice70 > 0) ? totalPrice70 / annualIncome : 0;
+                    const rawYearsToBuy = (annualIncome > 0 && totalValid) ? totalPrice70 / annualIncome : 0;
+                    const yearsToBuy = inPlausibleRange(rawYearsToBuy, PLAUSIBLE_RANGES.anosRentaCompra) ? rawYearsToBuy : 0;
 
                     col1 = (
                       <div className="v2-zone-kpi-col v2-zone-kpi-col--left">
@@ -4649,7 +4676,7 @@ const MadridDashboardV2: React.FC = () => {
                         </div>
                         <div className="v2-zone-kpi-value">{totalDisplay}</div>
                         <div className="v2-zone-kpi-sub">
-                          {priceM2Display} · {formattedDiff} frente a {otherZoneName}
+                          {priceValid && otherPriceValid ? `${priceM2Display} · ${formattedDiff} frente a ${otherZoneName}` : priceM2Display}
                         </div>
                       </div>
                     );
@@ -4682,9 +4709,12 @@ const MadridDashboardV2: React.FC = () => {
                       </div>
                     );
                   } else if (p.id === 'venta') {
-                    const totalPrice70 = Math.round(price * 70);
-                    const totalDisplay = price > 0 ? `${new Intl.NumberFormat('es-ES').format(totalPrice70)} €` : '—';
-                    const priceM2Display = price > 0 ? `${new Intl.NumberFormat('es-ES', { maximumFractionDigits: 0 }).format(Math.round(price))} €/m²` : '—';
+                    const priceValid = inPlausibleRange(price, PLAUSIBLE_RANGES.ventaM2);
+                    const otherPriceValid = inPlausibleRange(otherPrice, PLAUSIBLE_RANGES.ventaM2);
+                    const totalPrice70 = priceValid ? Math.round(price * 70) : 0;
+                    const totalValid = priceValid && inPlausibleRange(totalPrice70, PLAUSIBLE_RANGES.ventaTotal70);
+                    const totalDisplay = totalValid ? `${new Intl.NumberFormat('es-ES').format(totalPrice70)} €` : 'Sin datos';
+                    const priceM2Display = priceValid ? `${new Intl.NumberFormat('es-ES', { maximumFractionDigits: 0 }).format(Math.round(price))} €/m²` : 'Sin datos';
                     const velocityNum = kpi.transacciones ? Math.max(1.0, 933.8 / kpi.transacciones) : 0;
                     let velocityLabel = '';
                     if (velocityNum > 0) {
@@ -4711,7 +4741,7 @@ const MadridDashboardV2: React.FC = () => {
                         </div>
                         <div className="v2-zone-kpi-value">{totalDisplay}</div>
                         <div className="v2-zone-kpi-sub">
-                          {priceM2Display} · {formattedDiff} frente a {otherZoneName}
+                          {priceValid && otherPriceValid ? `${priceM2Display} · ${formattedDiff} frente a ${otherZoneName}` : priceM2Display}
                         </div>
                       </div>
                     );
@@ -4724,26 +4754,28 @@ const MadridDashboardV2: React.FC = () => {
                         </div>
                         <div className="v2-zone-kpi-value">{velocityText}</div>
                         <div className="v2-zone-kpi-sub">
-                          Variación anual: {varAnualText}
+                          Variación interanual ({selectedMonth ? `${selectedMonth.slice(0, 3).toLowerCase()}. ` : ''}{Number(selectedYear) - 1}–{selectedYear}): {varAnualText}
                         </div>
                       </div>
                     );
                   } else if (p.id === 'inversion') {
-                    const yieldNet = kpi.rentabilidad
+                    const grossYieldPct = Number(kpi.rentabilidad) > 0 ? Number(kpi.rentabilidad) * 100 : 0;
+                    const yieldValid = inPlausibleRange(grossYieldPct, PLAUSIBLE_RANGES.rentabilidadBrutaPct);
+                    const yieldNet = yieldValid
                       ? (isMobile
-                        ? `${(kpi.rentabilidad * 100 * 0.85).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} %`
-                        : (kpi.rentabilidad * 100 * 0.85).toFixed(2) + ' %')
-                      : '—';
-                    const grm = kpi.rentabilidad > 0
+                        ? `${(grossYieldPct * 0.85).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} %`
+                        : (grossYieldPct * 0.85).toFixed(2) + ' %')
+                      : 'Sin datos';
+                    const grm = yieldValid
                       ? (isMobile
                         ? `${(1 / kpi.rentabilidad).toLocaleString('es-ES', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} años`
                         : (1 / kpi.rentabilidad).toFixed(1) + ' años')
-                      : '—';
-                    const grossYieldText = kpi.rentabilidad
+                      : 'Sin datos';
+                    const grossYieldText = yieldValid
                       ? (isMobile
-                        ? `${(kpi.rentabilidad * 100).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} %`
-                        : (kpi.rentabilidad * 100).toFixed(2) + ' %')
-                      : '—';
+                        ? `${grossYieldPct.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} %`
+                        : grossYieldPct.toFixed(2) + ' %')
+                      : 'Sin datos';
                     const volatilityVal = isA ? (volatilityZoneA || 'N/A') : (volatilityZoneB || 'N/A');
                     const riskNumeric = Number(volatilityVal);
                     const hasRiskNum = Number.isFinite(riskNumeric) && riskNumeric > 0;
@@ -5111,19 +5143,25 @@ const MadridDashboardV2: React.FC = () => {
                     })()}
 
                     {/* Resumen y balance de la comparativa (accesible en ambas vistas) */}
-                    {comparisonAHasData && comparisonBHasData && (p.id === 'alquiler' || (isMobile && (p.id === 'compra' || p.id === 'venta') && Number(kpiDataA.precio_m2) > 100 && Number(kpiDataB.precio_m2) > 100)) && (() => {
-                      const priceA = Number(kpiDataA.precio_m2) || 0;
-                      const priceB = Number(kpiDataB.precio_m2) || 0;
-                      const yieldA = Number(kpiDataA.rentabilidad) || 0;
-                      const yieldB = Number(kpiDataB.rentabilidad) || 0;
+                    {comparisonAHasData && comparisonBHasData &&
+                      (!kpiDataA?._op || kpiDataA._op === p.op) &&
+                      (!kpiDataB?._op || kpiDataB._op === p.op) &&
+                      (p.id === 'alquiler'
+                        ? (inPlausibleRange(Number(kpiDataA?.precio_m2) || 0, PLAUSIBLE_RANGES.alquilerM2) && inPlausibleRange(Number(kpiDataB?.precio_m2) || 0, PLAUSIBLE_RANGES.alquilerM2))
+                        : (isMobile && (p.id === 'compra' || p.id === 'venta') && inPlausibleRange(Number(kpiDataA?.precio_m2) || 0, PLAUSIBLE_RANGES.ventaM2) && inPlausibleRange(Number(kpiDataB?.precio_m2) || 0, PLAUSIBLE_RANGES.ventaM2))
+                      ) && (() => {
+                      const priceA = Number(kpiDataA?.precio_m2) || 0;
+                      const priceB = Number(kpiDataB?.precio_m2) || 0;
+                      const yieldA = Number(kpiDataA?.rentabilidad) || 0;
+                      const yieldB = Number(kpiDataB?.rentabilidad) || 0;
                       const total70A = Math.round(priceA * VIVIENDA_TIPO_M2);
                       const total70B = Math.round(priceB * VIVIENDA_TIPO_M2);
-                      const annualIncomeA = Number(kpiDataA.renta_media) || 0;
-                      const annualIncomeB = Number(kpiDataB.renta_media) || 0;
+                      const annualIncomeA = Number(kpiDataA?.renta_media) || 0;
+                      const annualIncomeB = Number(kpiDataB?.renta_media) || 0;
                       const incomeA = annualIncomeA ? Math.round(annualIncomeA / 12) : 0;
                       const incomeB = annualIncomeB ? Math.round(annualIncomeB / 12) : 0;
-                      const effortA = (total70A > 0 && incomeA > 0) ? (total70A / incomeA) * 100 : (Number(kpiDataA.esfuerzo_compra) || 0);
-                      const effortB = (total70B > 0 && incomeB > 0) ? (total70B / incomeB) * 100 : (Number(kpiDataB.esfuerzo_compra) || 0);
+                      const effortA = (total70A > 0 && incomeA > 0) ? (total70A / incomeA) * 100 : (Number(kpiDataA?.esfuerzo_compra) || 0);
+                      const effortB = (total70B > 0 && incomeB > 0) ? (total70B / incomeB) * 100 : (Number(kpiDataB?.esfuerzo_compra) || 0);
                       const yearsA = (annualIncomeA > 0 && total70A > 0) ? total70A / annualIncomeA : 0;
                       const yearsB = (annualIncomeB > 0 && total70B > 0) ? total70B / annualIncomeB : 0;
                       const fmtEs = (val: number, decimals = 1) =>
@@ -5301,9 +5339,9 @@ const MadridDashboardV2: React.FC = () => {
                     })()}
 
                     {/* Frase comparativa móvil con renta del hogar (4 perfiles, sin bloque desplegable) */}
-                    {isMobile && comparisonAHasData && comparisonBHasData && (() => {
-                      const valA = Number(kpiDataA.precio_m2) || 0;
-                      const valB = Number(kpiDataB.precio_m2) || 0;
+                    {isMobile && comparisonAHasData && comparisonBHasData && (!kpiDataA?._op || kpiDataA._op === p.op) && (!kpiDataB?._op || kpiDataB._op === p.op) && (() => {
+                      const valA = Number(kpiDataA?.precio_m2) || 0;
+                      const valB = Number(kpiDataB?.precio_m2) || 0;
                       if (valA <= 0 || valB <= 0) return null;
                       if ((p.id === 'compra' || p.id === 'venta') && (valA <= 100 || valB <= 100)) return null;
                       if (p.id === 'inversion' && (valA > 1 || valB > 1)) return null;
@@ -5330,8 +5368,8 @@ const MadridDashboardV2: React.FC = () => {
                         );
                       }
 
-                      const incA = Number(kpiDataA.renta_media) || 0;
-                      const incB = Number(kpiDataB.renta_media) || 0;
+                      const incA = Number(kpiDataA?.renta_media) || 0;
+                      const incB = Number(kpiDataB?.renta_media) || 0;
                       const incHigher = aIsHigher ? incA : incB;
                       const incLower = aIsHigher ? incB : incA;
                       const higherIsBarrio = aIsHigher ? comparisonZoneA.kind === 'barrio' : comparisonZoneB.kind === 'barrio';
@@ -5438,7 +5476,7 @@ const MadridDashboardV2: React.FC = () => {
                 </div>
                 <div className="v2-guide-step-text">
                   <div style={{ fontSize: '14px', fontWeight: '600', marginBottom: '2px' }}>
-                    Datos reales hasta {latestRealMonth} de {latestRealYear}
+                    Datos observados hasta {latestRealMonth} de {latestRealYear} · {SOURCE_ATTRIBUTION}
                   </div>
                   <div style={{ fontSize: '12px', lineHeight: 1.45 }}>
                     Son precios observados extraídos del Banco de Datos del Ayuntamiento de Madrid. La etiqueta <strong style={{ color: 'var(--precio-subida)' }}>✓ DATO REAL</strong> identifica un registro histórico; las estimaciones del modelo se muestran separadas.
@@ -5475,7 +5513,7 @@ const MadridDashboardV2: React.FC = () => {
                       <strong style={{ color: '#00e5ff' }}>Zonas Muy Estables</strong> (ej. Retiro, Salamanca, Chamberí): Precios firmes y continuos. La estimación del modelo presenta una tendencia estable.
                     </div>
                     <div>
-                      <strong style={{ color: 'var(--coral-texto)' }}>Zonas Rápidas o en Auge</strong> (ej. Centro, Usera, Moncloa, Villaverde): Barrios con gran rotación turística o familias mudándose desde el centro. Los precios reales se mueven con mayor dinamismo.
+                      <strong style={{ color: 'var(--coral-texto)' }}>Zonas Rápidas o en Auge</strong> (ej. Centro, Usera, Moncloa, Villaverde): Barrios con gran rotación turística o familias mudándose desde el centro. Los precios de oferta se mueven con mayor dinamismo.
                     </div>
                   </div>
                 </div>
@@ -5687,7 +5725,7 @@ const MadridDashboardV2: React.FC = () => {
                 </div>
                 <div className="v2-guide-step-text">
                   <div style={{ fontSize: '14px', fontWeight: '600', marginBottom: '2px' }}>
-                    Datos Reales y Estimaciones
+                    Datos Observados de Oferta y Estimaciones
                   </div>
                   <div style={{ fontSize: '12px', lineHeight: 1.45 }}>
                     {Number(selectedYear) === latestRealYear ? (

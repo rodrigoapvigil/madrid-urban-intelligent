@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { SiteFooter, SiteHeader } from '../../../../components/SiteChrome';
 import territories from '../../../../lib/madrid-seo-territories.json';
+import { MODEL_VALIDATION_METRICS, OBSERVED_CUTOFF, SOURCE_ATTRIBUTION, isProjectionPeriodIso } from '../../../../lib/dmiyc-config';
 import '../../../editorial.css';
 
 type Props = { params: { slug: string } };
@@ -72,7 +73,7 @@ export default function BarrioSeoPage({ params }: Props) {
     },
     {
       q: `¿Cómo saber si un piso en ${barrio.nombre} está caro frente al mercado real?`,
-      a: `Los portales muestran precios de oferta solicitados por el vendedor, no precios reales de cierre. Puedes introducir el importe del anuncio en la herramienta Comprobar un precio (Veredicto) de DMIYC para contrastarlo con el histórico de ${barrio.nombre} y ${barrio.distrito}.`,
+      a: `Los portales muestran precios de oferta solicitados por el vendedor, no escrituras notariales finales. Puedes introducir el importe del anuncio en la herramienta Comprobar un precio (Veredicto) de DMIYC para contrastarlo con el histórico de oferta de ${barrio.nombre} y ${barrio.distrito}.`,
     },
   ];
 
@@ -83,12 +84,12 @@ export default function BarrioSeoPage({ params }: Props) {
         <div className="editorial-page__inner">
           <p className="editorial-page__eyebrow">
             <Link href="/madrid/barrios">Madrid</Link> ·{' '}
-            <Link href={`/madrid/distrito/${barrio.distrito_slug}`}>{barrio.distrito}</Link> · Datos {barrio.periodo}
+            <Link href={`/madrid/distrito/${barrio.distrito_slug}`}>{barrio.distrito}</Link> · {isProjectionPeriodIso(barrio.periodo) ? 'Estimación' : 'Dato oficial observado'} ({OBSERVED_CUTOFF.labelEs} · {barrio.periodo})
           </p>
           <h1>Precio de la vivienda en {barrio.nombre} ({barrio.distrito}, Madrid)</h1>
           <p className="editorial-page__lead">
-            En el barrio de <strong>{barrio.nombre}</strong> (distrito de {barrio.distrito}), la referencia de mercado sitúa el alquiler en <strong>{fmt(barrio.alquiler_m2, ' €/m²/mes')}</strong> y la compraventa en <strong>{fmt(barrio.venta_m2, ' €/m²')}</strong>
-            {barrio.rentabilidad_bruta_pct ? `, equivalente a una rentabilidad bruta estimada del ${barrio.rentabilidad_bruta_pct} %` : ''}.
+            En el barrio de <strong>{barrio.nombre}</strong> (distrito de {barrio.distrito}), la referencia de oferta observada ({OBSERVED_CUTOFF.labelEs}) sitúa el alquiler en <strong>{fmt(barrio.alquiler_m2, ' €/m²/mes')}</strong> y la compraventa en <strong>{fmt(barrio.venta_m2, ' €/m²')}</strong>
+            {barrio.rentabilidad_bruta_pct ? `, equivalente a una rentabilidad bruta estimada del ${barrio.rentabilidad_bruta_pct} %` : ''}. Fuente: {SOURCE_ATTRIBUTION}. Error de referencia en proyecciones a 2 meses ({MODEL_VALIDATION_METRICS.periodo}): ±{MODEL_VALIDATION_METRICS.barrio.venta.maeLabel} en venta y ±{MODEL_VALIDATION_METRICS.barrio.alquiler.maeLabel} en alquiler.
           </p>
 
           <section className="editorial-page__section">

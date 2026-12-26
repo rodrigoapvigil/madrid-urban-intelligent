@@ -16,17 +16,17 @@ const display = Anton({
 export const metadata: Metadata = {
   metadataBase: new URL('https://dmiyc.com'),
   title: {
-    default: 'DMIYC · Precios Reales de Vivienda en Madrid por Barrio',
+    default: 'DMIYC · Precios de Oferta de Vivienda en Madrid por Barrio',
     template: '%s | DMIYC',
   },
-  description: 'Consulta precios de cierre de alquiler, compra, venta y rentabilidad en los 131 barrios y 21 distritos de Madrid con datos reales y series oficiales.',
+  description: 'Consulta precios de oferta de alquiler (121 barrios), compra, venta (125 barrios) y rentabilidad en los 21 distritos de Madrid con series del Ayuntamiento e Idealista.',
   keywords: [
     'precio vivienda Madrid por barrio',
-    'precio real alquiler Madrid',
+    'precio de oferta alquiler Madrid',
     'precio metro cuadrado Madrid barrios',
     'rentabilidad alquiler Madrid',
     'datos mercado inmobiliario Madrid',
-    'precios de cierre inmobiliario Madrid',
+    'series Ayuntamiento Madrid Idealista',
     'DMIYC',
   ],
   applicationName: 'Datos de Mercado Inmobiliario y Cierres (DMIYC)',
@@ -34,14 +34,14 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, 'max-snippet': -1, 'max-image-preview': 'large' } },
   openGraph: {
     type: 'website', locale: 'es_ES', url: 'https://dmiyc.com/', siteName: 'Datos de Mercado Inmobiliario y Cierres (DMIYC)',
-    title: 'DMIYC · Precios Reales de Vivienda en Madrid por Barrio',
-    description: 'Precios de cierre oficial y rentabilidad en los 131 barrios de Madrid. Negocia con datos reales, no ofertas infladas.',
-    images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'Datos de Mercado Inmobiliario y Cierres (DMIYC), precios de vivienda por barrio' }],
+    title: 'DMIYC · Precios de Oferta de Vivienda en Madrid por Barrio',
+    description: 'Precios de oferta y rentabilidad en Madrid (125 barrios en venta · 121 en alquiler). Fuente: Banco de Datos del Ayuntamiento de Madrid (Idealista).',
+    images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'Datos de Mercado Inmobiliario y Cierres (DMIYC), precios de oferta de vivienda por barrio' }],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'DMIYC · Precios Reales de Vivienda en Madrid por Barrio',
-    description: 'Precios de cierre oficial y rentabilidad en 131 barrios de Madrid. Negocia con datos reales.',
+    title: 'DMIYC · Precios de Oferta de Vivienda en Madrid por Barrio',
+    description: 'Precios de oferta y rentabilidad en Madrid (125 barrios en venta · 121 en alquiler). Ayuntamiento de Madrid · Idealista.',
     images: ['/opengraph-image'],
   },
 }
@@ -75,7 +75,7 @@ export default function RootLayout({
               alternateName: 'DMIYC',
               url: 'https://dmiyc.com/',
               logo: 'https://dmiyc.com/icon.png',
-              description: 'Plataforma independiente de análisis territorial y precios reales de cierre del mercado residencial en Madrid.',
+              description: 'Plataforma independiente de análisis territorial y precios de oferta del mercado residencial en Madrid (Banco de Datos del Ayuntamiento de Madrid · Idealista).',
             },
             {
               '@type': 'WebSite',

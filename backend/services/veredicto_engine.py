@@ -348,7 +348,7 @@ def evaluar_inmueble(
         cur.execute("""
             SELECT AVG(precio_m2) AS avg_madrid
             FROM Fact_Operacion
-            WHERE tipo_operacion = ? AND id_tiempo = ? AND precio_m2 > 0
+            WHERE tipo_operacion = ? AND id_tiempo = ? AND precio_m2 > 0 AND id_barrio = -1
         """, (tipo_op, max_tiempo_global))
         row_mad = cur.fetchone()
         media_madrid = float(row_mad["avg_madrid"]) if row_mad and row_mad["avg_madrid"] else default_madrid_fallback
@@ -359,7 +359,7 @@ def evaluar_inmueble(
                    AVG(f.superficie_media) AS avg_sup, AVG(f.variacion_trimestral) AS avg_trim
             FROM Fact_Operacion f
             JOIN Dim_Tiempo t ON f.id_tiempo = t.id_tiempo
-            WHERE f.id_distrito = ? AND f.tipo_operacion = ? AND f.precio_m2 > 0
+            WHERE f.id_distrito = ? AND f.tipo_operacion = ? AND f.precio_m2 > 0 AND f.id_barrio = -1
             GROUP BY f.id_tiempo, t.anio, t.mes
             ORDER BY t.anio DESC, t.mes DESC
             LIMIT 1
@@ -418,7 +418,7 @@ def evaluar_inmueble(
                     SELECT f.id_tiempo, t.anio, t.mes, AVG(f.precio_m2) AS precio_m2
                     FROM Fact_Operacion f
                     JOIN Dim_Tiempo t ON f.id_tiempo = t.id_tiempo
-                    WHERE f.id_distrito = ? AND f.tipo_operacion = ? AND f.precio_m2 > 0
+                    WHERE f.id_distrito = ? AND f.tipo_operacion = ? AND f.precio_m2 > 0 AND f.id_barrio = -1
                     GROUP BY f.id_tiempo, t.anio, t.mes
                     ORDER BY t.anio DESC, t.mes DESC
                     LIMIT 12
@@ -435,7 +435,7 @@ def evaluar_inmueble(
                 SELECT f.id_tiempo, t.anio, t.mes, AVG(f.precio_m2) AS precio_m2
                 FROM Fact_Operacion f
                 JOIN Dim_Tiempo t ON f.id_tiempo = t.id_tiempo
-                WHERE f.id_distrito = ? AND f.tipo_operacion = ? AND f.precio_m2 > 0
+                WHERE f.id_distrito = ? AND f.tipo_operacion = ? AND f.precio_m2 > 0 AND f.id_barrio = -1
                 GROUP BY f.id_tiempo, t.anio, t.mes
                 ORDER BY t.anio DESC, t.mes DESC
                 LIMIT 12

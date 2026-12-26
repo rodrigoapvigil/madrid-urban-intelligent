@@ -92,12 +92,12 @@ export const TrustTelemetryBadge: React.FC<TrustTelemetryBadgeProps> = ({
               <span className="v2-telemetry-item__label">
                 <CheckCircle2 size={11} aria-hidden="true" /> Cobertura censal
               </span>
-              <strong className="v2-telemetry-item__val">100% (21 distritos · 131 barrios)</strong>
+              <strong className="v2-telemetry-item__val">21 distritos · 125 venta / 121 alquiler (de 131 barrios)</strong>
             </div>
 
             <div className="v2-telemetry-item">
               <span className="v2-telemetry-item__label">
-                <Activity size={11} aria-hidden="true" /> Datos reales registrados
+                <Activity size={11} aria-hidden="true" /> Datos de oferta observados (Ayto. Madrid · Idealista)
               </span>
               <strong className="v2-telemetry-item__val">Hasta Julio 2026 (3T)</strong>
             </div>

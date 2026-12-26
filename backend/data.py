@@ -474,8 +474,10 @@ def _get_price_for_period(year, month_id, op, district, barrio):
         filter_clause = "AND b.nombre = ?"
         params.append(str(barrio))
     elif district != "Todos" and district != "":
-        filter_clause = "AND d.nombre = ?"
+        filter_clause = "AND d.nombre = ? AND f.id_barrio = -1"
         params.append(str(district))
+    else:
+        filter_clause = "AND f.id_barrio = -1"
         
     q = f"""
         SELECT AVG(f.precio_m2) as p_m2
@@ -817,7 +819,7 @@ def get_monthly_series(anio: int, op: str, zona_nombre: str,
                 FROM Fact_Operacion f
                 JOIN Dim_Distrito d ON f.id_distrito = d.id_distrito
                 JOIN Dim_Tiempo t ON f.id_tiempo = t.id_tiempo
-                WHERE t.anio = ? AND {('d.id_distrito = ?' if zone_id is not None else 'd.nombre = ?')} AND f.tipo_operacion = ?
+                WHERE t.anio = ? AND {('d.id_distrito = ?' if zone_id is not None else 'd.nombre = ?')} AND f.tipo_operacion = ? AND f.id_barrio = -1
                 GROUP BY t.mes ORDER BY t.mes
             """
         df_hist = pd.read_sql(q_hist, conn, params=[int(anio), int(zone_id) if zone_id is not None else str(zona_nombre), real_op])
@@ -898,7 +900,7 @@ def get_comparison_kpis(anio: int, mes: str, op: str,
             where_zona  = "AND b.nombre = ?"
         else:
             join_clause = "JOIN Dim_Distrito d ON f.id_distrito = d.id_distrito"
-            where_zona  = "AND d.nombre = ?"
+            where_zona  = "AND d.nombre = ? AND f.id_barrio = -1"
 
         q = f"""
             SELECT AVG(f.precio_promedio_vivienda) as p_vivienda,
@@ -979,7 +981,7 @@ def get_madrid_average_series(anio: int, op: str) -> pd.DataFrame:
             SELECT t.mes, AVG(f.{val_col}) as precio_m2
             FROM Fact_Operacion f
             JOIN Dim_Tiempo t ON f.id_tiempo = t.id_tiempo
-            WHERE t.anio = ? AND f.tipo_operacion = ?
+            WHERE t.anio = ? AND f.tipo_operacion = ? AND f.id_barrio = -1
             GROUP BY t.mes ORDER BY t.mes
         """
         df_hist = pd.read_sql(q_hist, conn, params=[int(anio), real_op])
@@ -1459,7 +1461,7 @@ def get_affordability_data(anio: int, mes: str, op: str) -> pd.DataFrame:
         FROM Fact_Operacion f
         JOIN Dim_Distrito d ON f.id_distrito = d.id_distrito
         JOIN Dim_Tiempo t ON f.id_tiempo = t.id_tiempo
-        WHERE t.anio = ? AND t.mes = ? AND f.tipo_operacion = ?
+        WHERE t.anio = ? AND t.mes = ? AND f.tipo_operacion = ? AND f.id_barrio = -1
         GROUP BY d.nombre
     """
     try:
@@ -1492,7 +1494,7 @@ def get_seasonal_averages(anio: int, op: str) -> list:
                AVG(f.precio_m2) as precio_m2
         FROM Fact_Operacion f
         JOIN Dim_Tiempo t ON f.id_tiempo = t.id_tiempo
-        WHERE t.anio = ? AND f.tipo_operacion = ?
+        WHERE t.anio = ? AND f.tipo_operacion = ? AND f.id_barrio = -1
         GROUP BY t.mes
         ORDER BY t.mes
     """

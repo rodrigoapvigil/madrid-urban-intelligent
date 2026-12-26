@@ -8,6 +8,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { ArrowUpRight } from 'lucide-react';
 import { PRICE_ANALYSIS_LABEL } from '../lib/product-copy';
+import { OBSERVED_CUTOFF, PROJECTION_START, SOURCE_ATTRIBUTION } from '../lib/dmiyc-config';
 import DeferredMadridDistrictMap from './DeferredMadridDistrictMap';
 import MadridHeroArtwork from './MadridHeroArtwork';
 import LandingTrend from './LandingTrend';
@@ -17,7 +18,7 @@ import { StatCounter } from './MadridStatsCounter';
 import './MadridLanding.css';
 
 const profiles = [
-  { title: 'Alquiler', text: 'Comprueba el precio real del m² por barrio y detecta dónde la renta ha tocado techo.', href: '/madrid?profile=alquiler' },
+  { title: 'Alquiler', text: 'Comprueba el precio de oferta del m² por barrio y detecta dónde la renta ha tocado techo.', href: '/madrid?profile=alquiler' },
   { title: 'Compra', text: 'Descubre qué zonas están infravaloradas y calcula tu ratio real de esfuerzo financiero.', href: '/madrid?profile=compra' },
   { title: 'Venta', text: 'Fija el precio de salida con transacciones reales firmadas, no con anuncios estancados.', href: '/madrid?profile=venta' },
   { title: 'Inversión', text: 'Localiza barrios con rentabilidad bruta superior al 6% y previsiones a 2026-2027.', href: '/madrid?profile=inversion' },
@@ -37,11 +38,11 @@ export default function MadridLanding() {
           <div className="mi-hero__content">
             <p className="mi-hero__kicker">DMIYC</p>
             <h1 id="mi-title">No adivines.<br/><span>Decide con datos.</span></h1>
-            <p className="mi-hero__lead">Precios de cierre oficiales para decidir en los 131 barrios de Madrid.</p>
+            <p className="mi-hero__lead">Precios de oferta y proyecciones para decidir en Madrid: 125 barrios en venta y 121 en alquiler.</p>
             <Link href="/madrid" className="mi-hero__cta-main">Explorar precios de Madrid</Link>
           </div>
           <MadridHeroArtwork />
-          <div className="mi-hero__meta"><span>21 distritos</span><i/><span>131 barrios auditados</span><i/><span>Fuentes: Registradores · Catastro · Ayto. Madrid</span></div>
+          <div className="mi-hero__meta"><span>21 distritos</span><i/><span>125 barrios en venta · 121 en alquiler</span><i/><span>Ayto. Madrid · Idealista · INE</span></div>
         </section>
 
         {/* 1. EL DOLOR: Desfase entre el precio anunciado y el precio de cierre oficial */}
@@ -171,7 +172,7 @@ export default function MadridLanding() {
           <div className="mi-wrap">
             <div className="mi-scale__heading">
               <p className="mi-kicker mi-kicker--muted">Rigor analítico masivo</p>
-              <h2 id="mi-scale-title">Una ciudad.<br/><span>Datos reales sin sesgo.</span></h2>
+              <h2 id="mi-scale-title">Una ciudad.<br/><span>Precios de oferta sin sesgo.</span></h2>
             </div>
             <div className="mi-scale__stats">
               {/* Card 1: Light Cream Contrasting Volume Card (Auros In Numbers Volume Card) */}
@@ -179,7 +180,7 @@ export default function MadridLanding() {
                 <span className="mi-scale__stat-label">REGISTROS ANALÍTICOS</span>
                 <div className="mi-scale__stat-bottom">
                   <strong className="mi-scale__stat-number"><StatCounter end={19559} /></strong>
-                  <small className="mi-scale__stat-desc">12.684 registros oficiales hasta nov. 2026 y 6.875 proyecciones XGBoost.</small>
+                  <small className="mi-scale__stat-desc">12.684 registros observados hasta {OBSERVED_CUTOFF.shortLabelEs} y 6.875 proyecciones XGBoost desde {PROJECTION_START.shortLabelEs}. Fuente: {SOURCE_ATTRIBUTION}.</small>
                 </div>
               </article>
 
@@ -235,7 +236,7 @@ export default function MadridLanding() {
                 {/* Columna 1: Ayuntamiento de Madrid */}
                 <article className="mi-trust-col">
                   <blockquote className="mi-trust-col__quote">
-                    “Premio a la innovación por transparentar los precios reales de cierre en los 131 barrios de Madrid con datos abiertos.”
+                    “Premio a la innovación por transparentar los precios de oferta en Madrid (125 barrios en venta y 121 en alquiler) con datos abiertos municipales.”
                   </blockquote>
                   <div className="mi-trust-col__author">
                     <strong>2026</strong>

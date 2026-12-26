@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { SiteFooter, SiteHeader } from '../../../../components/SiteChrome';
 import territories from '../../../../lib/madrid-seo-territories.json';
+import { MODEL_VALIDATION_METRICS, OBSERVED_CUTOFF, SOURCE_ATTRIBUTION, isProjectionPeriodIso } from '../../../../lib/dmiyc-config';
 import '../../../editorial.css';
 
 type Props = { params: { slug: string } };
@@ -84,12 +85,12 @@ export default function DistritoSeoPage({ params }: Props) {
       <main className="editorial-page">
         <div className="editorial-page__inner">
           <p className="editorial-page__eyebrow">
-            <Link href="/madrid/barrios">Madrid</Link> · Distrito {distrito.cod_distrito} · Datos {distrito.periodo}
+            <Link href="/madrid/barrios">Madrid</Link> · Distrito {distrito.cod_distrito} · {isProjectionPeriodIso(distrito.periodo) ? 'Estimación' : 'Dato oficial observado'} ({OBSERVED_CUTOFF.labelEs} · {distrito.periodo})
           </p>
           <h1>Precio de la vivienda en {distrito.nombre}, Madrid</h1>
           <p className="editorial-page__lead">
-            En el distrito de <strong>{distrito.nombre}</strong> ({distrito.barrios_count} barrios oficiales), las referencias estadísticas de cierre sitúan el alquiler en <strong>{fmt(distrito.alquiler_m2, ' €/m²/mes')}</strong> y la compraventa en <strong>{fmt(distrito.venta_m2, ' €/m²')}</strong>
-            {distrito.rentabilidad_bruta_pct ? `, con una rentabilidad bruta estimada del ${distrito.rentabilidad_bruta_pct} %` : ''}.
+            En el distrito de <strong>{distrito.nombre}</strong> ({distrito.barrios_count} barrios oficiales), las referencias de oferta observadas ({OBSERVED_CUTOFF.labelEs}) sitúan el alquiler en <strong>{fmt(distrito.alquiler_m2, ' €/m²/mes')}</strong> y la compraventa en <strong>{fmt(distrito.venta_m2, ' €/m²')}</strong>
+            {distrito.rentabilidad_bruta_pct ? `, con una rentabilidad bruta estimada del ${distrito.rentabilidad_bruta_pct} %` : ''}. Fuente: {SOURCE_ATTRIBUTION}. Error de referencia en proyecciones a 2 meses ({MODEL_VALIDATION_METRICS.periodo}): ±{MODEL_VALIDATION_METRICS.distrito.venta.maeLabel} en venta y ±{MODEL_VALIDATION_METRICS.distrito.alquiler.maeLabel} en alquiler.
           </p>
 
           <section className="editorial-page__section">

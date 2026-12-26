@@ -7,7 +7,7 @@ import '../editorial.css';
 export const metadata: Metadata = {
   title: 'Preguntas frecuentes y estado del mercado inmobiliario en Madrid',
   description:
-    'Respuestas claras sobre cómo está el mercado inmobiliario en Madrid, precios reales por distrito y barrio, rentabilidad del alquiler y cómo usar DMIYC.',
+    'Respuestas claras sobre cómo está el mercado inmobiliario en Madrid, precios de oferta por distrito y barrio, rentabilidad del alquiler y cómo usar DMIYC.',
   alternates: { canonical: '/preguntas-frecuentes' },
 };
 

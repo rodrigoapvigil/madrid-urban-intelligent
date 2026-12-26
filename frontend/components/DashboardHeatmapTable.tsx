@@ -46,7 +46,7 @@ export default function DashboardHeatmapTable({
             <th className="v2-heatmap-th-zone" rowSpan={2}>{level === 'Distritos' ? 'Distrito' : 'Barrio'}</th>
             {realMonthCount > 0 && (
               <th className="v2-heatmap-real-group" colSpan={realMonthCount}>
-                Datos Reales <span style={{ fontSize: '10px', opacity: 0.85, fontWeight: 700 }} aria-hidden="true">✓</span>
+                Datos Observados <span style={{ fontSize: '10px', opacity: 0.85, fontWeight: 700 }} aria-hidden="true">✓</span>
               </th>
             )}
             {estimateMonthCount > 0 && (

@@ -297,7 +297,11 @@ export default function DashboardRankingTable({
           <tbody>
             {sortedRows.length === 0 && loading ? loadingRows : sortedRows.slice(0, 10).map((item, index) => {
               const previous = previousValues[normalize(item.name)];
-              const variation = Number.isFinite(previous) && previous > 0 ? ((item.value - previous) / previous) * 100 : null;
+              const hasValidPreviousBase =
+                Number.isFinite(previous) &&
+                previous > 0 &&
+                (isInvestment || metric === 'unit' || Math.round(previous) > 0);
+              const variation = hasValidPreviousBase ? ((item.value - previous) / previous) * 100 : null;
               const monthly = monthlyByZone.get(normalize(item.name));
               const sparkline = monthly ? Array.from({ length: 12 }, (_, monthIndex) => Number(monthly[`m${monthIndex + 1}`])).filter(value => Number.isFinite(value) && value > 0) : [];
               const rawVal = Number(item.value) || 0;
@@ -341,12 +345,16 @@ export default function DashboardRankingTable({
                     ? `${formatGroupedIntEs(effectiveValue)} €`
                     : formatEuro(effectiveValue, 0);
 
-              const prevPrice = Number.isFinite(previous) && previous > 0
-                ? metric === 'unit'
-                  ? `${formatNumber(previous, Number.isInteger(Number(previous)) ? 0 : 1)} €/m²`
-                  : profileId === 'alquiler'
-                    ? `${formatEuro(previous, 0)}/mes`
-                    : formatEuro(previous, 0)
+              const prevPrice = hasValidPreviousBase
+                ? isDemand
+                  ? `${formatGroupedIntEs(previous)} trans.`
+                  : isInvestment
+                    ? `${(previous > 1 ? previous : previous * 100).toLocaleString('es-ES', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} %`
+                    : metric === 'unit'
+                      ? `${formatNumber(previous, Number.isInteger(Number(previous)) ? 0 : 1)} €/m²`
+                      : profileId === 'alquiler'
+                        ? `${formatEuro(previous, 0)}/mes`
+                        : formatEuro(previous, 0)
                 : null;
               const investmentPct = rawVal > 1 ? rawVal : rawVal * 100;
               const valueLabel = isDemand
@@ -445,7 +453,7 @@ export default function DashboardRankingTable({
                         · Vivienda 70 m²: {profileId === 'alquiler' ? `${formatEuro(companionTotal, 0)}/mes` : formatEuro(companionTotal, 0)}
                       </div>
                     )}
-                    {variation !== null && (
+                    {variation !== null && prevPrice !== null && (
                       <small
                         className="v2-ranking-annual-change"
                         title={prevPrice ? `De ${prevPrice} (2025) a ${valueLabel} (2026)` : undefined}

@@ -2,12 +2,13 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { SiteFooter, SiteHeader } from '../../../components/SiteChrome';
 import territories from '../../../lib/madrid-seo-territories.json';
+import { OBSERVED_CUTOFF, SOURCE_ATTRIBUTION } from '../../../lib/dmiyc-config';
 import '../../editorial.css';
 
 export const metadata: Metadata = {
-  title: 'Precios de vivienda en los 131 barrios y 21 distritos de Madrid',
+  title: 'Precios de oferta de vivienda en los 21 distritos y barrios de Madrid',
   description:
-    'Índice completo de precios reales de alquiler, compraventa y rentabilidad bruta estimada en los 21 distritos y 131 barrios de Madrid.',
+    'Índice completo de precios de oferta en alquiler (121 barrios), compraventa (125 barrios) y rentabilidad bruta estimada en los 21 distritos y 131 barrios oficiales de Madrid.',
   alternates: { canonical: '/madrid/barrios' },
 };
 
@@ -22,10 +23,10 @@ export default function MadridBarriosIndexPage() {
       <SiteHeader />
       <main className="editorial-page">
         <div className="editorial-page__inner">
-          <p className="editorial-page__eyebrow">Índice territorial de Madrid · {source_period}</p>
-          <h1>Precios de vivienda en los 21 distritos y 131 barrios de Madrid</h1>
+          <p className="editorial-page__eyebrow">Índice territorial de Madrid · {OBSERVED_CUTOFF.labelEs} ({source_period})</p>
+          <h1>Precios de oferta de vivienda en Madrid (125 barrios en venta · 121 en alquiler)</h1>
           <p className="editorial-page__lead">
-            Consulta las referencias estadísticas de cierre en alquiler (€/m²/mes), compraventa (€/m²) y rentabilidad bruta estimada por distrito y barrio oficial de Madrid.
+            Consulta las referencias estadísticas de oferta en alquiler (€/m²/mes, 121 barrios con serie), compraventa (€/m², 125 barrios con serie) y rentabilidad bruta estimada sobre los 21 distritos y 131 barrios oficiales de Madrid. Fuente: {SOURCE_ATTRIBUTION}.
           </p>
 
           <section className="editorial-page__section">

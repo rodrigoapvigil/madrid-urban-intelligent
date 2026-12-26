@@ -22,7 +22,7 @@ export default function AboutPage() {
           </p>
 
           <section className="editorial-page__section">
-            <h2>Nuestra Misión: Datos Reales Frente a Anuncios Inflados</h2>
+            <h2>Nuestra Misión: Series Históricas de Oferta Frente al Ruido</h2>
             <p>
               DMIYC facilita la consulta de datos abiertos y fuentes estadísticas contrastadas. Los datos observados se distinguen de las estimaciones y proyecciones elaboradas por el proyecto, para que el usuario pueda interpretar cada resultado con el contexto adecuado.
             </p>
@@ -34,7 +34,7 @@ export default function AboutPage() {
               La plataforma articula cuatro perfiles de decisión hiperespecializados:
             </p>
             <ul>
-              <li><strong>Alquiler:</strong> Precios reales de m², coste medio mensual por tipología de vivienda y evolución temporal.</li>
+              <li><strong>Alquiler:</strong> Precios de oferta de m², coste medio mensual por tipología de vivienda y evolución temporal.</li>
               <li><strong>Compra:</strong> Ratios de esfuerzo financiero, asequibilidad salarial y detección de zonas con potencial de revalorización.</li>
               <li><strong>Venta:</strong> Volumen de transacciones, liquidez del mercado y precios de cierre real para fijar salidas competitivas.</li>
               <li><strong>Inversión:</strong> Rentabilidad bruta y neta estimada, Gross Rent Multiplier (GRM) y matrices de rentabilidad-riesgo.</li>
@@ -57,7 +57,7 @@ export default function AboutPage() {
           <section className="editorial-page__section">
             <h2>¿Dónde consultar el cuadro de precios del Ayuntamiento de Madrid?</h2>
             <p>
-              Si buscas el cuadro de precios de construcción y obra pública del Ayuntamiento de Madrid, se descarga gratis en el portal municipal madrid.es en formato Presto, BC3 o PDF; si buscas precios reales de cierre de vivienda por barrio, puedes consultarlos directamente en el cuadro de mando y el índice territorial de DMIYC.
+              Si buscas el cuadro de precios de construcción y obra pública del Ayuntamiento de Madrid, se descarga gratis en el portal municipal madrid.es en formato Presto, BC3 o PDF; si buscas precios de oferta de vivienda por barrio (Banco de Datos del Ayuntamiento de Madrid · datos facilitados por Idealista), puedes consultarlos directamente en el cuadro de mando y el índice territorial de DMIYC.
             </p>
             <ul>
               <li><strong>Cuadro de Precios de Edificación y Urbanización (madrid.es):</strong> Base técnica para proyectos de obra municipal y presupuestos de construcción, complementada por la Base de Precios de la Construcción de la Comunidad de Madrid.</li>

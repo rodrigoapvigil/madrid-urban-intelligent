@@ -2,6 +2,7 @@
 
 import React, { useState, useMemo } from 'react';
 import { ChevronDown, ChevronUp, Search } from 'lucide-react';
+import { isProjectionMonth, MODEL_VALIDATION_METRICS, OBSERVED_CUTOFF, SOURCE_ATTRIBUTION } from '../lib/dmiyc-config';
 import './HeatmapDistritosMeses.css';
 
 interface HeatmapDistritosMesesProps {
@@ -47,9 +48,7 @@ function contrastTextForHex(hex: string): string {
 }
 
 function isEstimatedMonth(year: string, monthIndex: number): boolean {
-  const y = Number(year);
-  if (!Number.isFinite(y)) return monthIndex >= 6;
-  return y > 2026 || (y === 2026 && monthIndex >= 6);
+  return isProjectionMonth(year, monthIndex);
 }
 
 const PROFILE_HEAT_PALETTES: Record<string, [string, string, string, string, string]> = {
@@ -378,9 +377,12 @@ export const HeatmapDistritosMeses: React.FC<HeatmapDistritosMesesProps> = ({
                       const errorMargin = profileId === 'inversion' ? 0.3 : Math.max(0.42, Number((val * 0.032).toFixed(2)));
                       const minVal = Math.max(0, val - errorMargin);
                       const maxVal = val + errorMargin;
-                      tooltipText = `✦ MODELO PREDICTIVO DMIYC\n${row.zona} · ${MONTH_NAMES[i]} ${year}: ${formatted} (${unitLabel})\n• Rango estimado (IC 95%): ${formatCellDisplay(minVal, profileId)} – ${formatCellDisplay(maxVal, profileId)}\n• Algoritmo: XGBoost calibrado sobre estacionalidad municipal (hasta Nov 2026)\n• Precisión test ciego: Error medio 0,25 €/m² alquiler (1,26%) · 47,9 €/m² venta (0,87%)`;
+                      const levelMetrics = level === 'Barrios' ? MODEL_VALIDATION_METRICS.barrio : MODEL_VALIDATION_METRICS.distrito;
+                      const levelLabel = level === 'Barrios' ? 'barrio' : 'distrito';
+                      const opMetrics = profileId === 'alquiler' ? levelMetrics.alquiler : levelMetrics.venta;
+                      tooltipText = `✦ MODELO PREDICTIVO DMIYC (Estimación)\n${row.zona} · ${MONTH_NAMES[i]} ${year}: ${formatted} (${unitLabel})\n• Rango estimado (IC 95%): ${formatCellDisplay(minVal, profileId)} – ${formatCellDisplay(maxVal, profileId)}\n• Validación ciega ${MODEL_VALIDATION_METRICS.periodo} (nivel ${levelLabel}, horizonte 2 meses): el precio de oferta puede estar ${opMetrics.maeLabel} por encima o por debajo (MAPE ${opMetrics.mapeLabel}, N=${opMetrics.n})`;
                     } else {
-                      tooltipText = `✓ DATO OFICIAL REGISTRADO\n${row.zona} · ${MONTH_NAMES[i]} ${year}: ${formatted} (${unitLabel})\nFuente: Registro oficial del Ayuntamiento de Madrid y Colegio de Registradores`;
+                      tooltipText = `✓ DATO OBSERVADO DE OFERTA\n${row.zona} · ${MONTH_NAMES[i]} ${year}: ${formatted} (${unitLabel})\nFuente: ${SOURCE_ATTRIBUTION}`;
                     }
 
                     return (
@@ -425,11 +427,11 @@ export const HeatmapDistritosMeses: React.FC<HeatmapDistritosMesesProps> = ({
       <div className="hdm-footer-note">
         <div className="hdm-footer-left">
           <span>
-            <strong>Enero a Noviembre:</strong> datos oficiales registrados (Ayuntamiento de Madrid & Registradores).
+            <strong>Enero a {OBSERVED_CUTOFF.labelEs}:</strong> datos observados de oferta ({SOURCE_ATTRIBUTION}).
           </span>
           <span style={{ opacity: 0.35 }}>·</span>
           <span>
-            <strong>Diciembre (*):</strong> proyección XGBoost 2026–2028 (datos reales hasta Noviembre 2026).
+            <strong>Diciembre (*):</strong> proyección XGBoost 2026–2028 (datos observados hasta {OBSERVED_CUTOFF.labelEs}).
           </span>
         </div>
         <div className="hdm-footer-right" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
