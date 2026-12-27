@@ -665,6 +665,8 @@ const MadridDashboardV2: React.FC = () => {
   const [showAllPerMobile, setShowAllPerMobile] = useState(false);
   const [isDashboardLoading, setIsDashboardLoading] = useState(true);
   const [showDashboardLoader, setShowDashboardLoader] = useState(true);
+  const [heavyModulesReady, setHeavyModulesReady] = useState(false);
+  const kpiPaintMarkedRef = useRef(false);
   const [loadingProgressPct, setLoadingProgressPct] = useState(20);
   const [loadingStageText, setLoadingStageText] = useState('Cargando indicadores principales de Madrid…');
   const [dashboardLoadError, setDashboardLoadError] = useState<string | null>(null);
@@ -1215,6 +1217,26 @@ const MadridDashboardV2: React.FC = () => {
         setLoadingProgressPct(100);
         setLoadingStageText('Indicadores de Madrid listos.');
         setIsDashboardLoading(false);
+        if (!kpiPaintMarkedRef.current && typeof window !== 'undefined') {
+          kpiPaintMarkedRef.current = true;
+          window.requestAnimationFrame(() => {
+            window.requestAnimationFrame(() => {
+              try {
+                performance.mark('dmiyc_kpi_painted');
+                (window as any).__dmiycPerf = {
+                  ...((window as any).__dmiycPerf || {}),
+                  kpiPaintedMs: Math.round(performance.now()),
+                };
+              } catch {}
+              const ric = (window as any).requestIdleCallback;
+              if (typeof ric === 'function') {
+                ric(() => setHeavyModulesReady(true), { timeout: 250 });
+              } else {
+                window.setTimeout(() => setHeavyModulesReady(true), 120);
+              }
+            });
+          });
+        }
         const nextKpi = {
           _profileId: activeProfile.id,
           p_m2: data.precio_m2,
@@ -2601,8 +2623,8 @@ const MadridDashboardV2: React.FC = () => {
         }));
       }
     };
-    // Solo inicializar cuando no estamos en medio de una transición de perfil
-    if (isTransitioning) return;
+    // Solo inicializar cuando no estamos en medio de una transición de perfil y tras pintar KPIs
+    if (isTransitioning || !heavyModulesReady) return;
 
     let retryTimer: NodeJS.Timeout | null = null;
     const runInit = () => {
@@ -2626,7 +2648,7 @@ const MadridDashboardV2: React.FC = () => {
       if (retryTimer) clearTimeout(retryTimer);
       clearTimeout(resizeTimer);
     };
-  }, [profileIdx, isTransitioning, isMobile, isZoneALoading, isZoneBLoading, comparisonAHasData, comparisonBHasData, comparisonZoneA, comparisonZoneB, activeProfile.color, seriesA, seriesB, seriesMadrid, activeProfile.id, scatterData, interestImpactData, riskReturnData, liquidityLevel, selectedDistrict, selectedBarrio, selectedYear, selectedZoneA, selectedZoneB, compareGraphView, effectiveCompareGraphView]);
+  }, [profileIdx, isTransitioning, heavyModulesReady, isMobile, isZoneALoading, isZoneBLoading, comparisonAHasData, comparisonBHasData, comparisonZoneA, comparisonZoneB, activeProfile.color, seriesA, seriesB, seriesMadrid, activeProfile.id, scatterData, interestImpactData, riskReturnData, liquidityLevel, selectedDistrict, selectedBarrio, selectedYear, selectedZoneA, selectedZoneB, compareGraphView, effectiveCompareGraphView]);
 
   const handleProfileChange = (newIdx: number) => {
     if (newIdx === profileIdx || isTransitioning) return;
@@ -2740,7 +2762,16 @@ const MadridDashboardV2: React.FC = () => {
           loadingMessage={loadingStageText}
           progressPct={loadingProgressPct}
           error={dashboardLoadError}
-          onExited={() => setShowDashboardLoader(false)}
+          onExited={() => {
+            setShowDashboardLoader(false);
+            try {
+              performance.mark('dmiyc_curtain_gone');
+              (window as any).__dmiycPerf = {
+                ...((window as any).__dmiycPerf || {}),
+                curtainGoneMs: Math.round(performance.now()),
+              };
+            } catch {}
+          }}
           onRetry={() => { setLoadAttempt(value => value + 1); setFiltersAttempt(value => value + 1); }}
         />
       )}
@@ -4047,48 +4078,56 @@ const MadridDashboardV2: React.FC = () => {
                     <div className="v2-dual-maps" style={{ position: 'relative' }}>
                       <div className="v2-map-sub" data-map-level="districts">
                         <div className="v2-map-placeholder" style={{ border: 'none' }}>
-                          <MadridMap
-                            key="districts-map"
-                            type="districts"
-                            data={mapData.districts}
-                            selectedYear={Number(selectedYear)}
-                            selectedMonth={selectedMonth}
-                            isProjection={isProjectionPeriod}
-                            selectedProfile={activeProfile.label}
-                            selectedDistrict={isMobile ? null : (selectedDistrict === 'Todos' ? null : selectedDistrict)}
-                            selectedBarrio={isMobile ? null : (selectedBarrio === 'Todos' ? null : selectedBarrio)}
-                            selectedZone={selectedMapFeature}
-                            selectedZoneType={isMobile ? (mapLevel === 'districts' ? 'districts' : undefined) : desktopPinnedZone?.zoneType}
-                            drillDownOnSelection={false}
-                            isMobile={isMobile}
-                            onBackgroundClick={isMobile ? clearSelection : undefined}
-                            onZoneHover={isMobile ? undefined : handleDesktopZoneHover}
-                            onDistrictClick={handleMapDistrictClick}
-                          />
+                          {heavyModulesReady ? (
+                            <MadridMap
+                              key="districts-map"
+                              type="districts"
+                              data={mapData.districts}
+                              selectedYear={Number(selectedYear)}
+                              selectedMonth={selectedMonth}
+                              isProjection={isProjectionPeriod}
+                              selectedProfile={activeProfile.label}
+                              selectedDistrict={isMobile ? null : (selectedDistrict === 'Todos' ? null : selectedDistrict)}
+                              selectedBarrio={isMobile ? null : (selectedBarrio === 'Todos' ? null : selectedBarrio)}
+                              selectedZone={selectedMapFeature}
+                              selectedZoneType={isMobile ? (mapLevel === 'districts' ? 'districts' : undefined) : desktopPinnedZone?.zoneType}
+                              drillDownOnSelection={false}
+                              isMobile={isMobile}
+                              onBackgroundClick={isMobile ? clearSelection : undefined}
+                              onZoneHover={isMobile ? undefined : handleDesktopZoneHover}
+                              onDistrictClick={handleMapDistrictClick}
+                            />
+                          ) : (
+                            <div style={{ width: '100%', minHeight: isMobile ? 320 : 420 }} aria-hidden="true" />
+                          )}
                           {!isMobile && <div className="v2-map-panel-heading"><strong>Distritos · {mapMetricLabel}</strong></div>}
                         </div>
                       </div>
                       <div className="v2-map-sub" data-map-level="neighborhoods">
                         <div className="v2-map-placeholder" style={{ border: 'none' }}>
-                          <MadridMap
-                            key="neighborhoods-map"
-                            type="neighborhoods"
-                            data={mapData.neighborhoods}
-                            selectedYear={Number(selectedYear)}
-                            selectedMonth={selectedMonth}
-                            isProjection={isProjectionPeriod}
-                            selectedProfile={activeProfile.label}
-                            selectedDistrict={selectedDistrict === 'Todos' ? null : selectedDistrict}
-                            selectedBarrio={isMobile ? null : (selectedBarrio === 'Todos' ? null : selectedBarrio)}
-                            selectedZone={selectedMapFeature}
-                            selectedZoneType={isMobile ? (mapLevel === 'neighborhoods' ? 'neighborhoods' : undefined) : desktopPinnedZone?.zoneType}
-                            drillDownOnSelection={isMobile && mapLevel === 'neighborhoods' && selectedDistrict !== 'Todos'}
-                            isMobile={isMobile}
-                            onBackgroundClick={isMobile ? clearSelection : undefined}
-                            onZoneHover={isMobile ? undefined : handleDesktopZoneHover}
-                            onDistrictClick={handleMapDistrictClick}
-                            onBarrioClick={handleMapBarrioClick}
-                          />
+                          {heavyModulesReady ? (
+                            <MadridMap
+                              key="neighborhoods-map"
+                              type="neighborhoods"
+                              data={mapData.neighborhoods}
+                              selectedYear={Number(selectedYear)}
+                              selectedMonth={selectedMonth}
+                              isProjection={isProjectionPeriod}
+                              selectedProfile={activeProfile.label}
+                              selectedDistrict={selectedDistrict === 'Todos' ? null : selectedDistrict}
+                              selectedBarrio={isMobile ? null : (selectedBarrio === 'Todos' ? null : selectedBarrio)}
+                              selectedZone={selectedMapFeature}
+                              selectedZoneType={isMobile ? (mapLevel === 'neighborhoods' ? 'neighborhoods' : undefined) : desktopPinnedZone?.zoneType}
+                              drillDownOnSelection={isMobile && mapLevel === 'neighborhoods' && selectedDistrict !== 'Todos'}
+                              isMobile={isMobile}
+                              onBackgroundClick={isMobile ? clearSelection : undefined}
+                              onZoneHover={isMobile ? undefined : handleDesktopZoneHover}
+                              onDistrictClick={handleMapDistrictClick}
+                              onBarrioClick={handleMapBarrioClick}
+                            />
+                          ) : (
+                            <div style={{ width: '100%', minHeight: isMobile ? 320 : 420 }} aria-hidden="true" />
+                          )}
                           {!isMobile && <div className="v2-map-panel-heading"><strong>Barrios · {mapMetricLabel}</strong></div>}
                         </div>
                       </div>
@@ -4246,15 +4285,19 @@ const MadridDashboardV2: React.FC = () => {
               {/* COL 3: MAPA DE CALOR LIMPIO (DISTRITOS X MESES - OPCIÓN 1 CONTINUA) */}
               <div className="v2-explorer-col v2-heatmap-col" data-dashboard-section="heatmap">
                 <CardLoadingOverlay isLoading={isHeatmapLoading && heatmapData.length === 0} message="Cargando matriz mensual…">
-                  <HeatmapDistritosMeses
-                    rows={heatmapDataSourceKey === `${selectedYear}|${activeProfile.id}|${rankingLevel}` ? heatmapData : []}
-                    profileId={activeProfile.id}
-                    level={rankingLevel}
-                    year={selectedYear}
-                    selectedMonth={selectedMonth}
-                    isMobile={isMobile}
-                    onOpenMethodology={() => setShowMethodologyDrawer(true)}
-                  />
+                  {heavyModulesReady ? (
+                    <HeatmapDistritosMeses
+                      rows={heatmapDataSourceKey === `${selectedYear}|${activeProfile.id}|${rankingLevel}` ? heatmapData : []}
+                      profileId={activeProfile.id}
+                      level={rankingLevel}
+                      year={selectedYear}
+                      selectedMonth={selectedMonth}
+                      isMobile={isMobile}
+                      onOpenMethodology={() => setShowMethodologyDrawer(true)}
+                    />
+                  ) : (
+                    <div style={{ width: '100%', minHeight: isMobile ? 360 : 540 }} aria-hidden="true" />
+                  )}
                 </CardLoadingOverlay>
               </div>
             </div>
@@ -4864,23 +4907,27 @@ const MadridDashboardV2: React.FC = () => {
                     {isMobile && <div className="v2-compare-map-panel">
                       <div className="v2-compare-map-heading">Toca dos zonas para asignar A y B</div>
                       <div className="v2-compare-map-canvas">
-                        <MadridMap
-                          type={(compareMapTarget === 'A' ? comparisonZoneA : comparisonZoneB).kind === 'district' ? 'districts' : 'neighborhoods'}
-                          data={(compareMapTarget === 'A' ? comparisonZoneA : comparisonZoneB).kind === 'district' ? mapData.districts : mapData.neighborhoods}
-                          selectedYear={Number(selectedYear)} selectedMonth={selectedMonth} selectedProfile={activeProfile.label}
-                          selectedDistrict={null} selectedBarrio={null}
-                          compareZoneA={comparisonZoneA.name} compareZoneB={comparisonZoneB.name}
-                          onDistrictClick={(zone) => {
-                            if (!zone) return;
-                            const option = zoneSearchOptions.find(item => item.kind === 'district' && item.name === zone);
-                            if (option && option.id !== (compareMapTarget === 'A' ? comparisonZoneB.id : comparisonZoneA.id)) { if (compareMapTarget === 'A') setComparisonZoneA(option); else setComparisonZoneB(option); setCompareMapTarget(compareMapTarget === 'A' ? 'B' : 'A'); }
-                          }}
-                          onBarrioClick={(zone) => {
-                            if (!zone) return;
-                            const option = zoneSearchOptions.find(item => item.kind === 'barrio' && item.name === zone);
-                            if (option && option.id !== (compareMapTarget === 'A' ? comparisonZoneB.id : comparisonZoneA.id)) { if (compareMapTarget === 'A') setComparisonZoneA(option); else setComparisonZoneB(option); setCompareMapTarget(compareMapTarget === 'A' ? 'B' : 'A'); }
-                          }}
-                        />
+                        {heavyModulesReady ? (
+                          <MadridMap
+                            type={(compareMapTarget === 'A' ? comparisonZoneA : comparisonZoneB).kind === 'district' ? 'districts' : 'neighborhoods'}
+                            data={(compareMapTarget === 'A' ? comparisonZoneA : comparisonZoneB).kind === 'district' ? mapData.districts : mapData.neighborhoods}
+                            selectedYear={Number(selectedYear)} selectedMonth={selectedMonth} selectedProfile={activeProfile.label}
+                            selectedDistrict={null} selectedBarrio={null}
+                            compareZoneA={comparisonZoneA.name} compareZoneB={comparisonZoneB.name}
+                            onDistrictClick={(zone) => {
+                              if (!zone) return;
+                              const option = zoneSearchOptions.find(item => item.kind === 'district' && item.name === zone);
+                              if (option && option.id !== (compareMapTarget === 'A' ? comparisonZoneB.id : comparisonZoneA.id)) { if (compareMapTarget === 'A') setComparisonZoneA(option); else setComparisonZoneB(option); setCompareMapTarget(compareMapTarget === 'A' ? 'B' : 'A'); }
+                            }}
+                            onBarrioClick={(zone) => {
+                              if (!zone) return;
+                              const option = zoneSearchOptions.find(item => item.kind === 'barrio' && item.name === zone);
+                              if (option && option.id !== (compareMapTarget === 'A' ? comparisonZoneB.id : comparisonZoneA.id)) { if (compareMapTarget === 'A') setComparisonZoneA(option); else setComparisonZoneB(option); setCompareMapTarget(compareMapTarget === 'A' ? 'B' : 'A'); }
+                            }}
+                          />
+                        ) : (
+                          <div style={{ width: '100%', minHeight: 300 }} aria-hidden="true" />
+                        )}
                       </div>
                     </div>}
 

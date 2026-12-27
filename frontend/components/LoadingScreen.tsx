@@ -111,7 +111,7 @@ export default function LoadingScreen({
     <div className="dmiyc-ls" data-leaving={leaving} data-error={failed} aria-busy={!ready && !failed}>
       <header className="dmiyc-ls__top">
         <div className="dmiyc-ls__brand">
-          <Image src="/dmiyc-logo-glow-transparent.png" alt="" width={42} height={42} priority unoptimized />
+          <Image src="/dmiyc-logo-glow-transparent.webp" alt="" width={42} height={42} priority unoptimized />
           <span className="dmiyc-ls__brand-copy"><b>DMIYC</b><span>PRECIO DE OFERTA INMOBILIARIA · MADRID</span></span>
         </div>
       </header>

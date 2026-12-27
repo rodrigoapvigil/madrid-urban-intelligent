@@ -93,7 +93,7 @@ export function SiteHeader({
         {/* Brand: Logo + Title */}
         <Link href="/" className="mi-brand site-brand" aria-label={compactBrand ? 'DMIYC, inicio' : 'DMIYC - Datos de Mercado Inmobiliario y Cierres'}>
           <span className="mi-brand__mark">
-            <Image src="/dmiyc-logo-glow-transparent.png" alt="DMIYC" width={40} height={40} priority unoptimized />
+            <Image src="/dmiyc-logo-glow-transparent.webp" alt="DMIYC" width={40} height={40} priority unoptimized />
           </span>
           <span className="mi-brand__text">
             <strong className="mi-brand__acronym">DMIYC</strong>
@@ -191,7 +191,7 @@ export function SiteHeader({
               aria-label="DMIYC - Inicio"
             >
               <span className="mi-brand__mark">
-                <Image src="/dmiyc-logo-glow-transparent.png" alt="DMIYC" width={36} height={36} priority unoptimized />
+                <Image src="/dmiyc-logo-glow-transparent.webp" alt="DMIYC" width={36} height={36} priority unoptimized />
               </span>
               <span className="mi-brand__text">
                 <strong className="mi-brand__acronym">DMIYC</strong>
@@ -315,13 +315,13 @@ export function SiteHeader({
             {/* Drawer Footer with secondary links & socials */}
             <div className="mi-mobile-drawer__footer">
               <div className="mi-mobile-drawer__secondary-links">
-                <Link href="/metodologia" onClick={() => setIsMobileMenuOpen(false)}>Metodología</Link>
-                <Link href="/sobre-el-proyecto" onClick={() => setIsMobileMenuOpen(false)}>Sobre el proyecto</Link>
-                <Link href="/preguntas-frecuentes" onClick={() => setIsMobileMenuOpen(false)}>Preguntas frecuentes</Link>
-                <Link href="/contacto" onClick={() => setIsMobileMenuOpen(false)}>Contacto</Link>
-                <Link href="/privacidad" onClick={() => setIsMobileMenuOpen(false)}>Privacidad</Link>
-                <Link href="/aviso-legal" onClick={() => setIsMobileMenuOpen(false)}>Aviso legal</Link>
-                <Link href="/cookies" onClick={() => setIsMobileMenuOpen(false)}>Cookies</Link>
+                <Link href="/metodologia" prefetch={false} onClick={() => setIsMobileMenuOpen(false)}>Metodología</Link>
+                <Link href="/sobre-el-proyecto" prefetch={false} onClick={() => setIsMobileMenuOpen(false)}>Sobre el proyecto</Link>
+                <Link href="/preguntas-frecuentes" prefetch={false} onClick={() => setIsMobileMenuOpen(false)}>Preguntas frecuentes</Link>
+                <Link href="/contacto" prefetch={false} onClick={() => setIsMobileMenuOpen(false)}>Contacto</Link>
+                <Link href="/privacidad" prefetch={false} onClick={() => setIsMobileMenuOpen(false)}>Privacidad</Link>
+                <Link href="/aviso-legal" prefetch={false} onClick={() => setIsMobileMenuOpen(false)}>Aviso legal</Link>
+                <Link href="/cookies" prefetch={false} onClick={() => setIsMobileMenuOpen(false)}>Cookies</Link>
               </div>
 
               <div className="mi-mobile-drawer__socials">
@@ -356,7 +356,7 @@ export function SiteFooter() {
           </div>
           <div className="auros-footer__cta-wrap">
             <span className="auros-footer__cta-label">Conecta con el proyecto</span>
-            <Link href="/contacto" className="auros-footer__cta-button">
+            <Link href="/contacto" prefetch={false} className="auros-footer__cta-button">
               CONTACTAR
             </Link>
           </div>
@@ -365,16 +365,16 @@ export function SiteFooter() {
         {/* Fila central: Enlaces horizontales + Redes sociales */}
         <div className="auros-footer__mid">
           <nav className="auros-footer__nav" aria-label="Enlaces institucionales y legales">
-            <Link href="/madrid">CUADRO DE MANDO</Link>
-            <Link href="/madrid/chat">ASISTENTE AMBI</Link>
-            <Link href="/madrid/veredicto">{PRICE_ANALYSIS_LABEL.toLocaleUpperCase('es-ES')}</Link>
-            <Link href="/metodologia">METODOLOGÍA</Link>
-            <Link href="/sobre-el-proyecto">SOBRE EL PROYECTO</Link>
-            <Link href="/preguntas-frecuentes">PREGUNTAS FRECUENTES</Link>
-            <Link href="/contacto">CONTACTO</Link>
-            <Link href="/privacidad">PRIVACIDAD</Link>
-            <Link href="/aviso-legal">AVISO LEGAL</Link>
-            <Link href="/cookies">COOKIES</Link>
+            <Link href="/madrid" prefetch={false}>CUADRO DE MANDO</Link>
+            <Link href="/madrid/chat" prefetch={false}>ASISTENTE AMBI</Link>
+            <Link href="/madrid/veredicto" prefetch={false}>{PRICE_ANALYSIS_LABEL.toLocaleUpperCase('es-ES')}</Link>
+            <Link href="/metodologia" prefetch={false}>METODOLOGÍA</Link>
+            <Link href="/sobre-el-proyecto" prefetch={false}>SOBRE EL PROYECTO</Link>
+            <Link href="/preguntas-frecuentes" prefetch={false}>PREGUNTAS FRECUENTES</Link>
+            <Link href="/contacto" prefetch={false}>CONTACTO</Link>
+            <Link href="/privacidad" prefetch={false}>PRIVACIDAD</Link>
+            <Link href="/aviso-legal" prefetch={false}>AVISO LEGAL</Link>
+            <Link href="/cookies" prefetch={false}>COOKIES</Link>
           </nav>
 
           <div className="auros-footer__socials">
