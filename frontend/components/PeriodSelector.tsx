@@ -174,6 +174,7 @@ export default function PeriodSelector({
                 className="v2-period-methodology-btn"
                 onClick={(e) => {
                   e.stopPropagation();
+                  setOpen(false);
                   setShowMethodologyPopover(true);
                 }}
               >
