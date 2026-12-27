@@ -3,7 +3,8 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { SiteFooter, SiteHeader } from '../../../../components/SiteChrome';
 import territories from '../../../../lib/madrid-seo-territories.json';
-import { MODEL_VALIDATION_METRICS, OBSERVED_CUTOFF, SOURCE_ATTRIBUTION, isProjectionPeriodIso } from '../../../../lib/dmiyc-config';
+import { MODEL_VALIDATION_METRICS, OBSERVED_CUTOFF, SOURCE_ATTRIBUTION, formatEsNumber, isProjectionPeriodIso } from '../../../../lib/dmiyc-config';
+import PriceAlertCapture from '../../../../components/PriceAlertCapture';
 import '../../../editorial.css';
 
 type Props = { params: { slug: string } };
@@ -16,9 +17,28 @@ export function generateMetadata({ params }: Props): Metadata {
   const distrito = territories.distritos.find((d) => d.slug === params.slug);
   if (!distrito) return { title: 'Distrito no encontrado' };
 
+  const fechaLower = OBSERVED_CUTOFF.labelEs.toLowerCase();
+  const hasVenta = distrito.venta_m2 !== null;
+  const hasAlq = distrito.alquiler_m2 !== null;
+  const ventaTxt = hasVenta ? `${formatEsNumber(distrito.venta_m2!)} €/m² venta` : null;
+  const alqTxt = hasAlq ? `${formatEsNumber(distrito.alquiler_m2!)} €/m² alquiler` : null;
+  const piso80Venta = hasVenta ? `${formatEsNumber(distrito.venta_m2! * 80, 0)} €` : null;
+  const piso80Alq = hasAlq ? `${formatEsNumber(distrito.alquiler_m2! * 80, 0)} €/mes` : null;
+
+  let title: string;
+  let description: string;
+
+  if (ventaTxt && alqTxt) {
+    title = `Precio del m² en ${distrito.nombre}: ${ventaTxt} · ${alqTxt} (${fechaLower})`;
+    description = `Cuánto vale un piso en ${distrito.nombre} (Madrid) en ${fechaLower}: ${ventaTxt}, ${alqTxt} (80 m² desde ${piso80Venta} o ${piso80Alq}). Datos de sus ${distrito.barrios_count} barrios.`;
+  } else {
+    title = `Precio del m² en ${distrito.nombre} (Madrid): datos y barrios (${fechaLower})`;
+    description = `Cuánto vale un piso en ${distrito.nombre} (Madrid) en ${fechaLower}: consulta los precios de oferta por m² en sus ${distrito.barrios_count} barrios.`;
+  }
+
   return {
-    title: `Precio vivienda en ${distrito.nombre}, Madrid · Alquiler, compra y m²`,
-    description: `Cuánto cuesta el m² en ${distrito.nombre} (Madrid): alquiler (${distrito.alquiler_m2 ?? 'N/D'} €/m²), compraventa (${distrito.venta_m2 ?? 'N/D'} €/m²), rentabilidad y precios en sus ${distrito.barrios_count} barrios.`,
+    title,
+    description,
     alternates: { canonical: `/madrid/distrito/${distrito.slug}` },
   };
 }
@@ -200,6 +220,8 @@ export default function DistritoSeoPage({ params }: Props) {
             ))}
           </section>
 
+          <PriceAlertCapture zoneName={distrito.nombre} />
+
           <p className="editorial-page__note">
             Referencia estadística informativa generada a partir de series territoriales del proyecto DMIYC. No constituye tasación oficial ni asesoramiento financiero.
           </p>
@@ -207,7 +229,7 @@ export default function DistritoSeoPage({ params }: Props) {
           <div className="editorial-page__actions">
             <Link className="editorial-page__button" href="/madrid">Analizar {distrito.nombre} en el cuadro de mando</Link>
             <Link href="/madrid/barrios">Ver los 21 distritos</Link>
-            <Link href="/madrid/veredicto">Comprobar un precio</Link>
+            <Link href={`/madrid/veredicto?distrito=${encodeURIComponent(distrito.nombre)}`}>Comprobar un precio en {distrito.nombre}</Link>
           </div>
         </div>
       </main>

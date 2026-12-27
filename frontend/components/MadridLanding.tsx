@@ -3,7 +3,8 @@
 import { SiteFooter, SiteHeader } from './SiteChrome';
 import BackgroundAurora from './BackgroundAurora';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import Image from 'next/image';
 import { ArrowUpRight } from 'lucide-react';
@@ -13,9 +14,10 @@ import DeferredMadridDistrictMap from './DeferredMadridDistrictMap';
 import MadridHeroArtwork from './MadridHeroArtwork';
 import LandingTrend from './LandingTrend';
 import MadridMarquee from './MadridMarquee';
-import MadridDataGlobe from './MadridDataGlobe';
 import { StatCounter } from './MadridStatsCounter';
 import './MadridLanding.css';
+
+const MadridDataGlobe = dynamic(() => import('./MadridDataGlobe'), { ssr: false });
 
 const profiles = [
   { title: 'Alquiler', text: 'Comprueba el precio de oferta del m² por barrio y detecta dónde la renta ha tocado techo.', href: '/madrid?profile=alquiler' },
@@ -27,6 +29,27 @@ const profiles = [
 
 export default function MadridLanding() {
   const [trendHighlight, setTrendHighlight] = useState<'real' | 'prediction' | 'all'>('all');
+  const [globeReady, setGlobeReady] = useState(false);
+  const closingRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    const el = closingRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      const id = window.setTimeout(() => setGlobeReady(true), 1200);
+      return () => window.clearTimeout(id);
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setGlobeReady(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '200px 0px' }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
   return (
     <div className="mi-home" id="inicio">
       <BackgroundAurora />
@@ -243,7 +266,7 @@ export default function MadridLanding() {
                     <span>Ayuntamiento de Madrid · Datos Abiertos</span>
                   </div>
                   <div className="mi-trust-col__logo-wrap">
-                    <Image src="/logo-ayuntamiento-official.png" alt="Ayuntamiento de Madrid" width={600} height={160} unoptimized priority className="mi-trust-col__logo" />
+                    <Image src="/logo-ayuntamiento-official.png" alt="Ayuntamiento de Madrid" width={600} height={160} unoptimized loading="lazy" className="mi-trust-col__logo" />
                   </div>
                 </article>
 
@@ -257,7 +280,7 @@ export default function MadridLanding() {
                     <span>Grupo SATEC · Sostenibilidad e Innovación</span>
                   </div>
                   <div className="mi-trust-col__logo-wrap">
-                    <Image src="/logo-satec-official.png" alt="Grupo SATEC" width={800} height={201} unoptimized priority className="mi-trust-col__logo" />
+                    <Image src="/logo-satec-official.png" alt="Grupo SATEC" width={800} height={201} unoptimized loading="lazy" className="mi-trust-col__logo" />
                   </div>
                 </article>
 
@@ -271,7 +294,7 @@ export default function MadridLanding() {
                     <span>Universidad Politécnica de Madrid · UPM</span>
                   </div>
                   <div className="mi-trust-col__logo-wrap">
-                    <Image src="/logo-upm-official.png" alt="Universidad Politécnica de Madrid" width={872} height={356} unoptimized priority className="mi-trust-col__logo mi-trust-col__logo--upm" />
+                    <Image src="/logo-upm-official.png" alt="Universidad Politécnica de Madrid" width={872} height={356} unoptimized loading="lazy" className="mi-trust-col__logo mi-trust-col__logo--upm" />
                   </div>
                 </article>
               </div>
@@ -280,9 +303,9 @@ export default function MadridLanding() {
         </section>
 
         {/* 4. CIERRE: Acción inequívoca sin puntos de fuga */}
-        <section className="mi-closing" aria-labelledby="mi-closing-title">
+        <section className="mi-closing" ref={closingRef} aria-labelledby="mi-closing-title">
           <div className="mi-closing__glow" aria-hidden="true">
-            <MadridDataGlobe />
+            {globeReady ? <MadridDataGlobe /> : null}
           </div>
           <div className="mi-wrap mi-closing__inner">
             <p className="mi-kicker">Toma el control con DMIYC</p>

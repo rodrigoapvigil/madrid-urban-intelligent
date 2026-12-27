@@ -1,8 +1,17 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  images: {
+    formats: ['image/avif', 'image/webp'],
+  },
   async redirects() {
     return [
+      {
+        source: '/:path*',
+        has: [{ type: 'host', value: 'www.dmiyc.com' }],
+        destination: 'https://dmiyc.com/:path*',
+        permanent: true,
+      },
       { source: '/barrios', destination: '/madrid/barrios', permanent: true },
       { source: '/barrios/:slug*', destination: '/madrid/barrio/:slug*', permanent: true },
       { source: '/sobre-mi', destination: '/sobre-el-proyecto', permanent: true },

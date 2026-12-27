@@ -16,8 +16,9 @@ export default function PrivacyPage() {
         <div className="editorial-page__inner">
           <p className="editorial-page__eyebrow">Privacidad y protección de datos</p>
           <h1>Política de Privacidad</h1>
-          <p className="editorial-page__lead">Última actualización: <strong>9 de noviembre de 2026</strong>. Esta política explica qué datos puede tratar <strong>Datos de Mercado Inmobiliario y Cierres (DMIYC)</strong>, un proyecto personal, gratuito e independiente del Ayuntamiento de Madrid.</p>
+          <p className="editorial-page__lead">Última actualización: <strong>27 de diciembre de 2026</strong>. Esta política explica qué datos puede tratar <strong>Datos de Mercado Inmobiliario y Cierres (DMIYC)</strong>, un proyecto personal gratuito e independiente del Ayuntamiento de Madrid.</p>
 
+          {/* Nota legal: si DMIYC pasa a prestar servicios de pago o actividad económica, completar NIF/NIE y domicilio del responsable. */}
           <section className="editorial-page__section">
             <h2>1. Responsable del tratamiento</h2>
             <ul>
@@ -32,9 +33,11 @@ export default function PrivacyPage() {
             <p>No necesitas registrarte ni facilitar nombre, teléfono o correo para consultar la web. Según cómo utilices el servicio, pueden tratarse:</p>
             <ul>
               <li><strong>Datos técnicos:</strong> dirección IP, fecha y hora, navegador, páginas solicitadas y datos necesarios para servir la web, protegerla y evitar abusos.</li>
+              <li><strong>Analítica agregada sin cookies (Vercel Web Analytics):</strong> métricas anónimas y agregadas de visitas y páginas consultadas para medir el rendimiento y uso del sitio, sin instalar cookies ni crear perfiles individuales.</li>
               <li><strong>El Veredicto:</strong> los datos del inmueble que introduces —precio, superficie, zona y modalidad— para calcular la comparación solicitada.</li>
               <li><strong>AMBI:</strong> el texto que escribes para generar la respuesta a tu consulta.</li>
               <li><strong>Formulario de contacto:</strong> nombre, email, motivo y mensaje, además de la organización si decides indicarla. Se utilizan para gestionar y responder tu consulta o propuesta. Al enviarlo, confirmas que has leído esta política.</li>
+              <li><strong>Alertas mensuales de precios (cuando el formulario esté habilitado):</strong> dirección de correo electrónico y zona seleccionada, tratados únicamente con tu consentimiento explícito para enviarte la actualización mensual solicitada. Puedes revocarlo en cualquier momento escribiendo a <a href="mailto:privacidad@dmiyc.com">privacidad@dmiyc.com</a>.</li>
               <li><strong>Preferencias:</strong> filtros y opciones guardados temporalmente en el navegador.</li>
             </ul>
             <p>La base jurídica aplicable es, según el tratamiento, el interés legítimo para la seguridad y funcionamiento del servicio y la prestación del servicio solicitado por el usuario.</p>

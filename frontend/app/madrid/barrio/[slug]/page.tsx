@@ -3,7 +3,8 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { SiteFooter, SiteHeader } from '../../../../components/SiteChrome';
 import territories from '../../../../lib/madrid-seo-territories.json';
-import { MODEL_VALIDATION_METRICS, OBSERVED_CUTOFF, SOURCE_ATTRIBUTION, isProjectionPeriodIso } from '../../../../lib/dmiyc-config';
+import { MODEL_VALIDATION_METRICS, OBSERVED_CUTOFF, SOURCE_ATTRIBUTION, formatEsNumber, isProjectionPeriodIso } from '../../../../lib/dmiyc-config';
+import PriceAlertCapture from '../../../../components/PriceAlertCapture';
 import '../../../editorial.css';
 
 type Props = { params: { slug: string } };
@@ -16,9 +17,34 @@ export function generateMetadata({ params }: Props): Metadata {
   const barrio = territories.barrios.find((b) => b.slug === params.slug);
   if (!barrio) return { title: 'Barrio no encontrado' };
 
+  const fechaLower = OBSERVED_CUTOFF.labelEs.toLowerCase();
+  const hasVenta = barrio.venta_m2 !== null;
+  const hasAlq = barrio.alquiler_m2 !== null;
+  const ventaTxt = hasVenta ? `${formatEsNumber(barrio.venta_m2!)} €/m² venta` : null;
+  const alqTxt = hasAlq ? `${formatEsNumber(barrio.alquiler_m2!)} €/m² alquiler` : null;
+  const piso80Venta = hasVenta ? `${formatEsNumber(barrio.venta_m2! * 80, 0)} €` : null;
+  const piso80Alq = hasAlq ? `${formatEsNumber(barrio.alquiler_m2! * 80, 0)} €/mes` : null;
+
+  let title: string;
+  let description: string;
+
+  if (ventaTxt && alqTxt) {
+    title = `Precio del m² en ${barrio.nombre}: ${ventaTxt} · ${alqTxt} (${fechaLower})`;
+    description = `Cuánto vale un piso en ${barrio.nombre} (${barrio.distrito}, Madrid) en ${fechaLower}: ${ventaTxt}, ${alqTxt} (80 m² desde ${piso80Venta} o ${piso80Alq}). Fuente: Ayuntamiento de Madrid e Idealista.`;
+  } else if (ventaTxt) {
+    title = `Precio del m² en ${barrio.nombre}: ${ventaTxt} (${fechaLower})`;
+    description = `Cuánto vale un piso en ${barrio.nombre} (${barrio.distrito}, Madrid) en ${fechaLower}: ${ventaTxt} (80 m² desde ${piso80Venta}). Referencia de alquiler según distrito ${barrio.distrito}.`;
+  } else if (alqTxt) {
+    title = `Precio del m² en ${barrio.nombre}: ${alqTxt} (${fechaLower})`;
+    description = `Cuánto vale un piso en ${barrio.nombre} (${barrio.distrito}, Madrid) en ${fechaLower}: ${alqTxt} (80 m² desde ${piso80Alq}). Referencia de compra según distrito ${barrio.distrito}.`;
+  } else {
+    title = `Precio del m² en ${barrio.nombre} (Madrid): datos y referencia de ${barrio.distrito}`;
+    description = `Cuánto vale un piso en ${barrio.nombre} (${barrio.distrito}, Madrid) en ${fechaLower}: consulta la referencia de precios del distrito de ${barrio.distrito} en alquiler y venta. Fuente: Ayuntamiento de Madrid e Idealista.`;
+  }
+
   return {
-    title: `Precio vivienda en ${barrio.nombre} (${barrio.distrito}, Madrid)`,
-    description: `Cuánto vale el m² en ${barrio.nombre} (${barrio.distrito}, Madrid): alquiler (${barrio.alquiler_m2 ?? 'N/D'} €/m²), compra (${barrio.venta_m2 ?? 'N/D'} €/m²), pisos de 60-100 m² y rentabilidad.`,
+    title,
+    description,
     alternates: { canonical: `/madrid/barrio/${barrio.slug}` },
   };
 }
@@ -41,9 +67,20 @@ export default function BarrioSeoPage({ params }: Props) {
   if (!barrio) notFound();
 
   const distrito = territories.distritos.find((d) => d.cod_distrito === barrio.cod_distrito);
-  const siblings = territories.barrios.filter(
+  const districtSiblings = territories.barrios.filter(
     (b) => b.cod_distrito === barrio.cod_distrito && b.cod_barrio !== barrio.cod_barrio
   );
+  const neighborBarrios = districtSiblings.slice(0, 5);
+  if (neighborBarrios.length < 3) {
+    const used = new Set([barrio.cod_barrio, ...neighborBarrios.map((b) => b.cod_barrio)]);
+    for (const candidate of territories.barrios) {
+      if (neighborBarrios.length >= 4) break;
+      if (!used.has(candidate.cod_barrio) && candidate.venta_m2 !== null) {
+        neighborBarrios.push(candidate);
+        used.add(candidate.cod_barrio);
+      }
+    }
+  }
 
   const madridAlq = avg(territories.distritos.map((d) => d.alquiler_m2));
   const madridVen = avg(territories.distritos.map((d) => d.venta_m2));
@@ -158,19 +195,21 @@ export default function BarrioSeoPage({ params }: Props) {
             ))}
           </section>
 
-          {siblings.length > 0 && (
+          {neighborBarrios.length > 0 && (
             <section className="editorial-page__section">
-              <h2>Otros barrios de {barrio.distrito}</h2>
+              <h2>Barrios vecinos y comparables en {barrio.distrito}</h2>
               <p style={{ lineHeight: 1.8 }}>
-                {siblings.map((s, idx) => (
+                {neighborBarrios.map((s, idx) => (
                   <span key={s.cod_barrio}>
                     <Link href={`/madrid/barrio/${s.slug}`}>{s.nombre}</Link>
-                    {idx < siblings.length - 1 ? ' · ' : ''}
+                    {idx < neighborBarrios.length - 1 ? ' · ' : ''}
                   </span>
                 ))}
               </p>
             </section>
           )}
+
+          <PriceAlertCapture zoneName={barrio.nombre} />
 
           <p className="editorial-page__note">
             Referencia estadística informativa generada a partir de series territoriales del proyecto DMIYC. No constituye tasación oficial ni asesoramiento financiero.
@@ -178,7 +217,7 @@ export default function BarrioSeoPage({ params }: Props) {
 
           <div className="editorial-page__actions">
             <Link className="editorial-page__button" href="/madrid">Explorar {barrio.nombre} en el dashboard</Link>
-            <Link href="/madrid/veredicto">Analizar una oferta</Link>
+            <Link href={`/madrid/veredicto?zona=${encodeURIComponent(barrio.nombre)}`}>Comprobar un precio en {barrio.nombre}</Link>
             <Link href={`/madrid/distrito/${barrio.distrito_slug}`}>Distrito {barrio.distrito}</Link>
           </div>
         </div>

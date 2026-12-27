@@ -15,6 +15,14 @@ export const OBSERVED_CUTOFF = {
   shortLabelEs: 'nov. 2026',
 } as const;
 
+export function formatEsNumber(val: number, maxDecimals = 2): string {
+  const factor = 10 ** maxDecimals;
+  const rounded = maxDecimals === 0 ? Math.round(val) : Math.round(val * factor) / factor;
+  const [intPart, decPart] = String(rounded).split('.');
+  const withDots = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  return decPart ? `${withDots},${decPart}` : withDots;
+}
+
 export const PROJECTION_START = {
   iso: FECHA_INICIO_PROYECCION,
   year: 2026,

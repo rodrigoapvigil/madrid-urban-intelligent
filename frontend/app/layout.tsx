@@ -1,8 +1,8 @@
 import React from 'react'
 import type { Metadata, Viewport } from 'next'
 import { Anton } from 'next/font/google'
+import { Analytics } from '@vercel/analytics/react'
 import SmoothScroll from '../components/SmoothScroll'
-import PrivacyNotice from '../components/PrivacyNotice'
 import './globals.css'
 import '../components/SiteChrome.css'
 
@@ -64,7 +64,7 @@ export default function RootLayout({
       <body>
         <SmoothScroll />
         {children}
-        <PrivacyNotice />
+        <Analytics />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
           '@context': 'https://schema.org',
           '@graph': [

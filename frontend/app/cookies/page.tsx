@@ -15,14 +15,15 @@ export default function CookiesPage() {
       <main className="editorial-page"><div className="editorial-page__inner">
         <p className="editorial-page__eyebrow">Transparencia y gestión del navegador</p>
         <h1>Política de Cookies</h1>
-        <p className="editorial-page__lead">Última actualización: <strong>9 de noviembre de 2026</strong>.</p>
+        <p className="editorial-page__lead">Última actualización: <strong>27 de diciembre de 2026</strong>.</p>
 
         <section className="editorial-page__section"><h2>1. Qué utilizamos</h2>
-          <p>DMIYC no utiliza cookies de analítica, publicidad, seguimiento ni perfilado comercial. No se instalan cookies no necesarias, por lo que no se solicita un consentimiento publicitario.</p>
-          <p>La aplicación puede utilizar <code>sessionStorage</code> para recordar temporalmente que has cerrado este aviso de privacidad durante la sesión. No se utiliza para crear perfiles ni para publicidad.</p>
+          <p>DMIYC utiliza <strong>Vercel Web Analytics</strong> para obtener métricas agregadas y anónimas de visitas sin instalar cookies ni almacenar identificadores personales en el navegador. Tampoco utiliza cookies de publicidad, seguimiento ni perfilado comercial. Al no instalarse cookies no necesarias, no se muestra un banner de consentimiento de cookies conforme a la LSSI-CE y las directrices de la AEPD.</p>
+          <p>La aplicación únicamente puede utilizar almacenamiento técnico local del navegador (<code>sessionStorage</code> o <code>localStorage</code>) para recordar filtros o estado de navegación de la propia herramienta.</p>
         </section>
         <section className="editorial-page__section"><h2>2. Inventario conocido</h2>
           <div className="editorial-page__table-wrap"><table className="editorial-page__table"><thead><tr><th>Elemento</th><th>Proveedor</th><th>Finalidad</th><th>Duración</th></tr></thead><tbody>
+            <tr><td>Vercel Web Analytics (sin cookies)</td><td>Vercel Inc.</td><td>Medición agregada y anónima de páginas vistas y rendimiento, sin cookies ni rastreo individual.</td><td>Sin almacenamiento en navegador</td></tr>
             <tr><td><code>sessionStorage</code></td><td>DMIYC</td><td>Recordar filtros y preferencias durante la sesión.</td><td>Hasta cerrar la pestaña</td></tr>
             <tr><td>Cookies técnicas del proveedor</td><td>Vercel / Render o su red de distribución</td><td>Seguridad, entrega y funcionamiento de la infraestructura.</td><td>La fijada por el proveedor</td></tr>
           </tbody></table></div>

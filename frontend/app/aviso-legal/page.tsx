@@ -15,14 +15,20 @@ export default function LegalPage() {
       <main className="editorial-page"><div className="editorial-page__inner">
         <p className="editorial-page__eyebrow">Marco normativo y condiciones de uso</p>
         <h1>Aviso Legal</h1>
-        <p className="editorial-page__lead">Última actualización: <strong>9 de noviembre de 2026</strong>.</p>
+        <p className="editorial-page__lead">Última actualización: <strong>27 de diciembre de 2026</strong>.</p>
 
+        {/* Nota legal: si DMIYC pasa a prestar servicios de pago, añadir NIF/NIE y domicilio a efectos de notificaciones conforme al art. 10 LSSI-CE. */}
         <section className="editorial-page__section"><h2>1. Titular y naturaleza del proyecto</h2>
-          <ul><li><strong>Titular:</strong> Rodrigo Alonzo Peña Vigil, a título personal.</li><li><strong>Proyecto:</strong> Datos de Mercado Inmobiliario y Cierres (DMIYC).</li><li><strong>Dominio:</strong> dmiyc.com.</li><li><strong>Contacto:</strong> <a href="mailto:privacidad@dmiyc.com">privacidad@dmiyc.com</a>.</li></ul>
-          <p>DMIYC es un proyecto personal, gratuito y sin ánimo de lucro. Es independiente del Ayuntamiento de Madrid y no es una plataforma municipal.</p>
+          <ul>
+            <li><strong>Titular:</strong> Rodrigo Alonzo Peña Vigil, a título personal.</li>
+            <li><strong>Proyecto:</strong> Datos de Mercado Inmobiliario y Cierres (DMIYC).</li>
+            <li><strong>Dominio:</strong> dmiyc.com.</li>
+            <li><strong>Contacto:</strong> <a href="mailto:privacidad@dmiyc.com">privacidad@dmiyc.com</a>.</li>
+          </ul>
+          <p>DMIYC es actualmente un proyecto personal gratuito, informativo e independiente sobre el mercado residencial de Madrid. No es una plataforma municipal ni está vinculada al Ayuntamiento de Madrid.</p>
         </section>
         <section className="editorial-page__section"><h2>2. Objeto y uso permitido</h2>
-          <p>DMIYC permite consultar datos abiertos, precios, estimaciones y análisis del mercado residencial de los 21 distritos y 131 barrios de Madrid. El acceso implica el compromiso de utilizar el sitio de forma lícita y de no dañarlo, sobrecargarlo ni intentar acceder sin autorización a sus sistemas.</p>
+          <p>DMIYC permite consultar series estadísticas de precios de oferta, estimaciones y análisis territorial de los 21 distritos de Madrid (125 barrios con serie de compraventa y 121 con serie de alquiler). El acceso implica el compromiso de utilizar el sitio de forma lícita y de no dañarlo, sobrecargarlo ni intentar acceder sin autorización a sus sistemas.</p>
         </section>
         <section className="editorial-page__section"><h2>3. Datos abiertos e independencia</h2>
           <p>Los datos de partida proceden principalmente del <a href="https://datos.madrid.es" target="_blank" rel="noopener noreferrer">Portal de Datos Abiertos del Ayuntamiento de Madrid</a>. Se agregan y modelizan para facilitar su consulta. Las estimaciones y proyecciones son elaboración propia de DMIYC y deben distinguirse de los datos observados.</p>

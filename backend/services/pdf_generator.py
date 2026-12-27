@@ -41,14 +41,17 @@ TEMPLATE_TEXTS = {
         "depende de la fiabilidad de los datos."
     ),
     "fuentes_title": "Fuentes",
-    "fuentes_body": "Datos abiertos del Ayuntamiento de Madrid y de la Comunidad de Madrid. Último dato: {periodo}.",
+    "fuentes_body": (
+        "Banco de Datos del Ayuntamiento de Madrid (datos facilitados por Idealista, "
+        "precio de oferta observado). Último dato observado: {periodo}."
+    ),
     "aviso_title": "Aviso importante",
     "aviso_body": (
         "Este informe es una guía informativa y orientativa. No es una tasación, ni "
         "asesoramiento financiero, de inversión o inmobiliario, ni una garantía de precio. "
         "Contrasta siempre la información con un profesional antes de tomar decisiones."
     ),
-    "footer_tpl": "DMIYC · Decide Madrid: Invierte y Compra · dmiyc.com · privacidad@dmiyc.com · Informe generado el {fecha} · Página 1 de 1",
+    "footer_tpl": "DMIYC · Inteligencia de Mercado Inmobiliario · dmiyc.com · privacidad@dmiyc.com · Informe generado el {fecha} · Página 1 de 1",
 }
 
 
@@ -399,7 +402,7 @@ def generar_dossier_pdf(veredicto: VeredictoResponse, precio_total: float, metro
         style_th_r = ParagraphStyle("THR", parent=style_th, alignment=2)
         comp_rows = [
             [Paragraph("Concepto", style_th), Paragraph("Detalle", style_th), Paragraph("Valor", style_th_r)],
-            [Paragraph(f"Referencia base · {veredicto.barrio_nombre}", style_body), Paragraph(f"Último cierre real ({periodo_txt})", style_body), Paragraph(f"{fmt_m2(veredicto.ref_base)} €/m²", style_cell_right)],
+            [Paragraph(f"Referencia base · {veredicto.barrio_nombre}", style_body), Paragraph(f"Precio de oferta observado ({periodo_txt})", style_body), Paragraph(f"{fmt_m2(veredicto.ref_base)} €/m²", style_cell_right)],
             [Paragraph(f"Ajuste por estado · {est_txt}", style_body), Paragraph("Sobre la referencia", style_body), Paragraph(_fmt_pct_es(est_pct), style_cell_right)],
             [Paragraph(f"Ajuste por ascensor · {asc_txt}", style_body), Paragraph("Sobre la referencia", style_body), Paragraph(_fmt_pct_es(asc_pct), style_cell_right)],
             [Paragraph(f"Ajuste por tamaño · media {_fmt_es(veredicto.superficie_media, 1)} m²", style_body), Paragraph("Sobre la referencia", style_body), Paragraph(_fmt_pct_es(tam_pct), style_cell_right)],
@@ -430,16 +433,24 @@ def generar_dossier_pdf(veredicto: VeredictoResponse, precio_total: float, metro
 
         # 6. Línea de fiabilidad
         fiabilidad = "media" if (is_alquiler and veredicto.confianza == "alta") else veredicto.confianza
-        no_alq = ", no en alquileres" if is_alquiler else ""
-        tx_txt = (
-            f"{_fmt_es(veredicto.num_transacciones, 0)} compraventas registradas en "
-            f"{veredicto.barrio_nombre} ({veredicto.anio_transacciones}){no_alq}"
-            if veredicto.num_transacciones is not None
-            else f"datos limitados en {veredicto.barrio_nombre}{no_alq}"
-        )
+        if is_alquiler:
+            tx_txt = (
+                f"indicador de liquidez residencial ({_fmt_es(veredicto.num_transacciones, 0)} compraventas "
+                f"en {veredicto.barrio_nombre}, {veredicto.anio_transacciones}), al no publicarse conteo oficial de contratos de alquiler por barrio"
+                if veredicto.num_transacciones is not None
+                else f"muestra de oferta disponible en {veredicto.barrio_nombre} (sin conteo oficial de contratos de alquiler por barrio)"
+            )
+        else:
+            tx_txt = (
+                f"{_fmt_es(veredicto.num_transacciones, 0)} compraventas registradas en "
+                f"{veredicto.barrio_nombre} ({veredicto.anio_transacciones})"
+                if veredicto.num_transacciones is not None
+                else f"datos limitados en {veredicto.barrio_nombre}"
+            )
         elems.append(Paragraph(
             f"<b>Fiabilidad de la referencia:</b> {fiabilidad} · basada en {tx_txt}. "
-            f"Datos de {periodo_txt}. No considera planta, orientación ni calidad concreta.",
+            f"Precio de oferta observado hasta {periodo_txt} (Ayuntamiento de Madrid · Idealista). "
+            f"No considera planta, orientación ni calidad concreta.",
             style_body
         ))
         return elems

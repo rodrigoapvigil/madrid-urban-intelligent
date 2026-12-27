@@ -14,7 +14,9 @@ import {
 import { VeredictoResponse, VeredictoEstado, VeredictoModalidad } from '../types/veredicto';
 import './MadridVeredicto.css';
 import { apiFetch, apiUrl } from '../lib/api';
+import { OBSERVED_CUTOFF, SOURCE_ATTRIBUTION } from '../lib/dmiyc-config';
 import { SiteFooter, SiteHeader } from './SiteChrome';
+import PriceAlertCapture from './PriceAlertCapture';
 import { PRICE_ANALYSIS_LABEL } from '../lib/product-copy';
 import ZoneSearch, { ZoneSearchOption } from './ZoneSearch';
 
@@ -22,8 +24,13 @@ export default function MadridVeredicto() {
   const searchParams = useSearchParams();
   const tokenParam = searchParams.get('token');
   const sessionIdParam = searchParams.get('session_id');
+  const zonaParam = searchParams.get('zona');
+  const distritoParam = searchParams.get('distrito');
+  const operacionParam = searchParams.get('operacion');
 
-  const [modalidad, setModalidad] = useState<VeredictoModalidad>('comprar');
+  const [modalidad, setModalidad] = useState<VeredictoModalidad>(
+    operacionParam === 'alquiler' ? 'alquiler' : operacionParam === 'vender' ? 'vender' : 'comprar'
+  );
   const operacion: 'Venta' | 'Alquiler' = modalidad === 'alquiler' ? 'Alquiler' : 'Venta';
 
   // Campos del formulario
@@ -98,6 +105,27 @@ export default function MadridVeredicto() {
     }));
     return [...districts, ...barrios];
   }, [districtOptions, barrioItems]);
+
+  useEffect(() => {
+    if (!zonaParam && !distritoParam) return;
+    if (zonaParam && barrioItems.length > 0) {
+      const target = zonaParam.trim().toLowerCase();
+      const match = barrioItems.find((b) => b.name.toLowerCase() === target);
+      if (match) {
+        setSelectedDistrict(match.district);
+        setSelectedNeighborhood(match.name);
+        return;
+      }
+    }
+    const distTarget = (distritoParam || zonaParam || '').trim().toLowerCase();
+    if (distTarget && districtOptions.length > 0) {
+      const matchDist = districtOptions.find((d) => d.toLowerCase() === distTarget);
+      if (matchDist) {
+        setSelectedDistrict(matchDist);
+        setSelectedNeighborhood('Todos');
+      }
+    }
+  }, [zonaParam, distritoParam, barrioItems, districtOptions]);
 
   useEffect(() => {
     if (tokenParam) {
@@ -541,10 +569,10 @@ export default function MadridVeredicto() {
             '05': 'mayo', '06': 'junio', '07': 'julio', '08': 'agosto',
             '09': 'septiembre', '10': 'octubre', '11': 'noviembre', '12': 'diciembre'
           };
-          const periodoParts = (resultado.periodo_dato || resultado.fecha_cierre_referencia || '').split('-');
+          const periodoParts = (resultado.periodo_dato || OBSERVED_CUTOFF.iso).split('-');
           const periodoTexto = periodoParts.length === 2
             ? `${mesesEs[periodoParts[1]] || periodoParts[1]} ${periodoParts[0]}`
-            : (resultado.periodo_dato || resultado.fecha_cierre_referencia);
+            : OBSERVED_CUTOFF.labelEs;
 
           const minScale = Math.min(resultado.rango_bajo, resultado.media_madrid, resultado.precio_m2_inmueble) * 0.85;
           const maxScale = Math.max(resultado.rango_alto, resultado.media_madrid, resultado.precio_m2_inmueble) * 1.15;
@@ -667,11 +695,15 @@ export default function MadridVeredicto() {
               {/* 5. Línea de confianza + 6. Aviso legal */}
               <div className="veredicto-confidence-footer">
                 <p className="veredicto-confidence-line">
-                  Fiabilidad de la referencia: {fiabilidad} · basada en{' '}
-                  {resultado.num_transacciones !== null
-                    ? `${fmtEs(resultado.num_transacciones, 0)} compraventas registradas en ${resultado.barrio_nombre} (${resultado.anio_transacciones})`
-                    : `datos limitados en ${resultado.barrio_nombre}`}
-                  {isAlquilerRes ? ', no en alquileres' : ''}. Datos de {periodoTexto}. No considera planta, orientación ni calidad concreta.
+                  Fiabilidad de la referencia: {fiabilidad} ·{' '}
+                  {isAlquilerRes
+                    ? (resultado.num_transacciones !== null
+                        ? `se usa el volumen de compraventas del barrio (${fmtEs(resultado.num_transacciones, 0)} en ${resultado.anio_transacciones}) como indicador indirecto de liquidez al no publicarse conteo oficial de contratos de alquiler por barrio.`
+                        : `muestra de oferta disponible en ${resultado.barrio_nombre} (sin conteo oficial de contratos de alquiler por barrio).`)
+                    : (resultado.num_transacciones !== null
+                        ? `basada en ${fmtEs(resultado.num_transacciones, 0)} compraventas registradas en ${resultado.barrio_nombre} (${resultado.anio_transacciones}).`
+                        : `datos limitados en ${resultado.barrio_nombre}.`)}{' '}
+                  Precio de oferta observado hasta {periodoTexto} ({OBSERVED_CUTOFF.iso}) · Fuente: {SOURCE_ATTRIBUTION}. No considera planta, orientación ni calidad concreta.
                 </p>
                 <p className="veredicto-legal-note">
                   No es una tasación ni una garantía de precio.
@@ -717,6 +749,8 @@ export default function MadridVeredicto() {
                 </button>
               </div>
             </div>
+
+            <PriceAlertCapture zoneName={resultado.barrio_nombre} />
           </div>
           );
         })()}
