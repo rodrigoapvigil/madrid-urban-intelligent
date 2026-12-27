@@ -4,7 +4,7 @@ import MadridVeredicto from '../../../components/MadridVeredicto';
 import { PRICE_ANALYSIS_LABEL } from '../../../lib/product-copy';
 export const metadata: Metadata = {
   title: `${PRICE_ANALYSIS_LABEL} · DMIYC`,
-  description: 'Compara un precio de compra o alquiler con las operaciones de cierre observadas en su zona. Referencia estadística informativa; no es una tasación.',
+  description: 'Compara un precio de compra o alquiler con las series de oferta observadas en su zona. Referencia estadística informativa; no es una tasación.',
   alternates: { canonical: '/madrid/veredicto' },
 };
 

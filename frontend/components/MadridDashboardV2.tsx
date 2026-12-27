@@ -64,13 +64,13 @@ const ComparisonSeriesLegend = ({ chartId, items }: { chartId: string; items: Co
         const chart = ChartJS.getChart(chartId) as any;
         const visible = chart ? chart.isDatasetVisible(item.index) : true;
         const displayLabel = item.label || (item.kind === 'madrid'
-          ? '···· Media Madrid (Registro Ayto. Madrid Q2 2026)'
+          ? `···· Media Madrid (${OBSERVED_CUTOFF.shortLabelEs} · Dato oficial)`
           : '');
         const tooltip = item.kind === 'estimated'
           ? 'Estimación proyectada mediante modelo de Machine Learning considerando estacionalidad e inflación'
           : item.kind === 'madrid'
-            ? 'Media de la ciudad de Madrid (Registro Ayto. Madrid Q2 2026)'
-            : 'Registro oficial contrastado del Ayuntamiento';
+            ? `Media de la ciudad de Madrid (${OBSERVED_CUTOFF.shortLabelEs} · Dato oficial)`
+            : 'Registro observado del Ayuntamiento de Madrid · Idealista';
         return (
           <button
             key={item.index}
@@ -94,7 +94,7 @@ const ComparisonSeriesLegend = ({ chartId, items }: { chartId: string; items: Co
   );
 };
 
-const ComparisonSeriesChips = ({ chartId, zoneA, zoneB, madridLabel = 'Media Madrid (21,61 €/m² · Q2 2026)' }: { chartId: string; zoneA: string; zoneB: string; madridLabel?: string }) => {
+const ComparisonSeriesChips = ({ chartId, zoneA, zoneB, madridLabel = `Media Madrid (${OBSERVED_CUTOFF.shortLabelEs})` }: { chartId: string; zoneA: string; zoneB: string; madridLabel?: string }) => {
   const [, setRevision] = useState(0);
   const groups = [
     { key: 'A', label: zoneA, indexes: [0, 1], color: '#00e5ff' },
@@ -4890,14 +4890,13 @@ const MadridDashboardV2: React.FC = () => {
                             ? `${madridMetricVal.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €/m²`
                             : `${formatGroupedIntEs(madridMetricVal)} €/m²`)
                         : '';
-                      const madridLegendLabel = p.id === 'inversion'
-                        ? (madridInvPctText ? `Media Madrid (${madridInvPctText} · Registro Ayto. Madrid Q2 2026)` : 'Media Madrid (Registro Ayto. Madrid Q2 2026)')
-                        : 'Media Madrid (21,61 €/m² · Registro Ayto. Madrid Q2 2026)';
-                      const madridChipLabel = isMobile
-                        ? (madridMobileValText ? `Media Madrid (${madridMobileValText} · ${madridMobilePeriod})` : `Media Madrid (${madridMobilePeriod})`)
-                        : p.id === 'inversion'
-                          ? (madridInvPctText ? `Media Madrid (${madridInvPctText} · Q2 2026)` : 'Media Madrid (Q2 2026)')
-                          : 'Media Madrid (21,61 €/m² · Q2 2026)';
+                      const madridStatusLabel = isProjectionPeriod ? 'Estimación' : 'Dato oficial';
+                      const madridLegendLabel = madridMobileValText
+                        ? `Media Madrid (${madridMobileValText} · ${madridMobilePeriod} · ${madridStatusLabel})`
+                        : `Media Madrid (${madridMobilePeriod} · ${madridStatusLabel})`;
+                      const madridChipLabel = madridMobileValText
+                        ? `Media Madrid (${madridMobileValText} · ${madridMobilePeriod} · ${madridStatusLabel})`
+                        : `Media Madrid (${madridMobilePeriod} · ${madridStatusLabel})`;
                       return effectiveCompareGraphView === 'superpuesta' ? (
                       <div className="v2-compare-view-superpuesta">
                         <div className="v2-overlay-wrapper">

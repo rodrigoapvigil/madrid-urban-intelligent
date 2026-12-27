@@ -94,8 +94,8 @@ export default function RootLayout({
             {
               '@type': 'Dataset',
               '@id': 'https://dmiyc.com/#dataset',
-              name: 'Precios de Cierre, Alquiler y Rentabilidad Residencial en Madrid (131 Barrios y 21 Distritos)',
-              description: 'Series estadísticas y referencias por metro cuadrado de alquiler, compraventa y rentabilidad bruta estimada en los 131 barrios y 21 distritos de Madrid.',
+              name: 'Precios de Oferta, Alquiler y Rentabilidad Residencial en Madrid (125 barrios en venta y 121 en alquiler)',
+              description: 'Series estadísticas y referencias de oferta por metro cuadrado en alquiler (121 barrios), compraventa (125 barrios) y rentabilidad bruta estimada en los 21 distritos de Madrid.',
               url: 'https://dmiyc.com/madrid',
               inLanguage: 'es',
               creator: { '@id': 'https://dmiyc.com/#organization' },

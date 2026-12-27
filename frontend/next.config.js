@@ -1,6 +1,17 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  async redirects() {
+    return [
+      { source: '/barrios', destination: '/madrid/barrios', permanent: true },
+      { source: '/barrios/:slug*', destination: '/madrid/barrio/:slug*', permanent: true },
+      { source: '/sobre-mi', destination: '/sobre-el-proyecto', permanent: true },
+      { source: '/politica-privacidad', destination: '/privacidad', permanent: true },
+      { source: '/terminos-uso', destination: '/aviso-legal', permanent: true },
+      { source: '/blog', destination: '/', permanent: true },
+      { source: '/blog/:path*', destination: '/', permanent: true },
+    ];
+  },
   async headers() {
     return [
       {

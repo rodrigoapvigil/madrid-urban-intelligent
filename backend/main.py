@@ -39,16 +39,7 @@ env_origins = [
     if origin.strip()
 ]
 
-allowed_origins = default_origins + env_origins
-
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=allowed_origins,
-    allow_origin_regex=r"^https:\/\/(dmiyc|madrid-urban-intelligent)\.vercel\.app$",
-    allow_credentials=True,
-    allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
-    allow_headers=["Content-Type", "Authorization", "Accept", "X-Requested-With"],
-)
+allowed_origins = list(dict.fromkeys(default_origins + env_origins))
 
 # Rate Limiter en memoria con ventana deslizante y tope de IPs (anti-DoS)
 _RATE_LIMIT_BUCKETS: Dict[str, deque] = {}
@@ -103,6 +94,26 @@ async def rate_limit_middleware(request: Request, call_next):
         timestamps.append(now)
 
     return await call_next(request)
+
+
+# Registrar CORSMiddleware DESPUÉS de rate_limit_middleware para que envuelva
+# todas las respuestas (incluidos 429 y errores) con Access-Control-Allow-Origin.
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=allowed_origins,
+    allow_origin_regex=r"^https:\/\/(dmiyc|madrid-urban-intelligent)\.vercel\.app$",
+    allow_credentials=True,
+    allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
+    allow_headers=["Content-Type", "Authorization", "Accept", "X-Requested-With"],
+)
+
+
+@app.exception_handler(Exception)
+async def global_exception_handler(request: Request, exc: Exception):
+    return JSONResponse(
+        status_code=500,
+        content={"detail": "Error interno del servidor al procesar la solicitud."},
+    )
 
 
 # Middleware de Cabeceras de Seguridad HTTP (Hardening 100/100)

@@ -20,7 +20,7 @@ import './MadridLanding.css';
 const profiles = [
   { title: 'Alquiler', text: 'Comprueba el precio de oferta del m² por barrio y detecta dónde la renta ha tocado techo.', href: '/madrid?profile=alquiler' },
   { title: 'Compra', text: 'Descubre qué zonas están infravaloradas y calcula tu ratio real de esfuerzo financiero.', href: '/madrid?profile=compra' },
-  { title: 'Venta', text: 'Fija el precio de salida con transacciones reales firmadas, no con anuncios estancados.', href: '/madrid?profile=venta' },
+  { title: 'Venta', text: 'Fija el precio de salida comparando precios de oferta observados en tu barrio, sin suposiciones.', href: '/madrid?profile=venta' },
   { title: 'Inversión', text: 'Localiza barrios con rentabilidad bruta superior al 6% y previsiones a 2026-2027.', href: '/madrid?profile=inversion' },
 ];
 
@@ -80,7 +80,7 @@ export default function MadridLanding() {
                       onMouseLeave={() => setTrendHighlight('all')}
                     >
                       <div className="mi-auros-feature__header">
-                        <h3>Datos de cierre oficiales</h3>
+                        <h3>Datos de oferta observados</h3>
                         <span className="mi-auros-arrow" aria-hidden="true"><ArrowUpRight /></span>
                       </div>
                       <p>Trayectoria consolidada de transacciones reales mes a mes desde 2023, sin distorsión de anuncios inflados.</p>
@@ -149,7 +149,7 @@ export default function MadridLanding() {
                   <Link href="/madrid/veredicto" className="mi-verdict">
                     <span>
                       <strong>{PRICE_ANALYSIS_LABEL}</strong>
-                      <small>Compara el precio anunciado con operaciones de cierre de su zona. Es una referencia informativa, no una tasación.</small>
+                      <small>Compara el precio anunciado con precios de oferta observados en su zona. Es una referencia informativa, no una tasación.</small>
                     </span>
                     <ArrowUpRight aria-hidden="true"/>
                   </Link>
@@ -287,7 +287,7 @@ export default function MadridLanding() {
           <div className="mi-wrap mi-closing__inner">
             <p className="mi-kicker">Toma el control con DMIYC</p>
             <h2 id="mi-closing-title">Tu mayor decisión financiera<br/><span>merece datos comprobados.</span></h2>
-            <p>Consulta las operaciones de cierre observadas en tu zona y compara precios con una referencia estadística informativa. No es una tasación ni asesoramiento inmobiliario.</p>
+            <p>Consulta los precios de oferta observados en tu zona (Banco de Datos del Ayuntamiento de Madrid · Idealista) y compara con una referencia estadística informativa. No es una tasación ni asesoramiento inmobiliario.</p>
             <Link href="/madrid" className="mi-button mi-button--aurora">Entrar al cuadro de mando</Link>
           </div>
         </section>

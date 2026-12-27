@@ -7,7 +7,7 @@ const SOURCES = [
   { name: 'Instituto Nacional de Estadística', label: 'Censo y Padrón Oficial (INE)' },
   { name: 'EMVS Madrid', label: 'Empresa Municipal de la Vivienda y Suelo' },
   { name: 'Banco de España', label: 'Indicadores de Esfuerzo Financiero' },
-  { name: 'Consejo General del Notariado', label: 'Precios de Cierre Escriturados' },
+  { name: 'Consejo General del Notariado', label: 'Estadística Registral e Hipotecaria' },
 ];
 
 export default function MadridMarquee() {

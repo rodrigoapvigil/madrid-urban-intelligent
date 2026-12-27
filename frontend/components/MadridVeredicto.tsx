@@ -278,7 +278,7 @@ export default function MadridVeredicto() {
             {PRICE_ANALYSIS_LABEL}
           </h1>
           <p className="veredicto-subtitle">
-            Compara el precio anunciado con operaciones de cierre observadas en su zona. Es una referencia estadística informativa, no una tasación.
+            Compara el precio anunciado con las series de oferta observadas en su zona. Es una referencia estadística informativa, no una tasación.
           </p>
         </div>
 

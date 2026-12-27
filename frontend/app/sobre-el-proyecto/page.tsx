@@ -36,7 +36,7 @@ export default function AboutPage() {
             <ul>
               <li><strong>Alquiler:</strong> Precios de oferta de m², coste medio mensual por tipología de vivienda y evolución temporal.</li>
               <li><strong>Compra:</strong> Ratios de esfuerzo financiero, asequibilidad salarial y detección de zonas con potencial de revalorización.</li>
-              <li><strong>Venta:</strong> Volumen de transacciones, liquidez del mercado y precios de cierre real para fijar salidas competitivas.</li>
+              <li><strong>Venta:</strong> Volumen de transacciones, liquidez del mercado y precios de oferta para fijar salidas competitivas.</li>
               <li><strong>Inversión:</strong> Rentabilidad bruta y neta estimada, Gross Rent Multiplier (GRM) y matrices de rentabilidad-riesgo.</li>
             </ul>
           </section>
@@ -70,7 +70,7 @@ export default function AboutPage() {
             <h2>Preguntas Frecuentes sobre DMIYC</h2>
             <p>
               <strong>¿En qué se diferencia DMIYC de portales como Idealista o Fotocasa?</strong><br />
-              Los portales de anuncios muestran precios de oferta solicitados por los vendedores o propietarios. DMIYC analiza precios de cierre observados, series estadísticas oficiales y ratios de rentabilidad en los 21 distritos y 131 barrios de Madrid.
+              Los portales muestran anuncios individuales sin contexto histórico ni proyección. DMIYC ordena los precios de oferta observados, series estadísticas del Ayuntamiento e Idealista y ratios de rentabilidad en los 21 distritos de Madrid (125 barrios en venta y 121 en alquiler).
             </p>
             <p>
               <strong>¿Cuántas zonas de Madrid cubre la plataforma?</strong><br />
@@ -118,7 +118,7 @@ export default function AboutPage() {
                 name: '¿En qué se diferencia DMIYC de portales como Idealista o Fotocasa?',
                 acceptedAnswer: {
                   '@type': 'Answer',
-                  text: 'Los portales de anuncios muestran precios de oferta solicitados por los vendedores. DMIYC analiza precios de cierre observados, series estadísticas oficiales y ratios de rentabilidad en los 21 distritos y 131 barrios de Madrid.',
+                  text: 'Los portales muestran anuncios individuales sin contexto histórico ni proyección. DMIYC ordena los precios de oferta observados, series estadísticas del Ayuntamiento e Idealista y ratios de rentabilidad en los 21 distritos de Madrid (125 barrios en venta y 121 en alquiler).',
                 },
               },
               {
