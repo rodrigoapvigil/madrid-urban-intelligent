@@ -68,8 +68,28 @@ def _rate_limit_rule(path: str) -> tuple[int, int]:
     return (120, 60)
 
 
+# Caché en memoria TTL para endpoints de agregados de solo lectura
+_READ_CACHE: Dict[str, tuple[float, bytes, str]] = {}
+_READ_CACHE_TTL_S = 600
+_READ_CACHE_MAX_ENTRIES = 512
+_CACHEABLE_PREFIXES = (
+    "/api/filters",
+    "/api/kpis",
+    "/api/map",
+    "/api/heatmap",
+    "/api/rankings",
+    "/api/series",
+    "/api/affordability",
+    "/api/seasonal-trend",
+    "/api/scatter-opportunity",
+    "/api/connectivity-analysis",
+    "/api/risk-return-matrix",
+    "/api/zone-liquidity",
+)
+
+
 @app.middleware("http")
-async def rate_limit_middleware(request: Request, call_next):
+async def read_cache_and_rate_limit_middleware(request: Request, call_next):
     path = request.url.path
     if path.startswith("/api/") and path != "/api/health" and request.method != "OPTIONS":
         max_req, window = _rate_limit_rule(path)
@@ -92,6 +112,34 @@ async def rate_limit_middleware(request: Request, call_next):
                 headers={"Retry-After": str(window)},
             )
         timestamps.append(now)
+
+    if request.method == "GET" and path in _CACHEABLE_PREFIXES:
+        cache_key = f"{path}?{request.url.query}"
+        now = time.monotonic()
+        cached = _READ_CACHE.get(cache_key)
+        if cached and now - cached[0] < _READ_CACHE_TTL_S:
+            return Response(
+                content=cached[1],
+                media_type=cached[2],
+                headers={"Cache-Control": "public, max-age=300, stale-while-revalidate=600", "X-Cache": "HIT"},
+            )
+
+        response = await call_next(request)
+        if response.status_code == 200:
+            body_chunks = [chunk async for chunk in response.body_iterator]
+            body = b"".join(body_chunks)
+            media_type = response.media_type or "application/json"
+            if len(body) <= 2_000_000:
+                if len(_READ_CACHE) >= _READ_CACHE_MAX_ENTRIES:
+                    _READ_CACHE.pop(next(iter(_READ_CACHE)), None)
+                _READ_CACHE[cache_key] = (now, body, media_type)
+            return Response(
+                content=body,
+                status_code=200,
+                media_type=media_type,
+                headers={"Cache-Control": "public, max-age=300, stale-while-revalidate=600", "X-Cache": "MISS"},
+            )
+        return response
 
     return await call_next(request)
 

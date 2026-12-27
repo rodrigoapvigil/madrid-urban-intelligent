@@ -665,8 +665,10 @@ const MadridDashboardV2: React.FC = () => {
   const [showAllPerMobile, setShowAllPerMobile] = useState(false);
   const [isDashboardLoading, setIsDashboardLoading] = useState(true);
   const [showDashboardLoader, setShowDashboardLoader] = useState(true);
+  const [loadingProgressPct, setLoadingProgressPct] = useState(20);
+  const [loadingStageText, setLoadingStageText] = useState('Cargando indicadores principales de Madrid…');
   const [dashboardLoadError, setDashboardLoadError] = useState<string | null>(null);
-  const [filtersReady, setFiltersReady] = useState(false);
+  const [filtersReady, setFiltersReady] = useState(true);
   const [filtersAttempt, setFiltersAttempt] = useState(0);
   const [loadAttempt, setLoadAttempt] = useState(0);
   const [showHelpModal, setShowHelpModal] = useState(false);
@@ -806,6 +808,7 @@ const MadridDashboardV2: React.FC = () => {
   const chartsRef = useRef<any[]>([]);
   const latestDashboardRequest = useRef(0);
   const hasLoadedPrimaryKpis = useRef(false);
+  const lastKpiByProfileRef = useRef<Record<string, any>>({});
 
   const updateKpiScrollState = useCallback((el: HTMLElement | null) => {
     if (!el) return;
@@ -1187,16 +1190,19 @@ const MadridDashboardV2: React.FC = () => {
     const requestId = ++latestDashboardRequest.current;
     const isLatestRequest = () => requestId === latestDashboardRequest.current;
 
-    if (!hasLoadedPrimaryKpis.current) setIsDashboardLoading(true);
+    if (!hasLoadedPrimaryKpis.current) {
+      setIsDashboardLoading(true);
+      setLoadingProgressPct(25);
+      setLoadingStageText('Cargando indicadores principales de Madrid…');
+    } else {
+      const cachedProfileKpi = lastKpiByProfileRef.current[`${activeProfile.id}|${selectedYear}|${selectedMonth}|${selectedDistrict}|${selectedBarrio}`];
+      if (cachedProfileKpi) {
+        setKpiData(cachedProfileKpi);
+      }
+    }
     setIsHeatmapLoading(true);
     setIsMapLoading(true);
     setDashboardLoadError(null);
-    // Never leave data from the previous operation visible while a new profile loads.
-    setKpiData({});
-    setSeriesMadrid([]);
-    setMapData({ districts: [], neighborhoods: [] });
-    setHeatmapData([]);
-    setHeatmapDataSourceKey('');
 
     const pKpis = apiFetch(`/kpis?year=${selectedYear}&month=${selectedMonth}&op=${activeProfile.op}&district=${encodeURIComponent(selectedDistrict)}&barrio=${encodeURIComponent(selectedBarrio)}`)
       .then(res => res.json())
@@ -1206,17 +1212,23 @@ const MadridDashboardV2: React.FC = () => {
           throw new Error('El precio de alquiler recibido está fuera de escala. Hemos detenido la actualización para no mezclar datos de compra y alquiler.');
         }
         hasLoadedPrimaryKpis.current = true;
-        setKpiData({
-        p_m2: data.precio_m2,
-        p_vivienda: data.precio_vivienda,
-        v_mes: data.variacion_mensual,
-        v_anual: data.variacion_anual,
-        esfuerzo_compra: data.esfuerzo_alquiler ?? data.esfuerzo_compra,
-        estado_mercado: data.estado_mercado,
-        is_prediction: data.is_prediction,
-        renta_media: data.renta_media,
-        transacciones: data.transacciones
-        });
+        setLoadingProgressPct(100);
+        setLoadingStageText('Indicadores de Madrid listos.');
+        setIsDashboardLoading(false);
+        const nextKpi = {
+          _profileId: activeProfile.id,
+          p_m2: data.precio_m2,
+          p_vivienda: data.precio_vivienda,
+          v_mes: data.variacion_mensual,
+          v_anual: data.variacion_anual,
+          esfuerzo_compra: data.esfuerzo_alquiler ?? data.esfuerzo_compra,
+          estado_mercado: data.estado_mercado,
+          is_prediction: data.is_prediction,
+          renta_media: data.renta_media,
+          transacciones: data.transacciones
+        };
+        lastKpiByProfileRef.current[`${activeProfile.id}|${selectedYear}|${selectedMonth}|${selectedDistrict}|${selectedBarrio}`] = nextKpi;
+        setKpiData(nextKpi);
         if (activeProfile.id === 'inversion' && selectedDistrict === 'Todos' && selectedBarrio === 'Todos') {
           setMadridInvYield(Number(data.precio_m2) || 0);
         }
@@ -1224,6 +1236,7 @@ const MadridDashboardV2: React.FC = () => {
       .catch(error => {
         if (requestId === latestDashboardRequest.current) {
           setDashboardLoadError(error instanceof Error ? error.message : 'No se han podido cargar los datos del mercado.');
+          setIsDashboardLoading(false);
         }
       });
 
@@ -1256,7 +1269,6 @@ const MadridDashboardV2: React.FC = () => {
       })
       .catch(err => {
         console.error("Error loading map data:", err);
-        if (isLatestRequest()) setMapData({ districts: [], neighborhoods: [] });
       })
       .finally(() => {
         if (isLatestRequest()) setIsMapLoading(false);
@@ -1305,7 +1317,7 @@ const MadridDashboardV2: React.FC = () => {
       .then(data => { if (isLatestRequest()) setConnectivityData(data); })
       .catch(err => { console.error("Error loading connectivity:", err); if (isLatestRequest()) setConnectivityData(null); });
 
-    // Barrera de promesas: el telón solo se desmonta cuando KPIs, Mapa, Series y Heatmap están en memoria
+    // Desbloqueo inmediato en cuanto los KPIs principales están listos; mapas y matriz terminan en segundo plano
     Promise.allSettled([pKpis, pMadridInvKpi, pSeries, pMap, pAffordability, pSeasonalTrend, pHeatmap, pConnectivity])
       .finally(() => {
         if (requestId === latestDashboardRequest.current) {
@@ -2725,10 +2737,11 @@ const MadridDashboardV2: React.FC = () => {
       {showDashboardLoader && (
         <LoadingScreen
           ready={!isDashboardLoading && !dashboardLoadError}
-          loadingMessage={filtersReady ? 'Cargando datos del mercado de Madrid…' : 'Conectando con los datos de Madrid…'}
+          loadingMessage={loadingStageText}
+          progressPct={loadingProgressPct}
           error={dashboardLoadError}
           onExited={() => setShowDashboardLoader(false)}
-          onRetry={() => filtersReady ? setLoadAttempt(value => value + 1) : setFiltersAttempt(value => value + 1)}
+          onRetry={() => { setLoadAttempt(value => value + 1); setFiltersAttempt(value => value + 1); }}
         />
       )}
 
@@ -3000,9 +3013,10 @@ const MadridDashboardV2: React.FC = () => {
                     const isCompra = activeProfile.id === 'compra';
                     const isVenta = activeProfile.id === 'venta';
                     const isInversion = activeProfile.id === 'inversion';
-                    const isKpiFetching = isDashboardLoading || isTransitioning || Object.keys(kpiData || {}).length === 0;
+                    const kpiMatchesProfile = !kpiData?._profileId || kpiData._profileId === activeProfile.id;
+                    const isKpiFetching = !kpiMatchesProfile || (Object.keys(kpiData || {}).length === 0 && (isDashboardLoading || isTransitioning));
 
-                    const invRatio = isNetYieldActive && netYieldValue !== null ? Number(netYieldValue) : Number(kpiData.p_m2);
+                    const invRatio = isNetYieldActive && netYieldValue !== null ? Number(netYieldValue) : (kpiMatchesProfile ? Number(kpiData.p_m2) : 0);
                     const invPercent = Number.isFinite(invRatio) && invRatio > 0 ? toPercent(invRatio) : 0;
 
                     const rent = Math.round(kpiData.p_vivienda || 0);
@@ -4026,8 +4040,8 @@ const MadridDashboardV2: React.FC = () => {
                     <button type="button" className={mapLevel === 'neighborhoods' ? 'active' : ''} aria-pressed={mapLevel === 'neighborhoods'} onClick={() => setMapLevel('neighborhoods')}>Barrios</button>
                   </div>
                   <CardLoadingOverlay
-                    isLoading={isMapLoading || (isDashboardLoading && mapData.districts.length === 0)}
-                    message="Calibrando telemetría y algoritmos de mercado…"
+                    isLoading={isMapLoading && mapData.districts.length === 0}
+                    message="Cargando mapa de Madrid…"
                     className="v2-maps-loading-wrapper"
                   >
                     <div className="v2-dual-maps" style={{ position: 'relative' }}>
@@ -4201,7 +4215,7 @@ const MadridDashboardV2: React.FC = () => {
 
               {/* COL 2: AFFORDABILITY / RENTABILITY / DEMAND RANKINGS */}
               <div className="v2-explorer-col v2-rankings-stack" data-dashboard-section="ranking">
-                <CardLoadingOverlay isLoading={isRankingsLoading} message="Calibrando telemetría y algoritmos de mercado…">
+                <CardLoadingOverlay isLoading={isRankingsLoading && rankingRows.length === 0} message="Cargando ranking de zonas…">
                   <DashboardRankingTable
                     profileId={activeProfile.id}
                     level={rankingLevel}
@@ -4231,9 +4245,9 @@ const MadridDashboardV2: React.FC = () => {
 
               {/* COL 3: MAPA DE CALOR LIMPIO (DISTRITOS X MESES - OPCIÓN 1 CONTINUA) */}
               <div className="v2-explorer-col v2-heatmap-col" data-dashboard-section="heatmap">
-                <CardLoadingOverlay isLoading={isHeatmapLoading} message="Calibrando telemetría y algoritmos de mercado…">
+                <CardLoadingOverlay isLoading={isHeatmapLoading && heatmapData.length === 0} message="Cargando matriz mensual…">
                   <HeatmapDistritosMeses
-                    rows={heatmapData}
+                    rows={heatmapDataSourceKey === `${selectedYear}|${activeProfile.id}|${rankingLevel}` ? heatmapData : []}
                     profileId={activeProfile.id}
                     level={rankingLevel}
                     year={selectedYear}

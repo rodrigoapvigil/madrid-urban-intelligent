@@ -64,7 +64,7 @@ export default function LandingTrend({ highlightMode = 'all' }: LandingTrendProp
       </div>
 
       <div className="mi-trend__legend" aria-hidden="true">
-        <span><i className="mi-dot mi-dot--blue" /> Cierre oficial consolidado</span>
+        <span><i className="mi-dot mi-dot--blue" /> Precio de oferta observado</span>
         <span><i className="mi-dot mi-dot--forecast" /> Proyección del modelo</span>
       </div>
 

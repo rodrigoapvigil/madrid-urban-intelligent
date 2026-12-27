@@ -40,7 +40,7 @@ export default function PreguntasFrecuentesPage() {
     },
     {
       q: '¿Es gratuito consultar DMIYC y qué diferencia hay con una tasación oficial?',
-      a: 'Sí, la consulta del cuadro de mando, las fichas de los 131 barrios y el asistente AMBI es gratuita y sin registro. Las cifras de DMIYC son referencias estadísticas objetivas y no sustituyen a una tasación oficial homologada para hipoteca o trámites legales.',
+      a: 'Sí, la consulta del cuadro de mando, las fichas de los barrios (125 en venta y 121 en alquiler) y el asistente AMBI es gratuita y sin registro. Las cifras de DMIYC son referencias estadísticas objetivas y no sustituyen a una tasación oficial homologada para hipoteca o trámites legales.',
     },
   ];
 
@@ -95,7 +95,7 @@ export default function PreguntasFrecuentesPage() {
 
           <div className="editorial-page__actions">
             <Link className="editorial-page__button" href="/madrid">Explorar el cuadro de mando</Link>
-            <Link href="/madrid/barrios">Índice de 131 barrios</Link>
+            <Link href="/madrid/barrios">Índice de barrios</Link>
             <Link href="/madrid/veredicto">Comprobar un precio</Link>
           </div>
         </div>

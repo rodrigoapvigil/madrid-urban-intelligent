@@ -63,7 +63,7 @@ export default function BarrioSeoPage({ params }: Props) {
   const faqItems = [
     {
       q: `¿Cuánto cuesta el metro cuadrado en ${barrio.nombre}, Madrid?`,
-      a: `Según los últimos datos consolidados de DMIYC (${barrio.periodo}), el precio de referencia en ${barrio.nombre} (${barrio.distrito}) es de ${fmt(barrio.venta_m2, ' €/m²')} en compraventa y ${fmt(barrio.alquiler_m2, ' €/m²/mes')} en alquiler.`,
+      a: `Según los últimos datos consolidados de DMIYC (${OBSERVED_CUTOFF.labelEs} · ${OBSERVED_CUTOFF.iso}), el precio de referencia en ${barrio.nombre} (${barrio.distrito}) es de ${fmt(barrio.venta_m2, ' €/m²')} en compraventa y ${fmt(barrio.alquiler_m2, ' €/m²/mes')} en alquiler.`,
     },
     {
       q: `¿Cuánto cuesta un piso de 80 m² en ${barrio.nombre}?`,
@@ -84,7 +84,7 @@ export default function BarrioSeoPage({ params }: Props) {
         <div className="editorial-page__inner">
           <p className="editorial-page__eyebrow">
             <Link href="/madrid/barrios">Madrid</Link> ·{' '}
-            <Link href={`/madrid/distrito/${barrio.distrito_slug}`}>{barrio.distrito}</Link> · {isProjectionPeriodIso(barrio.periodo) ? 'Estimación' : 'Dato oficial observado'} ({OBSERVED_CUTOFF.labelEs} · {barrio.periodo})
+            <Link href={`/madrid/distrito/${barrio.distrito_slug}`}>{barrio.distrito}</Link> · {isProjectionPeriodIso(OBSERVED_CUTOFF.iso) ? 'Estimación' : 'Dato de oferta observado'} ({OBSERVED_CUTOFF.labelEs} · {OBSERVED_CUTOFF.iso})
           </p>
           <h1>Precio de la vivienda en {barrio.nombre} ({barrio.distrito}, Madrid)</h1>
           <p className="editorial-page__lead">
@@ -116,7 +116,7 @@ export default function BarrioSeoPage({ params }: Props) {
               )}
             </ul>
             <p>
-              Esta lectura permite evaluar si un anuncio en {barrio.nombre} está alineado con los cierres estadísticos de su entorno o si incorpora sobreprecio respecto a la media de {barrio.distrito} y del conjunto de Madrid.
+              Esta lectura permite evaluar si un anuncio en {barrio.nombre} está alineado con los precios de oferta observados en su entorno o si incorpora sobreprecio respecto a la media de {barrio.distrito} y del conjunto de Madrid.
             </p>
           </section>
 

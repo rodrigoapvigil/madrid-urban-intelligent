@@ -17,8 +17,9 @@ function normalizeApiBase(value: string): string {
 
 export const API_BASE = normalizeApiBase(process.env.NEXT_PUBLIC_API_URL || RENDER_API_BASE);
 
-const API_CACHE_TTL_MS = 2 * 60 * 1000;
+const API_CACHE_TTL_MS = 5 * 60 * 1000;
 const API_CACHE_MAX_ENTRIES = 80;
+const SESSION_CACHE_PREFIX = 'dmiyc_api_v1:';
 
 type CachedApiResponse = {
   body: string;
@@ -30,6 +31,32 @@ type CachedApiResponse = {
 
 const apiResponseCache = new Map<string, CachedApiResponse>();
 const apiRequestsInFlight = new Map<string, Promise<CachedApiResponse>>();
+
+function readSessionCache(url: string): CachedApiResponse | null {
+  try {
+    if (typeof window === 'undefined' || !window.sessionStorage) return null;
+    const raw = window.sessionStorage.getItem(SESSION_CACHE_PREFIX + url);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as CachedApiResponse;
+    if (parsed && parsed.expiresAt > Date.now() && typeof parsed.body === 'string') {
+      return parsed;
+    }
+    window.sessionStorage.removeItem(SESSION_CACHE_PREFIX + url);
+  } catch {
+    // ignore storage quota/privacy mode errors
+  }
+  return null;
+}
+
+function writeSessionCache(url: string, entry: CachedApiResponse): void {
+  try {
+    if (typeof window === 'undefined' || !window.sessionStorage) return;
+    if (entry.body.length > 180_000) return;
+    window.sessionStorage.setItem(SESSION_CACHE_PREFIX + url, JSON.stringify(entry));
+  } catch {
+    // ignore storage quota/privacy mode errors
+  }
+}
 
 export function apiUrl(path: string, base = API_BASE): string {
   return `${base}/${path.replace(/^\/+/, '')}`;
@@ -46,8 +73,11 @@ export async function apiFetch(path: string, init: RequestInit = {}, timeoutMs =
   });
 
   if (cacheable) {
-    const cached = apiResponseCache.get(url);
-    if (cached && cached.expiresAt > Date.now()) return respond(cached);
+    const cached = apiResponseCache.get(url) || readSessionCache(url);
+    if (cached && cached.expiresAt > Date.now()) {
+      apiResponseCache.set(url, cached);
+      return respond(cached);
+    }
     if (cached) apiResponseCache.delete(url);
 
     const pending = apiRequestsInFlight.get(url);
@@ -82,6 +112,7 @@ export async function apiFetch(path: string, init: RequestInit = {}, timeoutMs =
           if (oldestKey) apiResponseCache.delete(oldestKey);
         }
         apiResponseCache.set(url, result);
+        writeSessionCache(url, result);
       }
       return result;
     } catch (error) {

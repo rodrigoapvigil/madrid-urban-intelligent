@@ -117,11 +117,11 @@ const MadridChat: React.FC = () => {
                     <span className="ambi-assistant-badge">
                       <span aria-hidden="true">✦</span> AMBI
                     </span>
-                    <span className="ambi-source-ref">Cierres Q2 2026 · Notarías e INE</span>
+                    <span className="ambi-source-ref">Series de oferta · Ayto. Madrid e Idealista</span>
                   </div>
 
                   <p className="ambi-assistant-text">
-                    Según cierres del <strong>Q2 2026</strong>, <strong>Usera (7,0 % bruto)</strong> y{' '}
+                    Según los últimos datos observados, <strong>Usera (7,0 % bruto)</strong> y{' '}
                     <strong>Puente de Vallecas (6,9 %)</strong> lideran la rentabilidad. En distritos prime como{' '}
                     <strong>Salamanca (3,2 %)</strong>, la compresión de yields exige plazos superiores a 25 años.
                   </p>

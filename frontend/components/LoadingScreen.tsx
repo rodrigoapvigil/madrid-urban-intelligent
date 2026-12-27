@@ -3,11 +3,13 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { ShieldCheck } from "lucide-react";
+import { TERRITORIAL_COVERAGE } from "../lib/dmiyc-config";
 import "./loading-screen.css";
 
 export type LoadingScreenProps = {
   ready?: boolean;
   loadingMessage?: string;
+  progressPct?: number;
   error?: string | null;
   onExited?: () => void;
   onRetry?: () => void;
@@ -15,7 +17,8 @@ export type LoadingScreenProps = {
 
 export default function LoadingScreen({
   ready = false,
-  loadingMessage = "Calibrando telemetría y algoritmos de mercado…",
+  loadingMessage = "Cargando indicadores de Madrid…",
+  progressPct,
   error = null,
   onExited,
   onRetry,
@@ -78,56 +81,29 @@ export default function LoadingScreen({
       : "Preparando los mapas de Madrid";
 
     const interval = window.setInterval(() => {
-      const elapsed = Date.now() - startTimeRef.current;
-      const minDisplayPassed = elapsed >= 1400;
-      // Barrera real: el telón solo se retira cuando una barrera de promesas confirme que las geometrías y los datasets están disponibles en memoria
-      const isReadyEffective = ready;
-
-      if (!isReadyEffective || !minDisplayPassed) {
-        // Hitos de sincronización del mercado
-        setProgress((prev) => {
-          let target = 25;
-          let phase = initialPhaseText;
-
-          if (elapsed >= 2200) {
-            target = Math.min(88, 85 + (elapsed - 2200) * 0.003);
-            phase = "Calibrando telemetría y algoritmos de mercado…";
-          } else if (elapsed >= 1400) {
-            target = 70 + ((elapsed - 1400) / 800) * 15;
-            phase = "12.684 registros auditados sincronizados.";
-          } else if (elapsed >= 850) {
-            target = 50 + ((elapsed - 850) / 550) * 20;
-            phase = "Cargando registros auditados (Colegio de Registradores)…";
-          } else {
-            target = 35 + ((elapsed - 350) / 500) * 15;
-            phase = initialPhaseText;
-          }
-
-          setCurrentPhase(phase);
-          const nextVal = prev + (target - prev) * 0.16;
-          return Math.max(prev, Math.min(88, nextVal));
-        });
+      if (!ready) {
+        const target = typeof progressPct === "number" ? Math.max(15, Math.min(92, progressPct)) : 65;
+        setCurrentPhase(loadingMessage);
+        setProgress((prev) => Math.max(prev, Math.min(92, prev + (target - prev) * 0.3)));
       } else {
-        // Datos 100% listos en memoria tras la barrera Promise.allSettled
         setProgress((prev) => {
           if (prev < 99) {
-            setCurrentPhase("Mercado de Madrid sincronizado.");
-            return prev + (100 - prev) * 0.4;
+            setCurrentPhase("Indicadores de Madrid listos.");
+            return prev + (100 - prev) * 0.65;
           }
           if (!completedRef.current) {
             completedRef.current = true;
-            setCurrentPhase("Mercado de Madrid sincronizado.");
-            // Pequeña pausa de gracia al 100% para apreciar la compleción + 400ms fade-out
-            window.setTimeout(() => setLeaving(true), 350);
-            window.setTimeout(() => onExitedRef.current?.(), 750);
+            setLeaving(true);
+            window.setTimeout(() => {
+              onExitedRef.current?.();
+            }, 180);
           }
           return 100;
         });
       }
     }, 50);
-
     return () => window.clearInterval(interval);
-  }, [failed, ready, isFirstLoad]);
+  }, [failed, ready, isFirstLoad, loadingMessage, progressPct]);
 
   const displayProgress = Math.round(progress);
 
@@ -136,7 +112,7 @@ export default function LoadingScreen({
       <header className="dmiyc-ls__top">
         <div className="dmiyc-ls__brand">
           <Image src="/dmiyc-logo-glow-transparent.png" alt="" width={42} height={42} priority unoptimized />
-          <span className="dmiyc-ls__brand-copy"><b>DMIYC</b><span>DATOS DE MERCADO INMOBILIARIO Y CIERRES</span></span>
+          <span className="dmiyc-ls__brand-copy"><b>DMIYC</b><span>PRECIO DE OFERTA INMOBILIARIA · MADRID</span></span>
         </div>
       </header>
 
@@ -193,9 +169,9 @@ export default function LoadingScreen({
                   <small>Cobertura territorial 100%</small>
                 </div>
                 <div className="dmiyc-ls__telemetry-item">
-                  <strong>131</strong>
-                  <span>Barrios</span>
-                  <small>Detalle micro-zona</small>
+                  <strong>{TERRITORIAL_COVERAGE.barriosConSerieVenta} / {TERRITORIAL_COVERAGE.barriosConSerieAlquiler}</strong>
+                  <span>Barrios con serie</span>
+                  <small>Venta ({TERRITORIAL_COVERAGE.barriosConSerieVenta}) · Alquiler ({TERRITORIAL_COVERAGE.barriosConSerieAlquiler})</small>
                 </div>
                 <div className="dmiyc-ls__telemetry-item dmiyc-ls__telemetry-item--dual">
                   <strong>12.684</strong>

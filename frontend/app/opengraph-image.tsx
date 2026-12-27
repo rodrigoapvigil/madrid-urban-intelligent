@@ -77,7 +77,7 @@ export default function OpenGraphImage() {
       >
         <span>21 DISTRITOS AUDITADOS</span>
         <span style={{ color: '#FF6B5B' }}>19.559 REGISTROS CONSOLIDADOS</span>
-        <span>131 BARRIOS · MADRID</span>
+        <span>125 BARRIOS VENTA · 121 ALQUILER · MADRID</span>
       </div>
     </div>,
     size,

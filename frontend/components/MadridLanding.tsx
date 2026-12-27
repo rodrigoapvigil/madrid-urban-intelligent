@@ -163,8 +163,8 @@ export default function MadridLanding() {
         </section>
 
         {/* 3. FIABILIDAD TOTAL: Cifras oficiales y aval institucional */}
-        <p className="mi-bridge" aria-label="¿De dónde sale cada cifra? Datos oficiales de cierre, cero especulación.">
-          ¿De dónde sale cada cifra? <span>Datos oficiales de cierre, cero especulación.</span>
+        <p className="mi-bridge" aria-label="¿De dónde sale cada cifra? Precios de oferta observados, cero especulación.">
+          ¿De dónde sale cada cifra? <span>Precios de oferta observados, cero especulación.</span>
         </p>
 
         {/* MÓDULO 3A: Escala y rigor analítico (19.559 registros totales) */}

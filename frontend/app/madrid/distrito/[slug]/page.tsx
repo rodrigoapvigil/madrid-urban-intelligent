@@ -63,7 +63,7 @@ export default function DistritoSeoPage({ params }: Props) {
   const faqItems = [
     {
       q: `¿Cuánto cuesta el metro cuadrado en ${distrito.nombre}, Madrid?`,
-      a: `Según las series estadísticas consolidadas de DMIYC (${distrito.periodo}), el precio de referencia en el distrito de ${distrito.nombre} es de ${fmt(distrito.venta_m2, ' €/m²')} en compraventa y ${fmt(distrito.alquiler_m2, ' €/m²/mes')} en alquiler.`,
+      a: `Según las series estadísticas consolidadas de DMIYC (${OBSERVED_CUTOFF.labelEs} · ${OBSERVED_CUTOFF.iso}), el precio de referencia en el distrito de ${distrito.nombre} es de ${fmt(distrito.venta_m2, ' €/m²')} en compraventa y ${fmt(distrito.alquiler_m2, ' €/m²/mes')} en alquiler.`,
     },
     {
       q: `¿Cuánto vale un piso de 80 m² en ${distrito.nombre}?`,
@@ -85,7 +85,7 @@ export default function DistritoSeoPage({ params }: Props) {
       <main className="editorial-page">
         <div className="editorial-page__inner">
           <p className="editorial-page__eyebrow">
-            <Link href="/madrid/barrios">Madrid</Link> · Distrito {distrito.cod_distrito} · {isProjectionPeriodIso(distrito.periodo) ? 'Estimación' : 'Dato oficial observado'} ({OBSERVED_CUTOFF.labelEs} · {distrito.periodo})
+            <Link href="/madrid/barrios">Madrid</Link> · Distrito {distrito.cod_distrito} · {isProjectionPeriodIso(OBSERVED_CUTOFF.iso) ? 'Estimación' : 'Dato de oferta observado'} ({OBSERVED_CUTOFF.labelEs} · {OBSERVED_CUTOFF.iso})
           </p>
           <h1>Precio de la vivienda en {distrito.nombre}, Madrid</h1>
           <p className="editorial-page__lead">
@@ -186,7 +186,7 @@ export default function DistritoSeoPage({ params }: Props) {
             <ul>
               <li><strong>1. Ubica tu barrio:</strong> Dentro de {distrito.nombre}, {topBarrio ? <>la referencia más alta en compra corresponde a <Link href={`/madrid/barrio/${topBarrio.slug}`}>{topBarrio.nombre}</Link> ({fmt(topBarrio.venta_m2, ' €/m²')})</> : 'puedes revisar cada barrio en la tabla superior'}{lowBarrio && topBarrio && lowBarrio.cod_barrio !== topBarrio.cod_barrio ? <> y la más contenida a <Link href={`/madrid/barrio/${lowBarrio.slug}`}>{lowBarrio.nombre}</Link> ({fmt(lowBarrio.venta_m2, ' €/m²')})</> : ''}.</li>
               <li><strong>2. Ajusta por características propias:</strong> El €/m² es una referencia estadística de zona; el precio final depende de estado de conservación, altura, ascensor, luminosidad, garaje o terraza.</li>
-              <li><strong>3. Contrasta tu cifra antes de negociar:</strong> Introduce el importe y la superficie en <Link href="/madrid/veredicto">Comprobar un precio (Veredicto)</Link> para verificar si queda por encima o por debajo de los cierres de {distrito.nombre}. Para hipoteca o herencia, solicita una tasación oficial homologada.</li>
+              <li><strong>3. Contrasta tu cifra antes de negociar:</strong> Introduce el importe y la superficie en <Link href="/madrid/veredicto">Comprobar un precio (Veredicto)</Link> para verificar si queda por encima o por debajo de los precios de oferta de {distrito.nombre}. Para hipoteca o herencia, solicita una tasación oficial homologada.</li>
             </ul>
           </section>
 

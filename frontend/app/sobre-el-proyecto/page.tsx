@@ -44,13 +44,13 @@ export default function AboutPage() {
           <section className="editorial-page__section">
             <h2>¿Dónde y con qué herramientas consultar valores inmobiliarios por zona en Madrid?</h2>
             <p>
-              Para consultar valores inmobiliarios por zona en Madrid conviene elegir la herramienta según tu objetivo: los portales muestran precios de oferta de anuncios, el Catastro y la Comunidad ofrecen valores fiscales para impuestos, y DMIYC permite consultar referencias estadísticas de cierre y rentabilidad en los 131 barrios sin registro previo.
+              Para consultar valores inmobiliarios por zona en Madrid conviene elegir la herramienta según tu objetivo: los portales muestran anuncios sueltos, el Catastro y la Comunidad ofrecen valores fiscales para impuestos, y DMIYC permite consultar series históricas de oferta y rentabilidad en Madrid (125 barrios en venta y 121 en alquiler) sin registro previo.
             </p>
             <ul>
               <li><strong>Impuestos (ITP, Sucesiones, IBI):</strong> Valor de Referencia en la Sede Electrónica del Catastro o sistema SIVA de la Comunidad de Madrid.</li>
               <li><strong>Hipoteca o reparto legal:</strong> Tasación oficial homologada por una sociedad tasadora regulada.</li>
               <li><strong>Precio de oferta publicado:</strong> Portales de anuncios (Idealista, Fotocasa) para ver qué piden los vendedores hoy.</li>
-              <li><strong>Referencias estadísticas por barrio en Madrid:</strong> En DMIYC puedes consultar el <Link href="/madrid/barrios">índice de 131 barrios</Link>, explorar series en el <Link href="/madrid">cuadro de mando</Link> o validar un anuncio en <Link href="/madrid/veredicto">Comprobar un precio</Link>.</li>
+              <li><strong>Referencias estadísticas por barrio en Madrid:</strong> En DMIYC puedes consultar el <Link href="/madrid/barrios">índice de barrios</Link>, explorar series en el <Link href="/madrid">cuadro de mando</Link> o validar un anuncio en <Link href="/madrid/veredicto">Comprobar un precio</Link>.</li>
             </ul>
           </section>
 
@@ -62,7 +62,7 @@ export default function AboutPage() {
             <ul>
               <li><strong>Cuadro de Precios de Edificación y Urbanización (madrid.es):</strong> Base técnica para proyectos de obra municipal y presupuestos de construcción, complementada por la Base de Precios de la Construcción de la Comunidad de Madrid.</li>
               <li><strong>Series de operaciones de vivienda (DMIYC):</strong> Datos abiertos del Ayuntamiento de Madrid, Comunidad de Madrid e INE agregados por mes, distrito y barrio hasta junio de 2026.</li>
-              <li><strong>Consulta directa sin descargas técnicas:</strong> Explora el <Link href="/madrid/barrios">índice de los 131 barrios y 21 distritos</Link> o abre el <Link href="/madrid">cuadro de mando interactivo</Link>.</li>
+              <li><strong>Consulta directa sin descargas técnicas:</strong> Explora el <Link href="/madrid/barrios">índice de barrios y 21 distritos</Link> o abre el <Link href="/madrid">cuadro de mando interactivo</Link>.</li>
             </ul>
           </section>
 
@@ -100,7 +100,7 @@ export default function AboutPage() {
 
           <div className="editorial-page__actions">
             <Link className="editorial-page__button" href="/madrid">Explorar el cuadro de mando</Link>
-            <Link href="/madrid/barrios">Índice de 131 barrios</Link>
+            <Link href="/madrid/barrios">Índice de barrios</Link>
             <Link href="/preguntas-frecuentes">Preguntas frecuentes</Link>
             <Link href="/metodologia">Consultar metodología</Link>
           </div>

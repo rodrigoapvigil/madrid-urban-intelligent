@@ -272,7 +272,7 @@ export default function MadridVeredicto() {
         <div className="veredicto-hero">
           <div className="veredicto-badge-official">
             <ShieldCheck style={{ width: '14px', height: '14px' }} />
-            <span>Auditoría basada en series oficiales de cierre del Ayuntamiento de Madrid</span>
+            <span>Análisis basado en series de oferta del Ayuntamiento de Madrid e Idealista</span>
           </div>
           <h1 className="veredicto-title">
             {PRICE_ANALYSIS_LABEL}
