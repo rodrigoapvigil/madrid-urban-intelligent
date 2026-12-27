@@ -1,7 +1,7 @@
 import React from 'react'
 import type { Metadata, Viewport } from 'next'
 import { Anton } from 'next/font/google'
-import { Analytics } from '@vercel/analytics/react'
+import { Analytics } from '@vercel/analytics/next'
 import SmoothScroll from '../components/SmoothScroll'
 import './globals.css'
 import '../components/SiteChrome.css'
