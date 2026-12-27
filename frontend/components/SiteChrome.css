@@ -1352,6 +1352,8 @@ main.editorial-page:not(.editorial-page--methodology) { padding-bottom: 40px !im
   z-index: 20050;
   width: 330px;
   max-width: 90vw;
+  white-space: normal;
+  text-align: left;
   background: #06182b;
   border: 1px solid rgba(0, 229, 255, 0.35);
   border-radius: 14px;
@@ -1459,6 +1461,8 @@ main.editorial-page:not(.editorial-page--methodology) { padding-bottom: 40px !im
   right: 0;
   width: 340px;
   max-width: 90vw;
+  white-space: normal;
+  text-align: left;
   padding: 16px;
   border-radius: 14px;
   background: rgba(4, 20, 42, 0.96);
