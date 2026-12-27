@@ -43,7 +43,7 @@ export default function PriceAlertCapture({ zoneName }: PriceAlertCaptureProps) 
       });
       if (!res.ok) throw new Error('Error al registrar la suscripción');
       setStatus('success');
-      setFeedback(`Suscripción registrada para recibir la evolución mensual de ${zoneName}.`);
+      setFeedback(`Revisa tu correo y confirma la suscripción para recibir la evolución mensual de ${zoneName}.`);
       setEmail('');
       setConsent(false);
     } catch {
