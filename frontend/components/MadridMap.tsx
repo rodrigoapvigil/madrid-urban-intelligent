@@ -473,8 +473,12 @@ const MadridMap: React.FC<MapProps> = ({
       let geoData: any = type === 'districts' ? cachedDistritosGeoJson : cachedBarriosGeoJson;
       if (!geoData) {
         const url = type === 'districts' ? '/madrid_distritos.geojson' : '/barrios_polygons.geojson';
-        const response = await fetch(url);
-        geoData = await response.json();
+        const w = window as any;
+        w.__dmiycGeoPromises = w.__dmiycGeoPromises || {};
+        if (!w.__dmiycGeoPromises[url]) {
+          w.__dmiycGeoPromises[url] = fetch(url, { cache: 'force-cache' }).then(r => r.json());
+        }
+        geoData = await w.__dmiycGeoPromises[url];
         if (type === 'districts') cachedDistritosGeoJson = geoData;
         else cachedBarriosGeoJson = geoData;
       }

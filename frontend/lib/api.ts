@@ -1,3 +1,5 @@
+import { tryResolveStaticApi } from './static-data';
+
 const LOCAL_API_BASE = 'http://localhost:8001/api';
 const RENDER_API_BASE = 'https://madrid-urban-api.onrender.com/api';
 
@@ -63,8 +65,13 @@ export function apiUrl(path: string, base = API_BASE): string {
 }
 
 export async function apiFetch(path: string, init: RequestInit = {}, timeoutMs = 20000): Promise<Response> {
-  const url = apiUrl(path);
   const method = (init.method || 'GET').toUpperCase();
+  if (method === 'GET' && init.cache !== 'no-store' && init.cache !== 'reload') {
+    const staticRes = await tryResolveStaticApi(path);
+    if (staticRes) return staticRes;
+  }
+
+  const url = apiUrl(path);
   const cacheable = method === 'GET' && !init.signal && init.cache !== 'no-store' && init.cache !== 'reload';
   const respond = (cached: CachedApiResponse) => new Response(cached.body, {
     status: cached.status,
