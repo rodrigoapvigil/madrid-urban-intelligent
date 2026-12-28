@@ -8,7 +8,13 @@ import PriceAlertCapture from './PriceAlertCapture';
 import territories from '../lib/madrid-seo-territories.json';
 import contextData from '../public/data/context-territories.json';
 import { OBSERVED_CUTOFF, formatEsNumber } from '../lib/dmiyc-config';
-import { detectZoneFromText, extractListingFields, findBarrioSlugByCoords, type ScanOperacion } from '../lib/escaner-parser';
+import {
+  detectZoneFromText,
+  extractListingFields,
+  findBarrioSlugByCoords,
+  type ScanOperacion,
+  type ZoneCandidate,
+} from '../lib/escaner-parser';
 import '../app/editorial.css';
 
 interface ZoneOption {
@@ -38,6 +44,52 @@ interface ConfirmedVerdict {
   escrituraM2: number | null;
   escrituraAnio: number | null;
   escrituraNivel: string | null;
+}
+
+async function preprocessImageForOcr(file: File): Promise<HTMLCanvasElement | File> {
+  if (typeof document === 'undefined') return file;
+  try {
+    const objectUrl = URL.createObjectURL(file);
+    try {
+      const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+        const el = new Image();
+        el.onload = () => resolve(el);
+        el.onerror = reject;
+        el.src = objectUrl;
+      });
+      const srcW = img.naturalWidth || img.width;
+      const srcH = img.naturalHeight || img.height;
+      if (!srcW || !srcH) return file;
+
+      const scale = srcW < 2000 ? 2 : 1;
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(srcW * scale);
+      canvas.height = Math.round(srcH * scale);
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return file;
+
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+      const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const data = imageData.data;
+      const contrast = 1.45;
+      for (let i = 0; i < data.length; i += 4) {
+        const gray = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+        const boosted = Math.max(0, Math.min(255, (gray - 128) * contrast + 128));
+        data[i] = boosted;
+        data[i + 1] = boosted;
+        data[i + 2] = boosted;
+      }
+      ctx.putImageData(imageData, 0, 0);
+      return canvas;
+    } finally {
+      URL.revokeObjectURL(objectUrl);
+    }
+  } catch {
+    return file;
+  }
 }
 
 export default function EscanerAnuncio() {
@@ -83,9 +135,27 @@ export default function EscanerAnuncio() {
   const [zoneQuery, setZoneQuery] = useState('');
   const [selectedZoneSlug, setSelectedZoneSlug] = useState('');
   const [selectedZoneKind, setSelectedZoneKind] = useState<'barrio' | 'distrito'>('barrio');
+  const [zoneCandidates, setZoneCandidates] = useState<ZoneCandidate[]>([]);
   const [outOfCoverageMsg, setOutOfCoverageMsg] = useState<string | null>(null);
+  const [debugMode, setDebugMode] = useState(false);
+  const [debugPayload, setDebugPayload] = useState<{
+    cleanText: string;
+    precio: number | null;
+    precioCandidates: number[];
+    metros: number | null;
+    metrosCandidates: number[];
+    operacion: ScanOperacion;
+    zoneCandidates: ZoneCandidate[];
+    outOfCoverageMunicipality: string | null;
+  } | null>(null);
   const [gpsStatus, setGpsStatus] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      setDebugMode(new URLSearchParams(window.location.search).get('debug') === '1');
+    }
+  }, []);
 
   const [confirmedResult, setConfirmedResult] = useState<ConfirmedVerdict | null>(null);
   const [copyFeedback, setCopyFeedback] = useState<string | null>(null);
@@ -124,10 +194,15 @@ export default function EscanerAnuncio() {
     setMetrosCandidates([]);
     setSelectedZoneSlug('');
     setZoneQuery('');
+    setZoneCandidates([]);
     setOutOfCoverageMsg(null);
+    setDebugPayload(null);
 
     try {
-      const { createWorker, PSM } = await import('tesseract.js');
+      const [{ createWorker, PSM }, ocrInput] = await Promise.all([
+        import('tesseract.js'),
+        preprocessImageForOcr(file),
+      ]);
       const worker = await createWorker('spa', 1, {
         logger: (m: { status?: string; progress?: number }) => {
           if (m.status === 'recognizing text' && typeof m.progress === 'number') {
@@ -135,12 +210,12 @@ export default function EscanerAnuncio() {
           }
         },
       });
-      const result1 = await worker.recognize(file);
+      const result1 = await worker.recognize(ocrInput);
       let parsed = extractListingFields(result1.data?.text || '');
 
       if (parsed.precio === null || parsed.metros === null) {
         await worker.setParameters({ tessedit_pageseg_mode: PSM.SPARSE_TEXT });
-        const result2 = await worker.recognize(file);
+        const result2 = await worker.recognize(ocrInput);
         const parsed2 = extractListingFields(result2.data?.text || '');
         const mergedPrecio = parsed.precio ?? parsed2.precio;
         const mergedMetros = parsed.metros ?? parsed2.metros;
@@ -174,6 +249,7 @@ export default function EscanerAnuncio() {
       setOperacion(parsed.operacion);
 
       const zoneMatch = detectZoneFromText(parsed.cleanText, territories.barrios, territories.distritos);
+      setZoneCandidates(zoneMatch.zoneCandidates);
       if (zoneMatch.outOfCoverageMunicipality) {
         setOutOfCoverageMsg(
           `${zoneMatch.outOfCoverageMunicipality} parece fuera de Madrid capital; DMIYC cubre los 131 barrios de la capital.`
@@ -183,6 +259,17 @@ export default function EscanerAnuncio() {
         setSelectedZoneSlug(zoneMatch.zone.slug);
         setZoneQuery(zoneMatch.zone.nombre);
       }
+
+      setDebugPayload({
+        cleanText: parsed.cleanText,
+        precio: parsed.precio,
+        precioCandidates: parsed.precioCandidates,
+        metros: parsed.metros,
+        metrosCandidates: parsed.metrosCandidates,
+        operacion: parsed.operacion,
+        zoneCandidates: zoneMatch.zoneCandidates,
+        outOfCoverageMunicipality: zoneMatch.outOfCoverageMunicipality,
+      });
 
       setOcrStatus('done');
     } catch {
@@ -698,6 +785,34 @@ export default function EscanerAnuncio() {
                 {outOfCoverageMsg && (
                   <p style={{ margin: 0, fontSize: '0.85rem', color: '#FCD34D' }}>{outOfCoverageMsg}</p>
                 )}
+                {zoneCandidates.length > 0 && (
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+                    {zoneCandidates.map((cand) => (
+                      <button
+                        key={`ocr-cand:${cand.kind}:${cand.slug}`}
+                        type="button"
+                        onClick={() => {
+                          invalidateResult();
+                          setSelectedZoneKind(cand.kind);
+                          setSelectedZoneSlug(cand.slug);
+                          setZoneQuery(cand.nombre);
+                          setOutOfCoverageMsg(null);
+                        }}
+                        style={{
+                          padding: '4px 10px',
+                          borderRadius: '999px',
+                          fontSize: '0.78rem',
+                          border: '1px solid rgba(56,189,248,0.45)',
+                          background: 'rgba(56,189,248,0.12)',
+                          color: '#7DD3FC',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        ¿Era {cand.nombre}?
+                      </button>
+                    ))}
+                  </div>
+                )}
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
                   {filteredZones.map((z) => {
                     const active = selectedZone ? z.slug === selectedZone.slug && z.kind === selectedZone.kind : false;
@@ -741,6 +856,29 @@ export default function EscanerAnuncio() {
                 <span>Confirmar datos y ver resultado</span>
               </button>
             </form>
+            {debugMode && debugPayload && (
+              <div style={{ marginTop: '16px', padding: '12px', borderRadius: '10px', background: 'rgba(15,23,42,0.85)', border: '1px dashed rgba(56,189,248,0.4)', fontSize: '0.8rem' }}>
+                <p style={{ margin: '0 0 6px', fontWeight: 700, color: '#38BDF8' }}>Diagnóstico OCR (?debug=1)</p>
+                <pre style={{ margin: '0 0 8px', whiteSpace: 'pre-wrap', wordBreak: 'break-word', color: '#E2E8F0' }}>
+                  {JSON.stringify(
+                    {
+                      precio: debugPayload.precio,
+                      precioCandidates: debugPayload.precioCandidates,
+                      metros: debugPayload.metros,
+                      metrosCandidates: debugPayload.metrosCandidates,
+                      operacion: debugPayload.operacion,
+                      zoneCandidates: debugPayload.zoneCandidates,
+                      outOfCoverageMunicipality: debugPayload.outOfCoverageMunicipality,
+                    },
+                    null,
+                    2
+                  )}
+                </pre>
+                <pre style={{ margin: 0, whiteSpace: 'pre-wrap', wordBreak: 'break-word', color: '#94A3B8' }}>
+                  {debugPayload.cleanText}
+                </pre>
+              </div>
+            )}
           </section>
 
           {/* 3. Resultado + Tarjeta PNG + Captación */}

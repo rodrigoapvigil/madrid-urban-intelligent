@@ -17,6 +17,7 @@ export interface ZoneCandidate {
 
 export interface ZoneDetectionResult {
   zone: ZoneCandidate | null;
+  zoneCandidates: ZoneCandidate[];
   outOfCoverageMunicipality: string | null;
 }
 
@@ -58,6 +59,14 @@ const OUTSIDE_MADRID_MUNICIPALITIES: Array<{ norm: string; label: string }> = [
   { norm: 'rivas', label: 'Rivas' },
 ];
 
+const CONTEXT_IGNORE_PREFIXES = [
+  'cerca de',
+  'proximo a',
+  'junto a',
+  'parque de',
+  'a un paseo de',
+];
+
 export function normalizeZoneText(raw: string): string {
   return (raw || '')
     .toLowerCase()
@@ -75,8 +84,35 @@ function containsWholePhrase(normalizedHaystack: string, normalizedNeedle: strin
   return re.test(normalizedHaystack);
 }
 
+function findPhraseOccurrences(
+  normalizedHaystack: string,
+  normalizedNeedle: string
+): Array<{ index: number; isContextual: boolean }> {
+  if (!normalizedHaystack || !normalizedNeedle || normalizedNeedle.length < 3) return [];
+  const escaped = normalizedNeedle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const re = new RegExp(`(?:^|\\s)(${escaped})(?=$|\\s)`, 'gi');
+  const hits: Array<{ index: number; isContextual: boolean }> = [];
+  let match: RegExpExecArray | null;
+  while ((match = re.exec(normalizedHaystack)) !== null) {
+    const startOffset = match[0].indexOf(match[1]);
+    const phraseIndex = match.index + Math.max(0, startOffset);
+    const beforeWords = normalizedHaystack
+      .slice(0, phraseIndex)
+      .trim()
+      .split(/\s+/)
+      .slice(-4)
+      .join(' ');
+    const isContextual = CONTEXT_IGNORE_PREFIXES.some((prefix) => beforeWords.includes(prefix));
+    hits.push({ index: phraseIndex, isContextual });
+    if (re.lastIndex === match.index) re.lastIndex += 1;
+  }
+  return hits;
+}
+
 /**
- * Detecta barrio o distrito de Madrid capital en el texto OCR, o avisa si menciona un municipio fuera de Madrid capital.
+ * Detecta barrio o distrito de Madrid capital por primera aparición en el texto OCR,
+ * ignorando menciones precedidas en las 4 palabras anteriores por "cerca de", "próximo a",
+ * "junto a", "parque de" o "a un paseo de".
  */
 export function detectZoneFromText(
   rawText: string,
@@ -84,51 +120,86 @@ export function detectZoneFromText(
   distritos: Array<{ slug: string; nombre: string }>
 ): ZoneDetectionResult {
   const normText = normalizeZoneText(rawText);
-  if (!normText) return { zone: null, outOfCoverageMunicipality: null };
+  if (!normText) return { zone: null, zoneCandidates: [], outOfCoverageMunicipality: null };
 
   for (const muni of OUTSIDE_MADRID_MUNICIPALITIES) {
     if (containsWholePhrase(normText, muni.norm)) {
-      return { zone: null, outOfCoverageMunicipality: muni.label };
+      return { zone: null, zoneCandidates: [], outOfCoverageMunicipality: muni.label };
     }
   }
 
-  const barrioCandidates: Array<ZoneCandidate & { norm: string }> = barrios
-    .map((b) => ({
-      kind: 'barrio' as const,
-      slug: b.slug,
-      nombre: b.nombre,
-      norm: normalizeZoneText(b.nombre),
-    }))
-    .sort((a, b) => b.norm.length - a.norm.length);
-
-  for (const cand of barrioCandidates) {
-    if (cand.norm.length >= 3 && containsWholePhrase(normText, cand.norm)) {
-      return {
-        zone: { kind: cand.kind, slug: cand.slug, nombre: cand.nombre },
-        outOfCoverageMunicipality: null,
-      };
-    }
+  interface RankedMatch extends ZoneCandidate {
+    normLen: number;
+    firstValidIndex: number | null;
+    firstAnyIndex: number;
   }
 
-  const distritoCandidates: Array<ZoneCandidate & { norm: string }> = distritos
-    .map((d) => ({
-      kind: 'distrito' as const,
-      slug: d.slug,
-      nombre: d.nombre,
-      norm: normalizeZoneText(d.nombre),
-    }))
-    .sort((a, b) => b.norm.length - a.norm.length);
-
-  for (const cand of distritoCandidates) {
-    if (cand.norm.length >= 3 && containsWholePhrase(normText, cand.norm)) {
-      return {
-        zone: { kind: cand.kind, slug: cand.slug, nombre: cand.nombre },
-        outOfCoverageMunicipality: null,
-      };
+  const collectMatches = (
+    items: Array<{ slug: string; nombre: string }>,
+    kind: 'barrio' | 'distrito'
+  ): RankedMatch[] => {
+    const out: RankedMatch[] = [];
+    for (const item of items) {
+      const norm = normalizeZoneText(item.nombre);
+      const hits = findPhraseOccurrences(normText, norm);
+      if (hits.length === 0) continue;
+      const validHit = hits.find((h) => !h.isContextual);
+      out.push({
+        kind,
+        slug: item.slug,
+        nombre: item.nombre,
+        normLen: norm.length,
+        firstValidIndex: validHit ? validHit.index : null,
+        firstAnyIndex: hits[0].index,
+      });
     }
+    return out;
+  };
+
+  const barrioMatches = collectMatches(barrios, 'barrio');
+  const validBarrios = barrioMatches
+    .filter((m) => m.firstValidIndex !== null)
+    .sort((a, b) => a.firstValidIndex! - b.firstValidIndex! || b.normLen - a.normLen);
+
+  const orderedBarrioCandidates = [...barrioMatches]
+    .sort((a, b) => {
+      const aValid = a.firstValidIndex !== null ? 0 : 1;
+      const bValid = b.firstValidIndex !== null ? 0 : 1;
+      if (aValid !== bValid) return aValid - bValid;
+      const aIdx = a.firstValidIndex ?? a.firstAnyIndex;
+      const bIdx = b.firstValidIndex ?? b.firstAnyIndex;
+      return aIdx - bIdx || b.normLen - a.normLen;
+    })
+    .slice(0, 3)
+    .map(({ kind, slug, nombre }) => ({ kind, slug, nombre }));
+
+  if (validBarrios.length > 0) {
+    const primary = validBarrios[0];
+    return {
+      zone: { kind: primary.kind, slug: primary.slug, nombre: primary.nombre },
+      zoneCandidates: orderedBarrioCandidates,
+      outOfCoverageMunicipality: null,
+    };
   }
 
-  return { zone: null, outOfCoverageMunicipality: null };
+  const distritoMatches = collectMatches(distritos, 'distrito');
+  const validDistritos = distritoMatches
+    .filter((m) => m.firstValidIndex !== null)
+    .sort((a, b) => a.firstValidIndex! - b.firstValidIndex! || b.normLen - a.normLen);
+
+  if (validDistritos.length > 0) {
+    const primary = validDistritos[0];
+    const candidates = orderedBarrioCandidates.length > 0
+      ? orderedBarrioCandidates
+      : validDistritos.slice(0, 3).map(({ kind, slug, nombre }) => ({ kind, slug, nombre }));
+    return {
+      zone: { kind: primary.kind, slug: primary.slug, nombre: primary.nombre },
+      zoneCandidates: candidates,
+      outOfCoverageMunicipality: null,
+    };
+  }
+
+  return { zone: null, zoneCandidates: orderedBarrioCandidates, outOfCoverageMunicipality: null };
 }
 
 /**
@@ -167,32 +238,37 @@ export function extractListingFields(rawText: string): ParsedListing {
 
   // 1. Superficie: recoge todos los candidatos con índice de aparición en texto
   const rawSurfaceHits: Array<{ index: number; value: number }> = [];
-  const m2Regex = /(\d{1,4}(?:[.,]\d{1,2})?)\s*(?:m²|m2\b|metros(?:\s+cuadrados)?\b)/gi;
+  const pushSurface = (rawNum: string, index: number) => {
+    const parsed = parseSpanishNumber(rawNum);
+    if (parsed === null) return;
+    const rounded = Math.round(parsed);
+    if (rounded >= 15 && rounded <= 1000) {
+      rawSurfaceHits.push({ index, value: rounded });
+    }
+  };
+
+  // Patrones explícitos: m², m2, rn2, m?, metros, metros cuadrados
+  const m2Regex = /(\d{1,4}(?:[.,]\d{1,2})?)\s*(?:m²|m2\b|rn2\b|m\?|metros(?:\s+cuadrados)?\b)/gi;
   let m: RegExpExecArray | null;
   while ((m = m2Regex.exec(cleanText)) !== null) {
-    const parsed = parseSpanishNumber(m[1]);
-    if (parsed !== null) {
-      const rounded = Math.round(parsed);
-      if (rounded >= 15 && rounded <= 1000) {
-        rawSurfaceHits.push({ index: m.index, value: rounded });
-      }
-    }
+    pushSurface(m[1], m.index);
   }
 
-  // También "87 m" cuando va junto a hab./habitaciones/baños en la misma línea
+  // Patrones en línea junto a "N hab" / habitaciones / baños
   let lineOffset = 0;
   for (const line of cleanText.split(/\r?\n/)) {
+    // Ej.: "87 | 2 hab.", "87 m | 2 hab.", "87 rn | 2 hab.", "87 m 2 hab."
+    const beforeHabRegex = /\b(\d{2,3})(?:\s*(?:m|rn|n))?(?:\s*[|\/·,\-]\s*|\s+(?:m|rn|n)\s+)\d{1,2}\s*hab\b/gi;
+    let hm: RegExpExecArray | null;
+    while ((hm = beforeHabRegex.exec(line)) !== null) {
+      pushSurface(hm[1], lineOffset + hm.index);
+    }
+
     if (/\b(hab\.?|habitaciones|bañ[oa]s|banos|dorm\.?|dormitorios)\b/i.test(line)) {
-      const shortMRegex = /\b(\d{2,4}(?:[.,]\d{1,2})?)\s*m\b(?!\s*[²2e€])/gi;
+      const shortMRegex = /\b(\d{2,4}(?:[.,]\d{1,2})?)\s*(?:m|rn)\b(?!\s*[²2e€])/gi;
       let lm: RegExpExecArray | null;
       while ((lm = shortMRegex.exec(line)) !== null) {
-        const parsed = parseSpanishNumber(lm[1]);
-        if (parsed !== null) {
-          const rounded = Math.round(parsed);
-          if (rounded >= 15 && rounded <= 1000) {
-            rawSurfaceHits.push({ index: lineOffset + lm.index, value: rounded });
-          }
-        }
+        pushSurface(lm[1], lineOffset + lm.index);
       }
     }
     lineOffset += line.length + 1;
