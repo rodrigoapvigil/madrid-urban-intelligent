@@ -23,6 +23,7 @@ env/
 *.db-journal
 *.sqlite3-journal
 scripts/.sent_alerts_log.json
+data/raw_ayuntamiento_tanda8/
 
 # OS files
 .DS_Store
