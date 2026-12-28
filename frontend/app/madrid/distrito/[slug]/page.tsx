@@ -5,6 +5,7 @@ import { SiteFooter, SiteHeader } from '../../../../components/SiteChrome';
 import territories from '../../../../lib/madrid-seo-territories.json';
 import { MODEL_VALIDATION_METRICS, OBSERVED_CUTOFF, SOURCE_ATTRIBUTION, formatEsNumber, isProjectionPeriodIso } from '../../../../lib/dmiyc-config';
 import PriceAlertCapture from '../../../../components/PriceAlertCapture';
+import TerritoryContextBlocks from '../../../../components/TerritoryContextBlocks';
 import '../../../editorial.css';
 
 type Props = { params: { slug: string } };
@@ -219,6 +220,8 @@ export default function DistritoSeoPage({ params }: Props) {
               </p>
             ))}
           </section>
+
+          <TerritoryContextBlocks kind="distrito" slug={distrito.slug} />
 
           <PriceAlertCapture zoneName={distrito.nombre} />
 
