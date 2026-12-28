@@ -39,15 +39,11 @@ const OUTSIDE_MADRID_MUNICIPALITIES: Array<{ norm: string; label: string }> = [
   { norm: 'leganes', label: 'Leganés' },
   { norm: 'mostoles', label: 'Móstoles' },
   { norm: 'alcobendas', label: 'Alcobendas' },
-  { norm: 'pozuelo', label: 'Pozuelo' },
   { norm: 'majadahonda', label: 'Majadahonda' },
-  { norm: 'boadilla', label: 'Boadilla' },
   { norm: 'fuenlabrada', label: 'Fuenlabrada' },
   { norm: 'alcorcon', label: 'Alcorcón' },
-  { norm: 'parla', label: 'Parla' },
   { norm: 'coslada', label: 'Coslada' },
   { norm: 'valdemoro', label: 'Valdemoro' },
-  { norm: 'pinto', label: 'Pinto' },
   { norm: 'tres cantos', label: 'Tres Cantos' },
   { norm: 'arroyomolinos', label: 'Arroyomolinos' },
   { norm: 'galapagar', label: 'Galapagar' },
@@ -56,7 +52,6 @@ const OUTSIDE_MADRID_MUNICIPALITIES: Array<{ norm: string; label: string }> = [
   { norm: 'navalcarnero', label: 'Navalcarnero' },
   { norm: 'san fernando de henares', label: 'San Fernando de Henares' },
   { norm: 'mejorada del campo', label: 'Mejorada del Campo' },
-  { norm: 'rivas', label: 'Rivas' },
 ];
 
 const CONTEXT_IGNORE_PREFIXES = [
@@ -122,12 +117,6 @@ export function detectZoneFromText(
   const normText = normalizeZoneText(rawText);
   if (!normText) return { zone: null, zoneCandidates: [], outOfCoverageMunicipality: null };
 
-  for (const muni of OUTSIDE_MADRID_MUNICIPALITIES) {
-    if (containsWholePhrase(normText, muni.norm)) {
-      return { zone: null, zoneCandidates: [], outOfCoverageMunicipality: muni.label };
-    }
-  }
-
   interface RankedMatch extends ZoneCandidate {
     normLen: number;
     firstValidIndex: number | null;
@@ -173,30 +162,29 @@ export function detectZoneFromText(
     .slice(0, 3)
     .map(({ kind, slug, nombre }) => ({ kind, slug, nombre }));
 
-  if (validBarrios.length > 0) {
-    const primary = validBarrios[0];
-    return {
-      zone: { kind: primary.kind, slug: primary.slug, nombre: primary.nombre },
-      zoneCandidates: orderedBarrioCandidates,
-      outOfCoverageMunicipality: null,
-    };
-  }
-
   const distritoMatches = collectMatches(distritos, 'distrito');
   const validDistritos = distritoMatches
     .filter((m) => m.firstValidIndex !== null)
     .sort((a, b) => a.firstValidIndex! - b.firstValidIndex! || b.normLen - a.normLen);
 
-  if (validDistritos.length > 0) {
-    const primary = validDistritos[0];
-    const candidates = orderedBarrioCandidates.length > 0
-      ? orderedBarrioCandidates
-      : validDistritos.slice(0, 3).map(({ kind, slug, nombre }) => ({ kind, slug, nombre }));
+  const primaryZone = validBarrios[0] ?? validDistritos[0] ?? null;
+
+  if (primaryZone) {
+    const candidates =
+      orderedBarrioCandidates.length > 0
+        ? orderedBarrioCandidates
+        : validDistritos.slice(0, 3).map(({ kind, slug, nombre }) => ({ kind, slug, nombre }));
     return {
-      zone: { kind: primary.kind, slug: primary.slug, nombre: primary.nombre },
+      zone: { kind: primaryZone.kind, slug: primaryZone.slug, nombre: primaryZone.nombre },
       zoneCandidates: candidates,
       outOfCoverageMunicipality: null,
     };
+  }
+
+  for (const muni of OUTSIDE_MADRID_MUNICIPALITIES) {
+    if (containsWholePhrase(normText, muni.norm)) {
+      return { zone: null, zoneCandidates: [], outOfCoverageMunicipality: muni.label };
+    }
   }
 
   return { zone: null, zoneCandidates: orderedBarrioCandidates, outOfCoverageMunicipality: null };
