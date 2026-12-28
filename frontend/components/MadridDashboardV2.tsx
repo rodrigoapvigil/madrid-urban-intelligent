@@ -1138,10 +1138,18 @@ const MadridDashboardV2: React.FC = () => {
       .then(res => res.json())
       .then(data => {
         setAvailableBarrios(data);
-        setSelectedBarrio(current => current !== 'Todos' && !data.includes(current) ? 'Todos' : current);
+        setSelectedBarrio(current => {
+          if (current === 'Todos' || data.includes(current)) return current;
+          const belongsToSelectedDistrict = mapData.neighborhoods.some(
+            (item: any) =>
+              normalizeZoneLabel(String(item.barrio || '')) === normalizeZoneLabel(current) &&
+              normalizeZoneLabel(String(item.distrito || '')) === normalizeZoneLabel(selectedDistrict)
+          );
+          return belongsToSelectedDistrict ? current : 'Todos';
+        });
       })
       .catch(err => console.error("Error loading neighborhoods:", err));
-  }, [selectedDistrict, filtersReady]);
+  }, [selectedDistrict, filtersReady, mapData.neighborhoods]);
 
   useEffect(() => {
     if (!isMobileFiltersOpen) return;
@@ -1239,6 +1247,7 @@ const MadridDashboardV2: React.FC = () => {
         }
         const nextKpi = {
           _profileId: activeProfile.id,
+          _zoneKey: `${selectedDistrict}|${selectedBarrio}`,
           p_m2: data.precio_m2,
           p_vivienda: data.precio_vivienda,
           v_mes: data.variacion_mensual,
@@ -1247,7 +1256,10 @@ const MadridDashboardV2: React.FC = () => {
           estado_mercado: data.estado_mercado,
           is_prediction: data.is_prediction,
           renta_media: data.renta_media,
-          transacciones: data.transacciones
+          transacciones: data.transacciones,
+          sin_muestra: Boolean(data.sin_muestra),
+          district_ref_m2: data.district_ref_m2 ?? null,
+          district_name: data.district_name ?? null
         };
         lastKpiByProfileRef.current[`${activeProfile.id}|${selectedYear}|${selectedMonth}|${selectedDistrict}|${selectedBarrio}`] = nextKpi;
         setKpiData(nextKpi);
@@ -1257,6 +1269,12 @@ const MadridDashboardV2: React.FC = () => {
       })
       .catch(error => {
         if (requestId === latestDashboardRequest.current) {
+          setKpiData({
+            _profileId: activeProfile.id,
+            _zoneKey: `${selectedDistrict}|${selectedBarrio}`,
+            p_m2: null,
+            sin_muestra: true,
+          });
           setDashboardLoadError(error instanceof Error ? error.message : 'No se han podido cargar los datos del mercado.');
           setIsDashboardLoading(false);
         }
@@ -3044,7 +3062,8 @@ const MadridDashboardV2: React.FC = () => {
                     const isCompra = activeProfile.id === 'compra';
                     const isVenta = activeProfile.id === 'venta';
                     const isInversion = activeProfile.id === 'inversion';
-                    const kpiMatchesProfile = !kpiData?._profileId || kpiData._profileId === activeProfile.id;
+                    const kpiMatchesZone = !kpiData?._zoneKey || kpiData._zoneKey === `${selectedDistrict}|${selectedBarrio}`;
+                    const kpiMatchesProfile = (!kpiData?._profileId || kpiData._profileId === activeProfile.id) && kpiMatchesZone;
                     const isKpiFetching = !kpiMatchesProfile || (Object.keys(kpiData || {}).length === 0 && (isDashboardLoading || isTransitioning));
 
                     const invRatio = isNetYieldActive && netYieldValue !== null ? Number(netYieldValue) : (kpiMatchesProfile ? Number(kpiData.p_m2) : 0);
@@ -3127,6 +3146,19 @@ const MadridDashboardV2: React.FC = () => {
                           <div className="v2-rent-main-value">
                             {isKpiFetching ? (
                               <span className="v2-kpi-shimmer v2-kpi-shimmer--hero" aria-label="Calculando métrica principal" />
+                            ) : (kpiData.sin_muestra || kpiData.p_m2 === null || kpiData.p_m2 === undefined) ? (
+                              <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                                <strong style={{ fontSize: '1.25rem', lineHeight: 1.2 }}>Sin muestra suficiente</strong>
+                                {Number(kpiData.district_ref_m2) > 0 && (
+                                  <span style={{ fontSize: '0.82rem', color: '#94A3B8', fontWeight: 500 }}>
+                                    Ref. {kpiData.district_name || 'distrito'}: {isInversion
+                                      ? `${toPercent(Number(kpiData.district_ref_m2)).toFixed(2).replace('.', ',')} %`
+                                      : (isCompra || isVenta)
+                                        ? formatCurrencyInt(kpiData.district_ref_m2, ' €/m²')
+                                        : formatCurrencyDec(kpiData.district_ref_m2, 2, ' €/m²')}
+                                  </span>
+                                )}
+                              </div>
                             ) : isInversion ? (
                               <>
                                 <strong>{invPercent > 0 ? invPercent.toFixed(2).replace('.', ',') : '—'}</strong>

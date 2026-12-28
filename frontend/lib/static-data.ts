@@ -73,7 +73,9 @@ export async function tryResolveStaticApi(pathWithQuery: string): Promise<Respon
   } else if (pathname === '/neighborhoods') {
     const district = params.get('district') || 'Todos';
     const d = await loadStaticJson('filters.json');
-    payload = d?.neighborhoods?.[district];
+    if (d?.neighborhoods) {
+      payload = d.neighborhoods[district] ?? [];
+    }
   } else if (pathname === '/kpis') {
     const year = params.get('year');
     const month = params.get('month') || '';
@@ -83,7 +85,34 @@ export async function tryResolveStaticApi(pathWithQuery: string): Promise<Respon
     const mNum = monthToNum(month);
     if (year && mNum) {
       const d = await loadStaticJson(`${year}/${op}/m-${mNum}.json`);
-      payload = d?.kpis?.[`${district}|${barrio}`];
+      if (d?.kpis) {
+        const direct =
+          d.kpis[`${district}|${barrio}`] ??
+          (barrio !== 'Todos' ? d.kpis[`Todos|${barrio}`] : undefined);
+        if (direct !== undefined) {
+          payload = direct;
+        } else {
+          const distKpi =
+            district !== 'Todos' ? d.kpis[`${district}|Todos`] : d.kpis['Todos|Todos'];
+          payload = {
+            precio_m2: null,
+            precio_vivienda: null,
+            variacion_mensual: null,
+            variacion_trimestral: null,
+            variacion_anual: null,
+            renta_media: distKpi?.renta_media ?? null,
+            superficie_media: distKpi?.superficie_media ?? null,
+            esfuerzo_alquiler: null,
+            esfuerzo_compra: null,
+            estado_mercado: 'Sin muestra suficiente',
+            is_prediction: false,
+            transacciones: 0,
+            sin_muestra: true,
+            district_ref_m2: distKpi?.precio_m2 ?? null,
+            district_name: district !== 'Todos' ? district : 'Madrid',
+          };
+        }
+      }
     }
   } else if (pathname === '/map') {
     const year = params.get('year');
@@ -104,7 +133,9 @@ export async function tryResolveStaticApi(pathWithQuery: string): Promise<Respon
     const mNum = monthToNum(month);
     if (year && mNum) {
       const d = await loadStaticJson(`${year}/${op}/m-${mNum}.json`);
-      payload = d?.rankings?.[`${level}|${category}|${district}`];
+      if (d?.rankings) {
+        payload = d.rankings[`${level}|${category}|${district}`] ?? [];
+      }
     }
   } else if (pathname === '/series') {
     const year = params.get('year');
@@ -114,7 +145,9 @@ export async function tryResolveStaticApi(pathWithQuery: string): Promise<Respon
     if (year) {
       const d = await loadStaticJson(`${year}/${op}/bundle.json`);
       const key = zona && zona !== 'Todos' ? `${tipoZona}|${zona}` : 'madrid';
-      payload = d?.series?.[key];
+      if (d?.series) {
+        payload = d.series[key] ?? [];
+      }
     }
   } else if (pathname === '/heatmap') {
     const year = params.get('year');
@@ -162,23 +195,44 @@ export async function tryResolveStaticApi(pathWithQuery: string): Promise<Respon
     const district = params.get('district') || 'Todos';
     if (year && month) {
       const d = await loadStaticJson(`${year}/inversion/bundle.json`);
-      payload = d?.riskReturn?.[`${month}|${level}|${district}`];
+      if (d?.riskReturn) {
+        payload =
+          d.riskReturn[`${month}|${level}|${district}`] ??
+          d.riskReturn[`${month}|${level}|Todos`] ??
+          [];
+      }
     }
   } else if (pathname === '/connectivity-analysis') {
     const district = params.get('district') || 'Todos';
     const barrio = params.get('barrio') || 'Todos';
     const d = await loadStaticJson('zones.json');
-    payload = d?.connectivity?.[`${district}|${barrio}`];
+    if (d?.connectivity) {
+      payload =
+        d.connectivity[`${district}|${barrio}`] ??
+        (barrio !== 'Todos' ? d.connectivity[`Todos|${barrio}`] : undefined) ??
+        d.connectivity[`${district}|Todos`] ??
+        d.connectivity['Todos|Todos'] ??
+        {};
+    }
   } else if (pathname === '/interest-rate-impact') {
     const district = params.get('district') || 'Todos';
     const barrio = params.get('barrio') || 'Todos';
     const d = await loadStaticJson('zones.json');
-    payload = d?.interestRateImpact?.[`${district}|${barrio}`];
+    if (d?.interestRateImpact) {
+      payload =
+        d.interestRateImpact[`${district}|${barrio}`] ??
+        (barrio !== 'Todos' ? d.interestRateImpact[`Todos|${barrio}`] : undefined) ??
+        d.interestRateImpact[`${district}|Todos`] ??
+        d.interestRateImpact['Todos|Todos'] ??
+        {};
+    }
   } else if (pathname === '/zone-liquidity') {
     const name = params.get('name') || '';
     const level = params.get('level') || 'distrito';
     const d = await loadStaticJson('zones.json');
-    payload = d?.zoneLiquidity?.[`${level}|${name}`];
+    if (d?.zoneLiquidity) {
+      payload = d.zoneLiquidity[`${level}|${name}`] ?? {};
+    }
   }
 
   if (payload === undefined) return null;
