@@ -8,7 +8,7 @@ import PriceAlertCapture from './PriceAlertCapture';
 import territories from '../lib/madrid-seo-territories.json';
 import contextData from '../public/data/context-territories.json';
 import { OBSERVED_CUTOFF, formatEsNumber } from '../lib/dmiyc-config';
-import { extractListingFields, findBarrioSlugByCoords, type ScanOperacion } from '../lib/escaner-parser';
+import { detectZoneFromText, extractListingFields, findBarrioSlugByCoords, type ScanOperacion } from '../lib/escaner-parser';
 import '../app/editorial.css';
 
 interface ZoneOption {
@@ -77,10 +77,13 @@ export default function EscanerAnuncio() {
 
   const [precioStr, setPrecioStr] = useState('');
   const [metrosStr, setMetrosStr] = useState('');
+  const [precioCandidates, setPrecioCandidates] = useState<number[]>([]);
+  const [metrosCandidates, setMetrosCandidates] = useState<number[]>([]);
   const [operacion, setOperacion] = useState<ScanOperacion>('venta');
-  const [zoneQuery, setZoneQuery] = useState('Aluche');
-  const [selectedZoneSlug, setSelectedZoneSlug] = useState('aluche');
+  const [zoneQuery, setZoneQuery] = useState('');
+  const [selectedZoneSlug, setSelectedZoneSlug] = useState('');
   const [selectedZoneKind, setSelectedZoneKind] = useState<'barrio' | 'distrito'>('barrio');
+  const [outOfCoverageMsg, setOutOfCoverageMsg] = useState<string | null>(null);
   const [gpsStatus, setGpsStatus] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
 
@@ -98,7 +101,7 @@ export default function EscanerAnuncio() {
   }, [zoneQuery, allZones]);
 
   const selectedZone = useMemo(
-    () => allZones.find((z) => z.slug === selectedZoneSlug && z.kind === selectedZoneKind) || allZones[0],
+    () => (selectedZoneSlug ? allZones.find((z) => z.slug === selectedZoneSlug && z.kind === selectedZoneKind) ?? null : null),
     [allZones, selectedZoneSlug, selectedZoneKind]
   );
 
@@ -114,6 +117,14 @@ export default function EscanerAnuncio() {
     setOcrStatus('loading');
     setOcrProgress(5);
     setOcrError(null);
+    setFormError(null);
+    setPrecioStr('');
+    setMetrosStr('');
+    setPrecioCandidates([]);
+    setMetrosCandidates([]);
+    setSelectedZoneSlug('');
+    setZoneQuery('');
+    setOutOfCoverageMsg(null);
 
     try {
       const { createWorker, PSM } = await import('tesseract.js');
@@ -127,22 +138,52 @@ export default function EscanerAnuncio() {
       const result1 = await worker.recognize(file);
       let parsed = extractListingFields(result1.data?.text || '');
 
-      if (parsed.precio === null) {
+      if (parsed.precio === null || parsed.metros === null) {
         await worker.setParameters({ tessedit_pageseg_mode: PSM.SPARSE_TEXT });
         const result2 = await worker.recognize(file);
         const parsed2 = extractListingFields(result2.data?.text || '');
+        const mergedPrecio = parsed.precio ?? parsed2.precio;
+        const mergedMetros = parsed.metros ?? parsed2.metros;
+        const allPrices = Array.from(new Set([
+          ...(parsed.precio !== null ? [parsed.precio] : []),
+          ...parsed.precioCandidates,
+          ...(parsed2.precio !== null ? [parsed2.precio] : []),
+          ...parsed2.precioCandidates,
+        ])).filter((p) => p !== mergedPrecio);
+        const allMetros = Array.from(new Set([
+          ...(parsed.metros !== null ? [parsed.metros] : []),
+          ...parsed.metrosCandidates,
+          ...(parsed2.metros !== null ? [parsed2.metros] : []),
+          ...parsed2.metrosCandidates,
+        ])).filter((m2) => m2 !== mergedMetros);
         parsed = {
-          precio: parsed.precio ?? parsed2.precio,
-          metros: parsed.metros ?? parsed2.metros,
+          precio: mergedPrecio,
+          precioCandidates: allPrices,
+          metros: mergedMetros,
+          metrosCandidates: allMetros,
           operacion: parsed.operacion === 'alquiler' || parsed2.operacion === 'alquiler' ? 'alquiler' : 'venta',
-          cleanText: parsed.cleanText || parsed2.cleanText,
+          cleanText: [parsed.cleanText, parsed2.cleanText].filter(Boolean).join('\n'),
         };
       }
       await worker.terminate();
 
       if (parsed.precio !== null) setPrecioStr(String(parsed.precio));
       if (parsed.metros !== null) setMetrosStr(String(parsed.metros));
+      setPrecioCandidates(parsed.precioCandidates);
+      setMetrosCandidates(parsed.metrosCandidates);
       setOperacion(parsed.operacion);
+
+      const zoneMatch = detectZoneFromText(parsed.cleanText, territories.barrios, territories.distritos);
+      if (zoneMatch.outOfCoverageMunicipality) {
+        setOutOfCoverageMsg(
+          `${zoneMatch.outOfCoverageMunicipality} parece fuera de Madrid capital; DMIYC cubre los 131 barrios de la capital.`
+        );
+      } else if (zoneMatch.zone) {
+        setSelectedZoneKind(zoneMatch.zone.kind);
+        setSelectedZoneSlug(zoneMatch.zone.slug);
+        setZoneQuery(zoneMatch.zone.nombre);
+      }
+
       setOcrStatus('done');
     } catch {
       setOcrStatus('error');
@@ -203,8 +244,12 @@ export default function EscanerAnuncio() {
       setFormError('Introduce un precio válido mayor que cero.');
       return;
     }
-    if (!Number.isFinite(metros) || metros < 10 || metros > 2500) {
-      setFormError('Introduce una superficie válida (entre 10 y 2.500 m²).');
+    if (!Number.isFinite(metros) || metros < 15 || metros > 1000) {
+      setFormError('Introduce una superficie válida (entre 15 y 1.000 m²).');
+      return;
+    }
+    if (!selectedZone) {
+      setFormError('Elige un barrio o distrito de Madrid capital antes de calcular.');
       return;
     }
 
@@ -507,39 +552,111 @@ export default function EscanerAnuncio() {
               </div>
 
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px' }}>
-                <label style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '0.9rem' }}>
-                  <span>{operacion === 'venta' ? 'Precio (€)' : 'Alquiler mensual (€/mes)'}</span>
-                  <input
-                    type="number"
-                    min="1"
-                    step="1"
-                    required
-                    value={precioStr}
-                    onChange={(e) => {
-                      invalidateResult();
-                      setPrecioStr(e.target.value);
-                    }}
-                    placeholder={operacion === 'venta' ? '350000' : '1450'}
-                    style={{ padding: '10px', borderRadius: '8px', border: '1px solid rgba(148,163,184,0.35)', background: 'rgba(2,6,23,0.7)', color: '#F8FAFC' }}
-                  />
-                </label>
-                <label style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '0.9rem' }}>
-                  <span>Superficie (m²)</span>
-                  <input
-                    type="number"
-                    min="10"
-                    max="2500"
-                    step="1"
-                    required
-                    value={metrosStr}
-                    onChange={(e) => {
-                      invalidateResult();
-                      setMetrosStr(e.target.value);
-                    }}
-                    placeholder="85"
-                    style={{ padding: '10px', borderRadius: '8px', border: '1px solid rgba(148,163,184,0.35)', background: 'rgba(2,6,23,0.7)', color: '#F8FAFC' }}
-                  />
-                </label>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '0.9rem' }}>
+                  <label style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                    <span>{operacion === 'venta' ? 'Precio (€)' : 'Alquiler mensual (€/mes)'}</span>
+                    <input
+                      type="number"
+                      min="1"
+                      step="1"
+                      required
+                      value={precioStr}
+                      onChange={(e) => {
+                        invalidateResult();
+                        setPrecioStr(e.target.value);
+                      }}
+                      placeholder="ej. 1.300"
+                      style={{ padding: '10px', borderRadius: '8px', border: '1px solid rgba(148,163,184,0.35)', background: 'rgba(2,6,23,0.7)', color: '#F8FAFC' }}
+                    />
+                  </label>
+                  {precioCandidates.length > 0 && (
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+                      {precioCandidates.map((cand) => (
+                        <button
+                          key={cand}
+                          type="button"
+                          onClick={() => {
+                            invalidateResult();
+                            const current = Number(precioStr);
+                            setPrecioStr(String(cand));
+                            setPrecioCandidates((prev) =>
+                              Array.from(
+                                new Set([
+                                  ...(Number.isFinite(current) && current > 0 ? [current] : []),
+                                  ...prev.filter((x) => x !== cand),
+                                ])
+                              )
+                            );
+                          }}
+                          style={{
+                            padding: '4px 10px',
+                            borderRadius: '999px',
+                            fontSize: '0.78rem',
+                            border: '1px solid rgba(56,189,248,0.45)',
+                            background: 'rgba(56,189,248,0.12)',
+                            color: '#7DD3FC',
+                            cursor: 'pointer',
+                          }}
+                        >
+                          ¿Era {formatEsNumber(cand, 0)} €?
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '0.9rem' }}>
+                  <label style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                    <span>Superficie (m²)</span>
+                    <input
+                      type="number"
+                      min="15"
+                      max="1000"
+                      step="1"
+                      required
+                      value={metrosStr}
+                      onChange={(e) => {
+                        invalidateResult();
+                        setMetrosStr(e.target.value);
+                      }}
+                      placeholder="ej. 87"
+                      style={{ padding: '10px', borderRadius: '8px', border: '1px solid rgba(148,163,184,0.35)', background: 'rgba(2,6,23,0.7)', color: '#F8FAFC' }}
+                    />
+                  </label>
+                  {metrosCandidates.length > 0 && (
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+                      {metrosCandidates.map((cand) => (
+                        <button
+                          key={cand}
+                          type="button"
+                          onClick={() => {
+                            invalidateResult();
+                            const current = Number(metrosStr);
+                            setMetrosStr(String(cand));
+                            setMetrosCandidates((prev) =>
+                              Array.from(
+                                new Set([
+                                  ...(Number.isFinite(current) && current >= 15 ? [current] : []),
+                                  ...prev.filter((x) => x !== cand),
+                                ])
+                              )
+                            );
+                          }}
+                          style={{
+                            padding: '4px 10px',
+                            borderRadius: '999px',
+                            fontSize: '0.78rem',
+                            border: '1px solid rgba(56,189,248,0.45)',
+                            background: 'rgba(56,189,248,0.12)',
+                            color: '#7DD3FC',
+                            cursor: 'pointer',
+                          }}
+                        >
+                          ¿Era {cand} m²?
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
               </div>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
@@ -571,14 +688,19 @@ export default function EscanerAnuncio() {
                   onChange={(e) => {
                     invalidateResult();
                     setZoneQuery(e.target.value);
+                    setSelectedZoneSlug('');
+                    setOutOfCoverageMsg(null);
                   }}
-                  placeholder="Busca barrio o distrito (ej. Aluche, Goya, Latina…)"
+                  placeholder="Escribe tu barrio o distrito"
                   aria-label="Buscar barrio o distrito"
                   style={{ padding: '10px', borderRadius: '8px', border: '1px solid rgba(148,163,184,0.35)', background: 'rgba(2,6,23,0.7)', color: '#F8FAFC' }}
                 />
+                {outOfCoverageMsg && (
+                  <p style={{ margin: 0, fontSize: '0.85rem', color: '#FCD34D' }}>{outOfCoverageMsg}</p>
+                )}
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
                   {filteredZones.map((z) => {
-                    const active = z.slug === selectedZone.slug && z.kind === selectedZone.kind;
+                    const active = selectedZone ? z.slug === selectedZone.slug && z.kind === selectedZone.kind : false;
                     return (
                       <button
                         key={`${z.kind}:${z.slug}`}
@@ -588,6 +710,7 @@ export default function EscanerAnuncio() {
                           setSelectedZoneKind(z.kind);
                           setSelectedZoneSlug(z.slug);
                           setZoneQuery(z.nombre);
+                          setOutOfCoverageMsg(null);
                         }}
                         style={{
                           padding: '5px 10px',
