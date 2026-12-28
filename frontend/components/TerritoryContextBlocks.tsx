@@ -7,6 +7,7 @@ type PanelMetric = { valor: number; anio: number };
 interface ContextProps {
   kind: 'barrio' | 'distrito';
   slug: string;
+  offerVentaM2?: number | null;
 }
 
 const EQUIP_LABELS: Array<{ key: string; label: string }> = [
@@ -18,7 +19,7 @@ const EQUIP_LABELS: Array<{ key: string; label: string }> = [
   { key: 'culturales', label: 'Centros culturales municipales' },
 ];
 
-export default function TerritoryContextBlocks({ kind, slug }: ContextProps) {
+export default function TerritoryContextBlocks({ kind, slug, offerVentaM2 }: ContextProps) {
   const madrid = contextData.madrid;
   const entry =
     kind === 'barrio'
@@ -36,6 +37,15 @@ export default function TerritoryContextBlocks({ kind, slug }: ContextProps) {
   const equip = entry.equipamientos || {};
   const equipDist = isBarrio ? entry.equipamientos_distrito || {} : entry.equipamientos || {};
   const zv = isBarrio ? entry.zonas_verdes_distrito : entry.zonas_verdes;
+  const regBarrio = entry.registral || {};
+  const regDist = isBarrio ? entry.registral_distrito || {} : entry.registral || {};
+  const reg = regBarrio.precio_declarado_m2 ? regBarrio : regDist;
+  const regNivelLabel = regBarrio.precio_declarado_m2 ? nivelLabel : `distrito ${distritoNombre}`;
+  const madridReg = (madrid as any).registral || {};
+  const brechaPct =
+    offerVentaM2 && reg.precio_declarado_m2 && reg.precio_declarado_m2 > 0
+      ? ((offerVentaM2 - reg.precio_declarado_m2) / reg.precio_declarado_m2) * 100
+      : null;
 
   const hab = panel.habitantes;
   const edad = panel.edad_media;
@@ -48,6 +58,48 @@ export default function TerritoryContextBlocks({ kind, slug }: ContextProps) {
 
   return (
     <>
+      {/* 0. Precio de oferta vs precio de escritura (Colegio de Registradores) */}
+      {(reg.precio_declarado_m2 || reg.transacciones) && (
+        <section className="editorial-page__section">
+          <h2>Precio de oferta vs precio de escritura en {entry.nombre}</h2>
+          <p>
+            Contraste entre los precios anunciados en portales (<strong>Idealista · nov. 2026</strong>) y las compraventas escrituradas ante notario y registradas (<strong>Colegio de Registradores · año {reg.anio_precio ?? 2025}</strong>, nivel {regNivelLabel}; fuentes con distinta periodicidad):
+          </p>
+          <ul>
+            {reg.precio_declarado_m2 && (
+              <li>
+                <strong>Precio medio declarado en escritura ({reg.anio_precio}):</strong>{' '}
+                {formatEsNumber(reg.precio_declarado_m2, 0)} €/m² ({regNivelLabel}; Madrid: {formatEsNumber(madridReg.precio_declarado_m2 ?? 0, 0)} €/m²)
+                {offerVentaM2 && brechaPct !== null
+                  ? ` · frente a ${formatEsNumber(offerVentaM2, 0)} €/m² de oferta observada (${brechaPct >= 0 ? '+' : ''}${formatEsNumber(brechaPct, 1)} % de brecha anuncio/escritura)`
+                  : ''}
+              </li>
+            )}
+            {reg.transacciones !== null && reg.transacciones !== undefined && (
+              <li>
+                <strong>Compraventas registradas ({reg.anio_transacciones}):</strong>{' '}
+                {formatEsNumber(reg.transacciones, 0)} operaciones en el año (Madrid: {formatEsNumber(madridReg.transacciones ?? 0, 0)})
+              </li>
+            )}
+            {reg.tramo_superficie_tipico && (
+              <li>
+                <strong>Superficie más frecuente vendida ({reg.anio_transacciones ?? 2025}):</strong>{' '}
+                {reg.tramo_superficie_tipico} ({formatEsNumber(reg.pct_tramo_superficie ?? 0, 1)} % de las compraventas)
+              </li>
+            )}
+            {reg.hipoteca_media && (
+              <li>
+                <strong>Hipoteca media ({reg.anio_hipoteca}):</strong>{' '}
+                {formatEsNumber(reg.hipoteca_media, 0)} € · tipo medio {formatEsNumber(reg.tipo_interes_pct ?? 0, 2)} % · cuota media {formatEsNumber(reg.cuota_mensual_plazo ?? 0, 0)} €/mes (plazo contratado; Madrid: {formatEsNumber(madridReg.cuota_mensual_plazo ?? 0, 0)} €/mes)
+              </li>
+            )}
+          </ul>
+          <p>
+            La brecha anuncio/escritura no es el descuento esperable al negociar: mezcla la diferencia entre precio anunciado y precio escriturado, la distinta composición de las viviendas vendidas frente a las anunciadas y la evolución de precios entre {reg.anio_precio ?? 2025} y noviembre de 2026.
+          </p>
+        </section>
+      )}
+
       {/* 1. El barrio/distrito en cifras */}
       <section className="editorial-page__section">
         <h2>{isBarrio ? `El barrio en cifras: ${entry.nombre}` : `El distrito en cifras: ${entry.nombre}`}</h2>
@@ -180,7 +232,7 @@ export default function TerritoryContextBlocks({ kind, slug }: ContextProps) {
       )}
 
       <p className="editorial-page__note" style={{ marginTop: '12px' }}>
-        <strong>Origen de los datos: Ayuntamiento de Madrid</strong> (Panel de indicadores act. 20/10/2026 · Censo de locales act. 28/12/2026 · Directorios de equipamientos act. 27/12/2026 · Zonas verdes 2025 act. 25/03/2026). Licencia CC BY 4.0.
+        <strong>Origen de los datos: Ayuntamiento de Madrid y Colegio de Registradores</strong> (Estadística registral 2025 vía Banco de Datos · Panel de indicadores act. 20/10/2026 · Censo de locales act. 28/12/2026 · Directorios de equipamientos act. 27/12/2026 · Zonas verdes 2025 act. 25/03/2026). Licencia CC BY 4.0.
       </p>
     </>
   );

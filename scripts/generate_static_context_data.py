@@ -67,6 +67,11 @@ EQUIPMENT_FILES = [
 ]
 
 
+def norm_banco(value: str) -> str:
+    cleaned = re.sub(r"^\d+\.\s*", "", (value or "").strip())
+    return norm(cleaned)
+
+
 def norm(value: str) -> str:
     nfkd = unicodedata.normalize("NFKD", (value or "").strip().lower())
     cleaned = "".join(ch for ch in nfkd if not unicodedata.combining(ch))
@@ -323,6 +328,136 @@ def main() -> None:
     hab_madrid = panel_madrid.get("habitantes", (0, None))[1]
     zv_madrid_m2_hab = round(zv_total_m2 / hab_madrid, 1) if hab_madrid and hab_madrid > 0 else None
 
+    # 5. ESTADÍSTICA REGISTRAL INMOBILIARIA (Colegio de Registradores vía Banco de Datos, anual)
+    reg_precio_b: dict[int, tuple[int, float]] = {}
+    reg_precio_d: dict[int, tuple[int, float]] = {}
+    reg_precio_m: tuple[int, float] | None = None
+
+    def resolve_reg_target(dist_raw: str, bar_raw: str) -> tuple[str, int | None]:
+        if bar_raw == "Ciudad de Madrid":
+            return ("madrid", None)
+        if bar_raw.lower() == "total" or norm_banco(bar_raw) == norm_banco(dist_raw):
+            d_obj = dist_by_norm.get(norm_banco(dist_raw))
+            return ("distrito", int(d_obj["cod_distrito"])) if d_obj else ("unknown", None)
+        b_obj = barrio_by_norm.get(norm_banco(bar_raw))
+        return ("barrio", int(b_obj["cod_barrio"])) if b_obj else ("unknown", None)
+
+    for r in open_csv_rows(RAW_DIR / "registral_precio_m2_4_2_1_6.csv"):
+        yr_raw = (r.get("Año") or "").strip()
+        val = parse_es_float(r.get("Total") or "")
+        if not yr_raw.isdigit() or val is None or val <= 0:
+            continue
+        yr = int(yr_raw)
+        kind, cod = resolve_reg_target(r.get("Distrito") or "", r.get("Barrio") or "")
+        if kind == "madrid":
+            if reg_precio_m is None or yr >= reg_precio_m[0]:
+                reg_precio_m = (yr, val)
+        elif kind == "distrito" and cod is not None:
+            prev = reg_precio_d.get(cod)
+            if prev is None or yr >= prev[0]:
+                reg_precio_d[cod] = (yr, val)
+        elif kind == "barrio" and cod is not None:
+            prev = reg_precio_b.get(cod)
+            if prev is None or yr >= prev[0]:
+                reg_precio_b[cod] = (yr, val)
+
+    reg_tx_b: dict[int, tuple[int, int]] = {}
+    reg_tx_d: dict[int, tuple[int, int]] = {}
+    reg_tx_m: tuple[int, int] | None = None
+    for r in open_csv_rows(RAW_DIR / "registral_transacciones_4_2_1_1.csv"):
+        yr_raw = (r.get("Año") or "").strip()
+        val = parse_es_float(r.get("Total") or "")
+        if not yr_raw.isdigit() or val is None:
+            continue
+        yr, ival = int(yr_raw), int(round(val))
+        kind, cod = resolve_reg_target(r.get("Distrito") or "", r.get("Barrio") or "")
+        if kind == "madrid":
+            if reg_tx_m is None or yr >= reg_tx_m[0]:
+                reg_tx_m = (yr, ival)
+        elif kind == "distrito" and cod is not None:
+            prev = reg_tx_d.get(cod)
+            if prev is None or yr >= prev[0]:
+                reg_tx_d[cod] = (yr, ival)
+        elif kind == "barrio" and cod is not None:
+            prev = reg_tx_b.get(cod)
+            if prev is None or yr >= prev[0]:
+                reg_tx_b[cod] = (yr, ival)
+
+    # Superficie construida (último año disponible por territorio -> tramo modal excluyendo Total)
+    sup_raw_b: dict[int, dict[int, dict[str, float]]] = defaultdict(lambda: defaultdict(dict))
+    sup_raw_d: dict[int, dict[int, dict[str, float]]] = defaultdict(lambda: defaultdict(dict))
+    sup_raw_m: dict[int, dict[str, float]] = defaultdict(dict)
+    for r in open_csv_rows(RAW_DIR / "registral_superficie_4_2_1_2.csv"):
+        yr_raw = (r.get("Año") or "").strip()
+        tramo = (r.get("Superficie construida") or "").strip()
+        val = parse_es_float(r.get("Total") or "")
+        if not yr_raw.isdigit() or not tramo or val is None:
+            continue
+        yr = int(yr_raw)
+        kind, cod = resolve_reg_target(r.get("Distrito") or "", r.get("Barrio") or "")
+        if kind == "madrid":
+            sup_raw_m[yr][tramo] = val
+        elif kind == "distrito" and cod is not None:
+            sup_raw_d[cod][yr][tramo] = val
+        elif kind == "barrio" and cod is not None:
+            sup_raw_b[cod][yr][tramo] = val
+
+    def extract_modal_surface(by_year: dict[int, dict[str, float]]) -> tuple[int, str, float] | None:
+        if not by_year:
+            return None
+        yr = max(by_year.keys())
+        buckets = by_year[yr]
+        total = buckets.get("Total") or sum(v for k, v in buckets.items() if k != "Total")
+        non_total = [(k, v) for k, v in buckets.items() if k != "Total"]
+        if not non_total or not total:
+            return None
+        best_tramo, best_val = max(non_total, key=lambda kv: kv[1])
+        return (yr, best_tramo.replace("m2", "m²"), round((best_val / total) * 100, 1))
+
+    # Hipoteca media, interés y cuota mensual
+    hip_raw_b: dict[int, dict[int, dict[str, float]]] = defaultdict(lambda: defaultdict(dict))
+    hip_raw_d: dict[int, dict[int, dict[str, float]]] = defaultdict(lambda: defaultdict(dict))
+    hip_raw_m: dict[int, dict[str, float]] = defaultdict(dict)
+    for r in open_csv_rows(RAW_DIR / "registral_hipoteca_4_2_1_15.csv"):
+        yr_raw = (r.get("Año") or "").strip()
+        feat = (r.get("Características de la hipoteca") or "").strip()
+        val = parse_es_float(r.get("Total") or "")
+        if not yr_raw.isdigit() or not feat or val is None:
+            continue
+        yr = int(yr_raw)
+        kind, cod = resolve_reg_target(r.get("Distrito") or "", r.get("Barrio") or "")
+        if kind == "madrid":
+            hip_raw_m[yr][feat] = val
+        elif kind == "distrito" and cod is not None:
+            hip_raw_d[cod][yr][feat] = val
+        elif kind == "barrio" and cod is not None:
+            hip_raw_b[cod][yr][feat] = val
+
+    def format_registral_block(
+        precio_entry: tuple[int, float] | None,
+        tx_entry: tuple[int, int] | None,
+        sup_by_year: dict[int, dict[str, float]],
+        hip_by_year: dict[int, dict[str, float]],
+    ) -> dict[str, Any]:
+        sup_info = extract_modal_surface(sup_by_year)
+        hip_yr = max(hip_by_year.keys()) if hip_by_year else None
+        hip_map = hip_by_year.get(hip_yr, {}) if hip_yr else {}
+        hip_imp = next((v for k, v in hip_map.items() if "Importe medio" in k), None)
+        hip_tipo = next((v for k, v in hip_map.items() if "Tipo de inter" in k), None)
+        hip_cuota = next((v for k, v in hip_map.items() if "plazo contratado" in k), None)
+        return {
+            "precio_declarado_m2": round(precio_entry[1], 2) if precio_entry else None,
+            "anio_precio": precio_entry[0] if precio_entry else None,
+            "transacciones": tx_entry[1] if tx_entry else None,
+            "anio_transacciones": tx_entry[0] if tx_entry else None,
+            "tramo_superficie_tipico": sup_info[1] if sup_info else None,
+            "pct_tramo_superficie": sup_info[2] if sup_info else None,
+            "hipoteca_media": int(round(hip_imp)) if hip_imp is not None else None,
+            "tipo_interes_pct": round(hip_tipo, 2) if hip_tipo is not None else None,
+            "cuota_mensual_plazo": int(round(hip_cuota)) if hip_cuota is not None else None,
+            "anio_hipoteca": hip_yr,
+        }
+
     # Construir JSON final indexado por slug
     out_barrios: dict[str, Any] = {}
     for b in territories["barrios"]:
@@ -339,6 +474,18 @@ def main() -> None:
             "equipamientos": equip_barrio[cod_b],
             "equipamientos_distrito": equip_distrito[cod_d],
             "zonas_verdes_distrito": zv_distrito.get(cod_d),
+            "registral": format_registral_block(
+                reg_precio_b.get(cod_b),
+                reg_tx_b.get(cod_b),
+                sup_raw_b[cod_b],
+                hip_raw_b[cod_b],
+            ),
+            "registral_distrito": format_registral_block(
+                reg_precio_d.get(cod_d),
+                reg_tx_d.get(cod_d),
+                sup_raw_d[cod_d],
+                hip_raw_d[cod_d],
+            ),
         }
 
     out_distritos: dict[str, Any] = {}
@@ -352,6 +499,12 @@ def main() -> None:
             "locales": format_locales_block(locales_distrito[cod_d], hab_d),
             "equipamientos": equip_distrito[cod_d],
             "zonas_verdes": zv_distrito.get(cod_d),
+            "registral": format_registral_block(
+                reg_precio_d.get(cod_d),
+                reg_tx_d.get(cod_d),
+                sup_raw_d[cod_d],
+                hip_raw_d[cod_d],
+            ),
         }
 
     payload = {
@@ -361,6 +514,7 @@ def main() -> None:
             "locales": "Ayuntamiento de Madrid · Censo de locales (act. 28/12/2026; criterio abierto: desc_situacion_local = 'Abierto')",
             "equipamientos": "Ayuntamiento de Madrid · Directorios de equipamientos (act. 27/12/2026)",
             "zonas_verdes": "Ayuntamiento de Madrid · Superficie de parques y zonas verdes por distrito (2025, act. 25/03/2026)",
+            "registral": "Colegio de Registradores vía Banco de Datos del Ayuntamiento de Madrid (series 4.2.1.6, 4.2.1.1, 4.2.1.2 y 4.2.1.15; último año 2025)",
         },
         "madrid": {
             "panel": format_panel_block(panel_madrid),
@@ -371,6 +525,12 @@ def main() -> None:
                 "m2_por_hab": zv_madrid_m2_hab,
                 "anio": 2025,
             },
+            "registral": format_registral_block(
+                reg_precio_m,
+                reg_tx_m,
+                sup_raw_m,
+                hip_raw_m,
+            ),
         },
         "distritos": out_distritos,
         "barrios": out_barrios,

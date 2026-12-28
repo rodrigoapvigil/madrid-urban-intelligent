@@ -221,7 +221,7 @@ export default function DistritoSeoPage({ params }: Props) {
             ))}
           </section>
 
-          <TerritoryContextBlocks kind="distrito" slug={distrito.slug} />
+          <TerritoryContextBlocks kind="distrito" slug={distrito.slug} offerVentaM2={distrito.venta_m2} />
 
           <PriceAlertCapture zoneName={distrito.nombre} />
 

@@ -196,7 +196,7 @@ export default function BarrioSeoPage({ params }: Props) {
             ))}
           </section>
 
-          <TerritoryContextBlocks kind="barrio" slug={barrio.slug} />
+          <TerritoryContextBlocks kind="barrio" slug={barrio.slug} offerVentaM2={barrio.venta_m2} />
 
           {neighborBarrios.length > 0 && (
             <section className="editorial-page__section">

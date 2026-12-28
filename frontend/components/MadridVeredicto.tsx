@@ -15,6 +15,7 @@ import { VeredictoResponse, VeredictoEstado, VeredictoModalidad } from '../types
 import './MadridVeredicto.css';
 import { apiFetch, apiUrl } from '../lib/api';
 import { OBSERVED_CUTOFF, SOURCE_ATTRIBUTION } from '../lib/dmiyc-config';
+import contextData from '../public/data/context-territories.json';
 import { SiteFooter, SiteHeader } from './SiteChrome';
 import PriceAlertCapture from './PriceAlertCapture';
 import { PRICE_ANALYSIS_LABEL } from '../lib/product-copy';
@@ -692,7 +693,7 @@ export default function MadridVeredicto() {
                 <strong>{fmtEs(Math.round(resultado.rango_total_alto), 0)} {unidadTotal}</strong>.
               </div>
 
-              {/* 5. Línea de confianza + 6. Aviso legal */}
+              {/* 5. Línea de confianza + Referencia registral + 6. Aviso legal */}
               <div className="veredicto-confidence-footer">
                 <p className="veredicto-confidence-line">
                   Fiabilidad de la referencia: {fiabilidad} ·{' '}
@@ -705,6 +706,25 @@ export default function MadridVeredicto() {
                         : `datos limitados en ${resultado.barrio_nombre}.`)}{' '}
                   Precio de oferta observado hasta {periodoTexto} ({OBSERVED_CUTOFF.iso}) · Fuente: {SOURCE_ATTRIBUTION}. No considera planta, orientación ni calidad concreta.
                 </p>
+                {!isAlquilerRes && (() => {
+                  const normTarget = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+                  const bList = Object.values(contextData.barrios as Record<string, any>);
+                  const dList = Object.values(contextData.distritos as Record<string, any>);
+                  const matchB = bList.find((b) => normTarget(b.nombre) === normTarget(resultado.barrio_nombre));
+                  const matchD = dList.find((d) => normTarget(d.nombre) === normTarget(resultado.distrito_nombre));
+                  const reg = matchB?.registral?.precio_declarado_m2 ? matchB.registral : matchD?.registral;
+                  const regZone = matchB?.registral?.precio_declarado_m2 ? matchB.nombre : matchD?.nombre;
+                  if (!reg?.precio_declarado_m2) return null;
+                  return (
+                    <p className="veredicto-confidence-line" style={{ marginTop: '6px' }}>
+                      Referencia registral ({regZone}, {reg.anio_precio}): precio medio declarado en escritura{' '}
+                      <strong>{fmtEs(reg.precio_declarado_m2, 0)} €/m²</strong>
+                      {reg.tramo_superficie_tipico ? ` · tamaño típico vendido ${reg.tramo_superficie_tipico}` : ''}
+                      {reg.cuota_mensual_plazo ? ` · cuota hipotecaria media ${fmtEs(reg.cuota_mensual_plazo, 0)} €/mes (${fmtEs(reg.tipo_interes_pct ?? 0, 2)} %)` : ''}
+                      {' '}(Colegio de Registradores vía Banco de Datos, serie anual).
+                    </p>
+                  );
+                })()}
                 <p className="veredicto-legal-note">
                   No es una tasación ni una garantía de precio.
                 </p>
