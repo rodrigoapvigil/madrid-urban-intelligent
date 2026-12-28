@@ -1,0 +1,746 @@
+'use client';
+
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import Link from 'next/link';
+import { Camera, CheckCircle2, Copy, Download, MapPin, Share2, Upload } from 'lucide-react';
+import { SiteFooter, SiteHeader } from './SiteChrome';
+import PriceAlertCapture from './PriceAlertCapture';
+import territories from '../lib/madrid-seo-territories.json';
+import contextData from '../public/data/context-territories.json';
+import { OBSERVED_CUTOFF, formatEsNumber } from '../lib/dmiyc-config';
+import { extractListingFields, findBarrioSlugByCoords, type ScanOperacion } from '../lib/escaner-parser';
+import '../app/editorial.css';
+
+interface ZoneOption {
+  kind: 'barrio' | 'distrito';
+  slug: string;
+  nombre: string;
+  distrito: string;
+  distritoSlug: string;
+  alquilerM2: number | null;
+  ventaM2: number | null;
+  distritoAlquilerM2: number | null;
+  distritoVentaM2: number | null;
+}
+
+interface ConfirmedVerdict {
+  precio: number;
+  metros: number;
+  operacion: ScanOperacion;
+  zone: ZoneOption;
+  anuncioM2: number;
+  refOfertaM2: number;
+  refOfertaNivel: string;
+  diffPct: number;
+  semaforo: 'debajo' | 'linea' | 'encima';
+  precioObjetivoBajo: number;
+  precioObjetivoAlto: number;
+  escrituraM2: number | null;
+  escrituraAnio: number | null;
+  escrituraNivel: string | null;
+}
+
+export default function EscanerAnuncio() {
+  const allZones = useMemo<ZoneOption[]>(() => {
+    const distMap = new Map(territories.distritos.map((d) => [d.slug, d]));
+    const barrios: ZoneOption[] = territories.barrios.map((b) => {
+      const parent = distMap.get(b.distrito_slug);
+      return {
+        kind: 'barrio',
+        slug: b.slug,
+        nombre: b.nombre,
+        distrito: b.distrito,
+        distritoSlug: b.distrito_slug,
+        alquilerM2: b.alquiler_m2,
+        ventaM2: b.venta_m2,
+        distritoAlquilerM2: parent?.alquiler_m2 ?? null,
+        distritoVentaM2: parent?.venta_m2 ?? null,
+      };
+    });
+    const distritos: ZoneOption[] = territories.distritos.map((d) => ({
+      kind: 'distrito',
+      slug: d.slug,
+      nombre: d.nombre,
+      distrito: d.nombre,
+      distritoSlug: d.slug,
+      alquilerM2: d.alquiler_m2,
+      ventaM2: d.venta_m2,
+      distritoAlquilerM2: d.alquiler_m2,
+      distritoVentaM2: d.venta_m2,
+    }));
+    return [...barrios, ...distritos];
+  }, []);
+
+  const [ocrStatus, setOcrStatus] = useState<'idle' | 'loading' | 'done' | 'error'>('idle');
+  const [ocrProgress, setOcrProgress] = useState(0);
+  const [ocrError, setOcrError] = useState<string | null>(null);
+
+  const [precioStr, setPrecioStr] = useState('');
+  const [metrosStr, setMetrosStr] = useState('');
+  const [operacion, setOperacion] = useState<ScanOperacion>('venta');
+  const [zoneQuery, setZoneQuery] = useState('Aluche');
+  const [selectedZoneSlug, setSelectedZoneSlug] = useState('aluche');
+  const [selectedZoneKind, setSelectedZoneKind] = useState<'barrio' | 'distrito'>('barrio');
+  const [gpsStatus, setGpsStatus] = useState<string | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
+
+  const [confirmedResult, setConfirmedResult] = useState<ConfirmedVerdict | null>(null);
+  const [copyFeedback, setCopyFeedback] = useState<string | null>(null);
+  const [shareCardUrl, setShareCardUrl] = useState<string | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+
+  const filteredZones = useMemo(() => {
+    const q = zoneQuery.trim().toLowerCase();
+    if (!q) return allZones.slice(0, 12);
+    return allZones
+      .filter((z) => z.nombre.toLowerCase().includes(q) || z.distrito.toLowerCase().includes(q))
+      .slice(0, 12);
+  }, [zoneQuery, allZones]);
+
+  const selectedZone = useMemo(
+    () => allZones.find((z) => z.slug === selectedZoneSlug && z.kind === selectedZoneKind) || allZones[0],
+    [allZones, selectedZoneSlug, selectedZoneKind]
+  );
+
+  const invalidateResult = () => {
+    if (confirmedResult) setConfirmedResult(null);
+  };
+
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    invalidateResult();
+    setOcrStatus('loading');
+    setOcrProgress(5);
+    setOcrError(null);
+
+    try {
+      const { createWorker, PSM } = await import('tesseract.js');
+      const worker = await createWorker('spa', 1, {
+        logger: (m: { status?: string; progress?: number }) => {
+          if (m.status === 'recognizing text' && typeof m.progress === 'number') {
+            setOcrProgress(Math.max(15, Math.round(m.progress * 100)));
+          }
+        },
+      });
+      const result1 = await worker.recognize(file);
+      let parsed = extractListingFields(result1.data?.text || '');
+
+      if (parsed.precio === null) {
+        await worker.setParameters({ tessedit_pageseg_mode: PSM.SPARSE_TEXT });
+        const result2 = await worker.recognize(file);
+        const parsed2 = extractListingFields(result2.data?.text || '');
+        parsed = {
+          precio: parsed.precio ?? parsed2.precio,
+          metros: parsed.metros ?? parsed2.metros,
+          operacion: parsed.operacion === 'alquiler' || parsed2.operacion === 'alquiler' ? 'alquiler' : 'venta',
+          cleanText: parsed.cleanText || parsed2.cleanText,
+        };
+      }
+      await worker.terminate();
+
+      if (parsed.precio !== null) setPrecioStr(String(parsed.precio));
+      if (parsed.metros !== null) setMetrosStr(String(parsed.metros));
+      setOperacion(parsed.operacion);
+      setOcrStatus('done');
+    } catch {
+      setOcrStatus('error');
+      setOcrError('No se pudo leer la imagen automáticamente. Introduce o corrige los datos abajo.');
+    } finally {
+      e.target.value = '';
+    }
+  };
+
+  const handleGpsSuggest = () => {
+    if (typeof navigator === 'undefined' || !navigator.geolocation) {
+      setGpsStatus('Tu navegador no admite geolocalización.');
+      return;
+    }
+    setGpsStatus('Buscando barrio aproximado…');
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        try {
+          const res = await fetch('/barrios_polygons.geojson');
+          if (!res.ok) throw new Error('GeoJSON no disponible');
+          const geojson = await res.json();
+          const matchedSlug = findBarrioSlugByCoords(
+            pos.coords.longitude,
+            pos.coords.latitude,
+            geojson,
+            territories.barrios
+          );
+          if (matchedSlug) {
+            const z = allZones.find((item) => item.kind === 'barrio' && item.slug === matchedSlug);
+            if (z) {
+              invalidateResult();
+              setSelectedZoneKind('barrio');
+              setSelectedZoneSlug(z.slug);
+              setZoneQuery(z.nombre);
+              setGpsStatus(`Propuesta por GPS: ${z.nombre} (${z.distrito}).`);
+              return;
+            }
+          }
+          setGpsStatus('Ubicación fuera de los 131 barrios de Madrid. Elige tu zona manualmente.');
+        } catch {
+          setGpsStatus('No se pudo resolver el barrio por GPS. Elige tu zona manualmente.');
+        }
+      },
+      () => {
+        setGpsStatus('Permiso de ubicación denegado o no disponible. Elige tu zona manualmente.');
+      },
+      { enableHighAccuracy: false, timeout: 8000, maximumAge: 60000 }
+    );
+  };
+
+  const handleConfirmCalculate = (e: React.FormEvent) => {
+    e.preventDefault();
+    setFormError(null);
+    const precio = Number(precioStr.replace(',', '.'));
+    const metros = Number(metrosStr.replace(',', '.'));
+
+    if (!Number.isFinite(precio) || precio <= 0) {
+      setFormError('Introduce un precio válido mayor que cero.');
+      return;
+    }
+    if (!Number.isFinite(metros) || metros < 10 || metros > 2500) {
+      setFormError('Introduce una superficie válida (entre 10 y 2.500 m²).');
+      return;
+    }
+
+    const directRef = operacion === 'venta' ? selectedZone.ventaM2 : selectedZone.alquilerM2;
+    const distRef = operacion === 'venta' ? selectedZone.distritoVentaM2 : selectedZone.distritoAlquilerM2;
+    const refOfertaM2 = directRef ?? distRef;
+
+    if (!refOfertaM2 || refOfertaM2 <= 0) {
+      setFormError(`No hay referencia de oferta suficiente para ${selectedZone.nombre}.`);
+      return;
+    }
+
+    const refOfertaNivel = directRef
+      ? `${selectedZone.kind === 'barrio' ? 'barrio' : 'distrito'} ${selectedZone.nombre}`
+      : `distrito ${selectedZone.distrito}`;
+
+    const anuncioM2 = precio / metros;
+    const diffPct = ((anuncioM2 - refOfertaM2) / refOfertaM2) * 100;
+    const semaforo: 'debajo' | 'linea' | 'encima' =
+      diffPct < -5 ? 'debajo' : diffPct > 5 ? 'encima' : 'linea';
+
+    const ctxEntry =
+      selectedZone.kind === 'barrio'
+        ? (contextData.barrios as Record<string, any>)[selectedZone.slug]
+        : (contextData.distritos as Record<string, any>)[selectedZone.slug];
+    const regDirect = ctxEntry?.registral;
+    const regDist = ctxEntry?.registral_distrito;
+    const regUsed = regDirect?.precio_declarado_m2 ? regDirect : regDist;
+    const escrituraNivel = regDirect?.precio_declarado_m2
+      ? selectedZone.nombre
+      : regDist?.precio_declarado_m2
+        ? `distrito ${selectedZone.distrito}`
+        : null;
+
+    const precioObjetivoAlto = Math.min(precio, Math.round(refOfertaM2 * metros));
+    const precioObjetivoBajo = Math.min(precioObjetivoAlto, Math.round(refOfertaM2 * 0.95 * metros));
+
+    setConfirmedResult({
+      precio,
+      metros,
+      operacion,
+      zone: selectedZone,
+      anuncioM2,
+      refOfertaM2,
+      refOfertaNivel,
+      diffPct,
+      semaforo,
+      precioObjetivoBajo,
+      precioObjetivoAlto,
+      escrituraM2: operacion === 'venta' && regUsed?.precio_declarado_m2 ? regUsed.precio_declarado_m2 : null,
+      escrituraAnio: operacion === 'venta' && regUsed?.anio_precio ? regUsed.anio_precio : null,
+      escrituraNivel: operacion === 'venta' ? escrituraNivel : null,
+    });
+  };
+
+  useEffect(() => {
+    if (!confirmedResult || !canvasRef.current) return;
+    const canvas = canvasRef.current;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const w = 1080;
+    const h = 620;
+    canvas.width = w;
+    canvas.height = h;
+
+    const grad = ctx.createLinearGradient(0, 0, w, h);
+    grad.addColorStop(0, '#071426');
+    grad.addColorStop(1, '#0F2744');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(24, 24, w - 48, h - 48);
+
+    const semColor =
+      confirmedResult.semaforo === 'debajo'
+        ? '#34D399'
+        : confirmedResult.semaforo === 'linea'
+          ? '#38BDF8'
+          : '#F87171';
+    const semLabel =
+      confirmedResult.semaforo === 'debajo'
+        ? 'POR DEBAJO DE LA REFERENCIA'
+        : confirmedResult.semaforo === 'linea'
+          ? 'EN LÍNEA CON LA ZONA'
+          : 'POR ENCIMA DE LA REFERENCIA';
+
+    ctx.fillStyle = semColor;
+    ctx.font = 'bold 24px system-ui, sans-serif';
+    ctx.fillText(`● ${semLabel}`, 60, 90);
+
+    ctx.fillStyle = '#F8FAFC';
+    ctx.font = 'bold 46px system-ui, sans-serif';
+    ctx.fillText(
+      `${confirmedResult.zone.nombre} (${confirmedResult.operacion === 'venta' ? 'Venta' : 'Alquiler'})`,
+      60,
+      154
+    );
+
+    ctx.fillStyle = '#94A3B8';
+    ctx.font = '26px system-ui, sans-serif';
+    const unit = confirmedResult.operacion === 'venta' ? '€' : '€/mes';
+    ctx.fillText(
+      `Anuncio: ${formatEsNumber(confirmedResult.precio, 0)} ${unit} · ${formatEsNumber(confirmedResult.metros, 0)} m²`,
+      60,
+      204
+    );
+
+    ctx.fillStyle = '#38BDF8';
+    ctx.font = 'bold 64px system-ui, sans-serif';
+    ctx.fillText(
+      `${formatEsNumber(confirmedResult.anuncioM2, confirmedResult.operacion === 'venta' ? 0 : 2)} €/m²`,
+      60,
+      298
+    );
+
+    ctx.fillStyle = '#E2E8F0';
+    ctx.font = '28px system-ui, sans-serif';
+    const refDec = confirmedResult.operacion === 'venta' ? 0 : 2;
+    const sign = confirmedResult.diffPct >= 0 ? '+' : '';
+    ctx.fillText(
+      `Oferta observada (${OBSERVED_CUTOFF.shortLabelEs}): ${formatEsNumber(confirmedResult.refOfertaM2, refDec)} €/m² (${sign}${formatEsNumber(confirmedResult.diffPct, 1)} %)`,
+      60,
+      368
+    );
+
+    let yNext = 418;
+    if (confirmedResult.escrituraM2) {
+      ctx.fillStyle = '#CBD5E1';
+      ctx.fillText(
+        `Escritura media (${confirmedResult.escrituraAnio}, Registradores): ${formatEsNumber(confirmedResult.escrituraM2, 0)} €/m²`,
+        60,
+        yNext
+      );
+      yNext += 50;
+    }
+
+    ctx.fillStyle = '#34D399';
+    ctx.font = 'bold 30px system-ui, sans-serif';
+    ctx.fillText(
+      `Rango objetivo negociación: ${formatEsNumber(confirmedResult.precioObjetivoBajo, 0)} – ${formatEsNumber(confirmedResult.precioObjetivoAlto, 0)} ${unit}`,
+      60,
+      yNext + 10
+    );
+
+    ctx.fillStyle = '#94A3B8';
+    ctx.font = '22px system-ui, sans-serif';
+    ctx.fillText('Referencia estadística informativa (no tasación) · dmiyc.com/madrid/escaner', 60, h - 56);
+
+    setShareCardUrl(canvas.toDataURL('image/png'));
+  }, [confirmedResult]);
+
+  const counterOfferText = useMemo(() => {
+    if (!confirmedResult) return '';
+    const unit = confirmedResult.operacion === 'venta' ? '€' : '€/mes';
+    const refDec = confirmedResult.operacion === 'venta' ? 0 : 2;
+    const refPart = `Según la serie de oferta del Ayuntamiento de Madrid (${OBSERVED_CUTOFF.shortLabelEs}, ${formatEsNumber(confirmedResult.refOfertaM2, refDec)} €/m²)${
+      confirmedResult.escrituraM2
+        ? ` y la estadística registral ${confirmedResult.escrituraAnio} (${formatEsNumber(confirmedResult.escrituraM2, 0)} €/m²)`
+        : ''
+    }`;
+    if (confirmedResult.semaforo === 'debajo') {
+      return `Hola, he revisado la vivienda de ${formatEsNumber(confirmedResult.metros, 0)} m² en ${confirmedResult.zone.nombre} publicada en ${formatEsNumber(confirmedResult.precio, 0)} ${unit} (${formatEsNumber(confirmedResult.anuncioM2, refDec)} €/m²). ${refPart}, el precio ya está por debajo de la referencia de la zona y me interesa visitarla cuanto antes.`;
+    }
+    return `Hola, he revisado la vivienda de ${formatEsNumber(confirmedResult.metros, 0)} m² en ${confirmedResult.zone.nombre} publicada en ${formatEsNumber(confirmedResult.precio, 0)} ${unit} (${formatEsNumber(confirmedResult.anuncioM2, refDec)} €/m²). ${refPart}, estaría interesado en negociar en torno a ${formatEsNumber(confirmedResult.precioObjetivoBajo, 0)} – ${formatEsNumber(confirmedResult.precioObjetivoAlto, 0)} ${unit}.`;
+  }, [confirmedResult]);
+
+  const fichaPath = confirmedResult
+    ? confirmedResult.zone.kind === 'barrio'
+      ? `/madrid/barrio/${confirmedResult.zone.slug}`
+      : `/madrid/distrito/${confirmedResult.zone.slug}`
+    : '/madrid/barrios';
+  const fichaFullUrl = `https://dmiyc.com${fichaPath}`;
+
+  const handleCopyText = async (txt: string, label: string) => {
+    try {
+      await navigator.clipboard.writeText(txt);
+      setCopyFeedback(label);
+      window.setTimeout(() => setCopyFeedback(null), 2500);
+    } catch {
+      setCopyFeedback('No se pudo copiar automáticamente.');
+    }
+  };
+
+  const handleShareNative = async () => {
+    if (!confirmedResult) return;
+    const title = `Análisis de anuncio en ${confirmedResult.zone.nombre} | DMIYC`;
+    const text = `${confirmedResult.zone.nombre}: ${formatEsNumber(confirmedResult.anuncioM2, confirmedResult.operacion === 'venta' ? 0 : 2)} €/m² frente a ${formatEsNumber(confirmedResult.refOfertaM2, confirmedResult.operacion === 'venta' ? 0 : 2)} €/m² de oferta en la zona.`;
+    if (typeof navigator !== 'undefined' && navigator.share) {
+      try {
+        if (shareCardUrl && navigator.canShare) {
+          const blob = await (await fetch(shareCardUrl)).blob();
+          const file = new File([blob], `dmiyc-${confirmedResult.zone.slug}.png`, { type: 'image/png' });
+          if (navigator.canShare({ files: [file] })) {
+            await navigator.share({ title, text, url: fichaFullUrl, files: [file] });
+            return;
+          }
+        }
+        await navigator.share({ title, text, url: fichaFullUrl });
+        return;
+      } catch {
+        // Fallback below
+      }
+    }
+    await handleCopyText(`${text} ${fichaFullUrl}`, 'Enlace y resumen copiados para compartir.');
+  };
+
+  return (
+    <>
+      <SiteHeader activePath="/madrid/escaner" ctaText="Ver dashboard" ctaHref="/madrid" />
+      <main className="editorial-page">
+        <div className="editorial-page__inner">
+          <p className="editorial-page__eyebrow">100 % en tu navegador · sin subir imágenes</p>
+          <h1>Escáner de anuncio inmobiliario en Madrid</h1>
+          <p className="editorial-page__lead">
+            Sube una captura de pantalla o foto de un anuncio de venta o alquiler (o introduce precio y m² directamente). El texto se lee en tu dispositivo con OCR y nunca se sube ni se guarda la imagen.
+          </p>
+
+          {/* 1. Subida opcional de imagen para OCR */}
+          <section className="editorial-page__section" data-ocr-status={ocrStatus}>
+            <h2>1. Escanea una captura o foto (opcional)</h2>
+            <label
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '10px',
+                padding: '12px 18px',
+                borderRadius: '10px',
+                background: '#0891B2',
+                color: '#FFFFFF',
+                fontWeight: 600,
+                cursor: 'pointer',
+              }}
+            >
+              <Upload size={18} aria-hidden="true" />
+              <span>Subir captura o foto del anuncio</span>
+              <input
+                type="file"
+                accept="image/*"
+                onChange={handleImageUpload}
+                style={{ display: 'none' }}
+              />
+            </label>
+            <p style={{ fontSize: '0.88rem', opacity: 0.85, marginTop: '8px' }}>
+              <Camera size={14} style={{ display: 'inline', verticalAlign: 'middle', marginRight: '6px' }} aria-hidden="true" />
+              Si el OCR tarda o la foto tiene reflejos, puedes introducir los datos manualmente justo debajo. Teléfonos y emails se descartan automáticamente.
+            </p>
+            {ocrStatus === 'loading' && (
+              <p style={{ color: '#38BDF8', fontWeight: 600 }}>Leyendo texto en tu navegador… {ocrProgress} %</p>
+            )}
+            {ocrStatus === 'done' && (
+              <p style={{ color: '#34D399', fontWeight: 600 }}>Lectura completada en tu dispositivo. Revisa y confirma los datos abajo.</p>
+            )}
+            {ocrError && <p style={{ color: '#FCA5A5' }}>{ocrError}</p>}
+          </section>
+
+          {/* 2. Confirmación obligatoria editable */}
+          <section className="editorial-page__section">
+            <h2>2. Confirma o edita los datos antes de calcular</h2>
+            <form onSubmit={handleConfirmCalculate} style={{ display: 'grid', gap: '14px', maxWidth: '640px' }}>
+              <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    invalidateResult();
+                    setOperacion('venta');
+                  }}
+                  style={{
+                    padding: '9px 16px',
+                    borderRadius: '8px',
+                    border: operacion === 'venta' ? '1px solid #38BDF8' : '1px solid rgba(148,163,184,0.35)',
+                    background: operacion === 'venta' ? 'rgba(56,189,248,0.18)' : 'transparent',
+                    color: '#F8FAFC',
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                  }}
+                >
+                  Venta / Compra
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    invalidateResult();
+                    setOperacion('alquiler');
+                  }}
+                  style={{
+                    padding: '9px 16px',
+                    borderRadius: '8px',
+                    border: operacion === 'alquiler' ? '1px solid #38BDF8' : '1px solid rgba(148,163,184,0.35)',
+                    background: operacion === 'alquiler' ? 'rgba(56,189,248,0.18)' : 'transparent',
+                    color: '#F8FAFC',
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                  }}
+                >
+                  Alquiler
+                </button>
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px' }}>
+                <label style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '0.9rem' }}>
+                  <span>{operacion === 'venta' ? 'Precio (€)' : 'Alquiler mensual (€/mes)'}</span>
+                  <input
+                    type="number"
+                    min="1"
+                    step="1"
+                    required
+                    value={precioStr}
+                    onChange={(e) => {
+                      invalidateResult();
+                      setPrecioStr(e.target.value);
+                    }}
+                    placeholder={operacion === 'venta' ? '350000' : '1450'}
+                    style={{ padding: '10px', borderRadius: '8px', border: '1px solid rgba(148,163,184,0.35)', background: 'rgba(2,6,23,0.7)', color: '#F8FAFC' }}
+                  />
+                </label>
+                <label style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '0.9rem' }}>
+                  <span>Superficie (m²)</span>
+                  <input
+                    type="number"
+                    min="10"
+                    max="2500"
+                    step="1"
+                    required
+                    value={metrosStr}
+                    onChange={(e) => {
+                      invalidateResult();
+                      setMetrosStr(e.target.value);
+                    }}
+                    placeholder="85"
+                    style={{ padding: '10px', borderRadius: '8px', border: '1px solid rgba(148,163,184,0.35)', background: 'rgba(2,6,23,0.7)', color: '#F8FAFC' }}
+                  />
+                </label>
+              </div>
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                  <span style={{ fontSize: '0.9rem' }}>Barrio o distrito (131 barrios + 21 distritos)</span>
+                  <button
+                    type="button"
+                    onClick={handleGpsSuggest}
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '6px',
+                      padding: '6px 10px',
+                      borderRadius: '8px',
+                      border: '1px solid rgba(56,189,248,0.4)',
+                      background: 'transparent',
+                      color: '#38BDF8',
+                      fontSize: '0.82rem',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    <MapPin size={14} aria-hidden="true" />
+                    <span>Proponer por GPS</span>
+                  </button>
+                </div>
+                <input
+                  type="search"
+                  value={zoneQuery}
+                  onChange={(e) => {
+                    invalidateResult();
+                    setZoneQuery(e.target.value);
+                  }}
+                  placeholder="Busca barrio o distrito (ej. Aluche, Goya, Latina…)"
+                  aria-label="Buscar barrio o distrito"
+                  style={{ padding: '10px', borderRadius: '8px', border: '1px solid rgba(148,163,184,0.35)', background: 'rgba(2,6,23,0.7)', color: '#F8FAFC' }}
+                />
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+                  {filteredZones.map((z) => {
+                    const active = z.slug === selectedZone.slug && z.kind === selectedZone.kind;
+                    return (
+                      <button
+                        key={`${z.kind}:${z.slug}`}
+                        type="button"
+                        onClick={() => {
+                          invalidateResult();
+                          setSelectedZoneKind(z.kind);
+                          setSelectedZoneSlug(z.slug);
+                          setZoneQuery(z.nombre);
+                        }}
+                        style={{
+                          padding: '5px 10px',
+                          borderRadius: '999px',
+                          fontSize: '0.8rem',
+                          border: active ? '1px solid #38BDF8' : '1px solid rgba(148,163,184,0.28)',
+                          background: active ? 'rgba(56,189,248,0.2)' : 'rgba(15,23,42,0.5)',
+                          color: '#E2E8F0',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        {z.nombre} {z.kind === 'distrito' ? '(Distrito)' : `· ${z.distrito}`}
+                      </button>
+                    );
+                  })}
+                </div>
+                {gpsStatus && <p style={{ margin: 0, fontSize: '0.82rem', color: '#94A3B8' }}>{gpsStatus}</p>}
+              </div>
+
+              {formError && <p style={{ color: '#FCA5A5', margin: 0 }}>{formError}</p>}
+
+              <button
+                type="submit"
+                className="editorial-page__button"
+                style={{ justifySelf: 'start', display: 'inline-flex', alignItems: 'center', gap: '8px', border: 'none', cursor: 'pointer' }}
+              >
+                <CheckCircle2 size={18} aria-hidden="true" />
+                <span>Confirmar datos y ver resultado</span>
+              </button>
+            </form>
+          </section>
+
+          {/* 3. Resultado + Tarjeta PNG + Captación */}
+          {confirmedResult && (
+            <>
+              <section className="editorial-page__section" aria-live="polite">
+                <h2>
+                  Resultado para {confirmedResult.zone.nombre} ({confirmedResult.operacion === 'venta' ? 'Venta' : 'Alquiler'})
+                </h2>
+                <p style={{ fontSize: '1.1rem', fontWeight: 700, color: confirmedResult.semaforo === 'debajo' ? '#34D399' : confirmedResult.semaforo === 'linea' ? '#38BDF8' : '#F87171' }}>
+                  {confirmedResult.semaforo === 'debajo'
+                    ? 'Por debajo de la referencia de oferta'
+                    : confirmedResult.semaforo === 'linea'
+                      ? 'En línea con la referencia de oferta (±5 %)'
+                      : 'Por encima de la referencia de oferta'}
+                </p>
+                <ul>
+                  <li>
+                    <strong>Precio por m² del anuncio:</strong>{' '}
+                    {formatEsNumber(confirmedResult.anuncioM2, confirmedResult.operacion === 'venta' ? 0 : 2)} €/m²
+                  </li>
+                  <li>
+                    <strong>Referencia de oferta ({OBSERVED_CUTOFF.labelEs} · {confirmedResult.refOfertaNivel}):</strong>{' '}
+                    {formatEsNumber(confirmedResult.refOfertaM2, confirmedResult.operacion === 'venta' ? 0 : 2)} €/m² (
+                    {confirmedResult.diffPct >= 0 ? '+' : ''}
+                    {formatEsNumber(confirmedResult.diffPct, 1)} % respecto a la zona)
+                  </li>
+                  {confirmedResult.escrituraM2 && (
+                    <li>
+                      <strong>Precio medio declarado en escritura ({confirmedResult.escrituraAnio}, Colegio de Registradores · {confirmedResult.escrituraNivel}):</strong>{' '}
+                      {formatEsNumber(confirmedResult.escrituraM2, 0)} €/m²
+                    </li>
+                  )}
+                  <li>
+                    <strong>Precio objetivo orientativo para negociar:</strong>{' '}
+                    {formatEsNumber(confirmedResult.precioObjetivoBajo, 0)} – {formatEsNumber(confirmedResult.precioObjetivoAlto, 0)}{' '}
+                    {confirmedResult.operacion === 'venta' ? '€' : '€/mes'}
+                  </li>
+                </ul>
+                {confirmedResult.escrituraM2 && (
+                  <p style={{ fontSize: '0.86rem', opacity: 0.85 }}>
+                    La brecha anuncio/escritura no es el descuento esperable al negociar: mezcla la diferencia entre precio anunciado y precio escriturado, la distinta composición de las viviendas vendidas frente a las anunciadas y la evolución de precios entre {confirmedResult.escrituraAnio} y noviembre de 2026.
+                  </p>
+                )}
+
+                <div style={{ marginTop: '14px', padding: '14px', borderRadius: '10px', background: 'rgba(15,23,42,0.65)', border: '1px solid rgba(148,163,184,0.25)' }}>
+                  <p style={{ margin: '0 0 8px', fontWeight: 600 }}>Texto de contraoferta listo para enviar</p>
+                  <p style={{ margin: '0 0 10px', fontSize: '0.9rem', lineHeight: 1.45 }}>{counterOfferText}</p>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                    <button
+                      type="button"
+                      onClick={() => handleCopyText(counterOfferText, 'Texto de contraoferta copiado.')}
+                      style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '8px 12px', borderRadius: '8px', border: '1px solid rgba(56,189,248,0.4)', background: 'transparent', color: '#F8FAFC', cursor: 'pointer' }}
+                    >
+                      <Copy size={14} aria-hidden="true" />
+                      <span>Copiar contraoferta</span>
+                    </button>
+                    <a
+                      href={`https://wa.me/?text=${encodeURIComponent(counterOfferText)}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '8px 12px', borderRadius: '8px', background: '#059669', color: '#FFFFFF', textDecoration: 'none', fontWeight: 600, fontSize: '0.9rem' }}
+                    >
+                      <span>Abrir en WhatsApp</span>
+                    </a>
+                  </div>
+                </div>
+
+                <p className="editorial-page__note" style={{ marginTop: '12px' }}>
+                  Referencia estadística informativa basada en series de oferta y registro; no es una tasación oficial.
+                </p>
+              </section>
+
+              <section className="editorial-page__section">
+                <h2>Tarjeta compartible</h2>
+                <canvas
+                  ref={canvasRef}
+                  style={{ width: '100%', maxWidth: '680px', height: 'auto', borderRadius: '12px', border: '1px solid rgba(56,189,248,0.28)' }}
+                />
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', marginTop: '12px' }}>
+                  <button
+                    type="button"
+                    onClick={handleShareNative}
+                    className="editorial-page__button"
+                    style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', border: 'none', cursor: 'pointer' }}
+                  >
+                    <Share2 size={16} aria-hidden="true" />
+                    <span>Compartir tarjeta</span>
+                  </button>
+                  {shareCardUrl && (
+                    <a
+                      href={shareCardUrl}
+                      download={`dmiyc-${confirmedResult.zone.slug}.png`}
+                      style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '10px 16px', borderRadius: '10px', border: '1px solid rgba(148,163,184,0.35)', color: '#F8FAFC', textDecoration: 'none' }}
+                    >
+                      <Download size={16} aria-hidden="true" />
+                      <span>Descargar PNG</span>
+                    </a>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => handleCopyText(fichaFullUrl, 'Enlace a la ficha copiado.')}
+                    style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '10px 16px', borderRadius: '10px', border: '1px solid rgba(148,163,184,0.35)', background: 'transparent', color: '#F8FAFC', cursor: 'pointer' }}
+                  >
+                    <Copy size={16} aria-hidden="true" />
+                    <span>Copiar enlace a ficha de {confirmedResult.zone.nombre}</span>
+                  </button>
+                </div>
+                {copyFeedback && <p style={{ color: '#34D399', marginTop: '8px', fontSize: '0.9rem' }}>{copyFeedback}</p>}
+                <div className="editorial-page__actions" style={{ marginTop: '14px' }}>
+                  <Link href={fichaPath}>Ver ficha completa de {confirmedResult.zone.nombre}</Link>
+                  <Link href={`/madrid/veredicto?${confirmedResult.zone.kind === 'barrio' ? `zona=${encodeURIComponent(confirmedResult.zone.nombre)}` : `distrito=${encodeURIComponent(confirmedResult.zone.nombre)}`}&operacion=${confirmedResult.operacion}`}>
+                    Abrir en Veredicto avanzado
+                  </Link>
+                </div>
+              </section>
+
+              <PriceAlertCapture zoneName={confirmedResult.zone.nombre} />
+            </>
+          )}
+        </div>
+      </main>
+      <SiteFooter />
+    </>
+  );
+}

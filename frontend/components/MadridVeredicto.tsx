@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
+import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import {
   CheckCircle2,
@@ -308,6 +309,11 @@ export default function MadridVeredicto() {
           </h1>
           <p className="veredicto-subtitle">
             Compara el precio anunciado con las series de oferta observadas en su zona. Es una referencia estadística informativa, no una tasación.
+          </p>
+          <p style={{ marginTop: '10px', fontSize: '13px' }}>
+            <Link href="/madrid/escaner" style={{ color: 'var(--turquesa-electrico)', fontWeight: 600, textDecoration: 'underline', textUnderlineOffset: '3px' }}>
+              Escanea un anuncio y mira si está caro →
+            </Link>
           </p>
         </div>
 

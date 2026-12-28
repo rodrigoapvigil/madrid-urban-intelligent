@@ -221,6 +221,7 @@ export default function BarrioSeoPage({ params }: Props) {
           <div className="editorial-page__actions">
             <Link className="editorial-page__button" href="/madrid">Explorar {barrio.nombre} en el dashboard</Link>
             <Link href={`/madrid/veredicto?zona=${encodeURIComponent(barrio.nombre)}`}>Comprobar un precio en {barrio.nombre}</Link>
+            <Link href="/madrid/escaner">Escanea un anuncio y mira si está caro</Link>
             <Link href={`/madrid/distrito/${barrio.distrito_slug}`}>Distrito {barrio.distrito}</Link>
           </div>
         </div>

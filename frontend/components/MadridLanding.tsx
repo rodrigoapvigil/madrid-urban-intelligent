@@ -176,6 +176,13 @@ export default function MadridLanding() {
                     </span>
                     <ArrowUpRight aria-hidden="true"/>
                   </Link>
+                  <Link href="/madrid/escaner" className="mi-verdict" style={{ marginTop: '10px' }}>
+                    <span>
+                      <strong>Escanea un anuncio y mira si está caro</strong>
+                      <small>Sube una captura o foto del anuncio (100 % en tu navegador) y compáralo con su barrio.</small>
+                    </span>
+                    <ArrowUpRight aria-hidden="true"/>
+                  </Link>
                 </div>
                 <aside className="mi-city-visual">
                   <DeferredMadridDistrictMap/>
