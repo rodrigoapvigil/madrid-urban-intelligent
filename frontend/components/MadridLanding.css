@@ -1865,8 +1865,9 @@ footer.auros-footer,
 
   .mi-home .mi-hero-artwork__canvas {
     left: -62.5%;
+    bottom: 0 !important;
     width: 225%;
-    height: 52%;
+    height: 50%;
   }
 }
 
