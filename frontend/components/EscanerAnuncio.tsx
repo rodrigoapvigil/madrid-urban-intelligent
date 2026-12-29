@@ -55,6 +55,125 @@ interface CropRect {
 
 const DEFAULT_BOTTOM_CROP: CropRect = { x: 0.02, y: 0.48, w: 0.96, h: 0.50 };
 
+async function readExifOrientation(file: File): Promise<number> {
+  try {
+    const buf = await file.slice(0, 65536).arrayBuffer();
+    const view = new DataView(buf);
+    if (view.byteLength < 4 || view.getUint16(0, false) !== 0xffd8) return 1;
+    let offset = 2;
+    while (offset + 4 <= view.byteLength) {
+      const marker = view.getUint16(offset, false);
+      offset += 2;
+      if (marker === 0xffe1) {
+        if (offset + 8 > view.byteLength || view.getUint32(offset + 2, false) !== 0x45786966) {
+          return 1;
+        }
+        const little = view.getUint16(offset + 8, false) === 0x4949;
+        const tiffStart = offset + 8;
+        const firstIfdOffset = view.getUint32(tiffStart + 4, little);
+        const dirStart = tiffStart + firstIfdOffset;
+        if (dirStart + 2 > view.byteLength) return 1;
+        const entries = view.getUint16(dirStart, little);
+        for (let i = 0; i < entries; i++) {
+          const entryOffset = dirStart + 2 + i * 12;
+          if (entryOffset + 12 > view.byteLength) break;
+          if (view.getUint16(entryOffset, little) === 0x0112) {
+            const val = view.getUint16(entryOffset + 8, little);
+            return val >= 1 && val <= 8 ? val : 1;
+          }
+        }
+        return 1;
+      }
+      if ((marker & 0xff00) !== 0xff00) break;
+      if (offset + 2 > view.byteLength) break;
+      offset += view.getUint16(offset, false);
+    }
+  } catch {
+    return 1;
+  }
+  return 1;
+}
+
+async function loadOrientedImage(file: File): Promise<{
+  url: string;
+  rawWidth: number;
+  rawHeight: number;
+  width: number;
+  height: number;
+  exifOrientation: number;
+}> {
+  const exifOrientation = await readExifOrientation(file);
+
+  if (typeof createImageBitmap === 'function') {
+    try {
+      const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
+      try {
+        const orientedWidth = bitmap.width;
+        const orientedHeight = bitmap.height;
+        const swapped = exifOrientation >= 5 && exifOrientation <= 8;
+        const rawWidth = swapped ? orientedHeight : orientedWidth;
+        const rawHeight = swapped ? orientedWidth : orientedHeight;
+
+        const canvas = document.createElement('canvas');
+        canvas.width = orientedWidth;
+        canvas.height = orientedHeight;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) throw new Error('Canvas 2D no disponible');
+        ctx.drawImage(bitmap, 0, 0);
+
+        const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
+        const url = blob ? URL.createObjectURL(blob) : canvas.toDataURL('image/png');
+        return { url, rawWidth, rawHeight, width: orientedWidth, height: orientedHeight, exifOrientation };
+      } finally {
+        bitmap.close();
+      }
+    } catch {
+      // Fallback to <img> + manual EXIF below
+    }
+  }
+
+  const rawUrl = URL.createObjectURL(file);
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = reject;
+      el.src = rawUrl;
+    });
+    const rawW = img.naturalWidth || img.width;
+    const rawH = img.naturalHeight || img.height;
+    const swapped = exifOrientation >= 5 && exifOrientation <= 8;
+    const orientedWidth = swapped ? rawH : rawW;
+    const orientedHeight = swapped ? rawW : rawH;
+
+    const canvas = document.createElement('canvas');
+    canvas.width = orientedWidth;
+    canvas.height = orientedHeight;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) {
+      return { url: rawUrl, rawWidth: rawW, rawHeight: rawH, width: rawW, height: rawH, exifOrientation };
+    }
+
+    switch (exifOrientation) {
+      case 2: ctx.transform(-1, 0, 0, 1, rawW, 0); break;
+      case 3: ctx.transform(-1, 0, 0, -1, rawW, rawH); break;
+      case 4: ctx.transform(1, 0, 0, -1, 0, rawH); break;
+      case 5: ctx.transform(0, 1, 1, 0, 0, 0); break;
+      case 6: ctx.transform(0, 1, -1, 0, rawH, 0); break;
+      case 7: ctx.transform(0, -1, -1, 0, rawH, rawW); break;
+      case 8: ctx.transform(0, -1, 1, 0, 0, rawW); break;
+      default: break;
+    }
+    ctx.drawImage(img, 0, 0);
+
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
+    const url = blob ? URL.createObjectURL(blob) : canvas.toDataURL('image/png');
+    return { url, rawWidth: rawW, rawHeight: rawH, width: orientedWidth, height: orientedHeight, exifOrientation };
+  } finally {
+    URL.revokeObjectURL(rawUrl);
+  }
+}
+
 async function preprocessCropForOcr(
   imageUrl: string,
   crop: CropRect | null
@@ -131,7 +250,14 @@ export default function EscanerAnuncio() {
   const [ocrStatus, setOcrStatus] = useState<'idle' | 'loading' | 'done' | 'error'>('idle');
   const [ocrProgress, setOcrProgress] = useState(0);
   const [ocrError, setOcrError] = useState<string | null>(null);
-  const [pendingImage, setPendingImage] = useState<{ url: string; width: number; height: number } | null>(null);
+  const [pendingImage, setPendingImage] = useState<{
+    url: string;
+    rawWidth: number;
+    rawHeight: number;
+    width: number;
+    height: number;
+    exifOrientation: number;
+  } | null>(null);
   const [cropRect, setCropRect] = useState<CropRect>(DEFAULT_BOTTOM_CROP);
   const cropContainerRef = useRef<HTMLDivElement | null>(null);
   const dragStateRef = useRef<{
@@ -165,6 +291,11 @@ export default function EscanerAnuncio() {
     zoneCandidates: ZoneCandidate[];
     outOfCoverageMunicipality: string | null;
     cropMode: 'crop' | 'full';
+    rawWidth: number;
+    rawHeight: number;
+    orientedWidth: number;
+    orientedHeight: number;
+    exifOrientation: number;
     processedWidth: number;
     processedHeight: number;
     pass1Ms: number;
@@ -253,14 +384,8 @@ export default function EscanerAnuncio() {
     setDebugPayload(null);
 
     try {
-      const url = URL.createObjectURL(file);
-      const dims = await new Promise<{ width: number; height: number }>((resolve, reject) => {
-        const img = new Image();
-        img.onload = () => resolve({ width: img.naturalWidth || img.width, height: img.naturalHeight || img.height });
-        img.onerror = reject;
-        img.src = url;
-      });
-      setPendingImage({ url, width: dims.width, height: dims.height });
+      const oriented = await loadOrientedImage(file);
+      setPendingImage(oriented);
       setCropRect(DEFAULT_BOTTOM_CROP);
     } catch {
       setOcrStatus('error');
@@ -414,6 +539,11 @@ export default function EscanerAnuncio() {
         zoneCandidates: zoneMatch.zoneCandidates,
         outOfCoverageMunicipality: zoneMatch.outOfCoverageMunicipality,
         cropMode: mode,
+        rawWidth: pendingImage.rawWidth,
+        rawHeight: pendingImage.rawHeight,
+        orientedWidth: pendingImage.width,
+        orientedHeight: pendingImage.height,
+        exifOrientation: pendingImage.exifOrientation,
         processedWidth: prep.width,
         processedHeight: prep.height,
         pass1Ms,
@@ -1103,6 +1233,9 @@ export default function EscanerAnuncio() {
                   {JSON.stringify(
                     {
                       cropMode: debugPayload.cropMode,
+                      rawSize: `${debugPayload.rawWidth}x${debugPayload.rawHeight}`,
+                      orientedSize: `${debugPayload.orientedWidth}x${debugPayload.orientedHeight}`,
+                      exifOrientation: debugPayload.exifOrientation,
                       processedSize: `${debugPayload.processedWidth}x${debugPayload.processedHeight}`,
                       pass1Ms: debugPayload.pass1Ms,
                       pass2Ms: debugPayload.pass2Ms,
