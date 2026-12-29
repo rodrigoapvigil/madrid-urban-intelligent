@@ -1759,20 +1759,27 @@ footer.auros-footer,
   .mi-home .mi-hero__meta i { width: 16px; }
 }
 
-/* Mobile hero: slightly taller chrome, lower centered copy, no redundant bottom strip. */
+/* Mobile hero: blend header seamlessly, lift copy above skyline, no redundant bottom strip. */
 @media (max-width: 650px) {
-  /* Igualar cabecera landing a la del dashboard: 50px compacto, mismo padding */
-  .mi-home .mi-header {
-    min-height: 50px !important;
-    height: 50px !important;
-    padding-inline: 16px !important;
+  .mi-home .site-header-container,
+  .mi-home .mi-header-container {
+    background: transparent !important;
+    border-bottom: none !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
   }
 
-  /* Ajustar --header-h para que el contenido debajo no quede descuadrado */
-  .mi-home > main { padding-top: 50px; }
+  .mi-home .mi-header {
+    min-height: 60px !important;
+    height: auto !important;
+    padding: 8px 16px !important;
+  }
+
+  .mi-home > main { padding-top: 0 !important; }
 
   .mi-home .mi-hero__content {
-    padding-top: clamp(68px, 11vh, 100px);
+    padding-top: clamp(16px, 2.5vh, 28px);
   }
 
   .mi-home .mi-scroll,
@@ -1813,7 +1820,7 @@ footer.auros-footer,
 }
 
 @media (max-width: 650px) {
-  .mi-home > main { padding-top: 50px; }
+  .mi-home > main { padding-top: 0 !important; }
 
   .mi-home .mi-hero h1 {
     font-size: clamp(41.4px, 10.58vw, 57.5px);
@@ -1850,16 +1857,16 @@ footer.auros-footer,
     font-size: clamp(42.5px, 5.25vw, 75px);
   }
 }
-/* Mobile hero refinement: lower the message and let the Madrid panorama lead. */
+/* Mobile hero refinement: keep copy high on clean sky above the Madrid panorama. */
 @media (max-width: 650px) {
   .mi-home .mi-hero__content {
-    padding-top: clamp(101px, 15vh, 136px);
+    padding-top: clamp(16px, 2.5vh, 28px);
   }
 
   .mi-home .mi-hero-artwork__canvas {
     left: -62.5%;
     width: 225%;
-    height: 62.5%;
+    height: 52%;
   }
 }
 
