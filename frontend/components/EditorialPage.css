@@ -3,10 +3,11 @@
    ========================================================================== */
 .editorial-page {
   min-height: 100vh;
-  padding: clamp(40px, 5vw, 68px) clamp(16px, 3.5vw, 32px) clamp(80px, 8vw, 120px);
+  max-width: 100%;
+  padding: clamp(28px, 5vw, 68px) clamp(12px, 3.5vw, 32px) clamp(80px, 8vw, 120px);
   color: #011024;
   position: relative;
-  overflow: hidden;
+  overflow-x: hidden;
   /* Mismo fondo y degradados atmosféricos que la Landing Page */
   background:
     radial-gradient(ellipse 75% 85% at 12% 30%, rgba(22, 132, 167, 0.38) 0%, rgba(14, 110, 142, 0.24) 40%, rgba(2, 20, 43, 0.08) 72%, transparent 88%),
@@ -18,14 +19,17 @@
 
 .editorial-page__inner {
   width: min(1080px, 100%);
+  max-width: 100%;
+  box-sizing: border-box;
   margin: 0 auto;
   background: #FFFFFF;
   border-radius: 28px;
-  padding: clamp(40px, 5.5vw, 84px) clamp(28px, 5.5vw, 76px);
+  padding: clamp(24px, 5vw, 84px) clamp(16px, 5vw, 76px);
   box-shadow: 0 24px 70px rgba(0, 16, 36, 0.55), 0 2px 10px rgba(0, 0, 0, 0.2);
   color: #011024;
   position: relative;
   z-index: 2;
+  overflow-x: hidden;
 }
 
 /* Methodology is an immersive landing-style story, unlike the legal/editorial pages. */

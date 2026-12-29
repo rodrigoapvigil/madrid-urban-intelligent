@@ -411,20 +411,33 @@
     display: none;
   }
 
-/* ── Móvil compacto (≤ 650px): misma altura que el dashboard ── */
+/* ── Móvil compacto (≤ 650px): cabecera sin cortar logo ni subtítulo ── */
 @media (max-width: 650px) {
   .site-header-container,
   .mi-header-container {
-    --header-h: 50px;
-    height: 50px !important;
-    min-height: 50px !important;
+    --header-h: 64px;
+    height: auto !important;
+    min-height: 60px !important;
   }
 
   .site-header,
   .mi-header {
-    min-height: 50px !important;
-    height: 50px !important;
-    padding-inline: 16px !important;
+    min-height: 60px !important;
+    height: auto !important;
+    padding: 8px 16px !important;
+    gap: 10px !important;
+  }
+
+  .site-brand,
+  .mi-brand {
+    max-width: calc(100% - 56px);
+    white-space: normal;
+  }
+
+  .mi-brand__subtitle {
+    font-size: 9px !important;
+    line-height: 1.15 !important;
+    white-space: normal !important;
   }
 }
   .auros-footer__top {

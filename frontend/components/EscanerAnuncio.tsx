@@ -8,6 +8,7 @@ import PriceAlertCapture from './PriceAlertCapture';
 import territories from '../lib/madrid-seo-territories.json';
 import contextData from '../public/data/context-territories.json';
 import { OBSERVED_CUTOFF, formatEsNumber } from '../lib/dmiyc-config';
+import { apiFetch } from '../lib/api';
 import {
   detectZoneFromText,
   extractListingFields,
@@ -191,7 +192,8 @@ async function preprocessCropForOcr(
   const sw = crop ? Math.max(16, Math.min(natW - sx, Math.round(crop.w * natW))) : natW;
   const sh = crop ? Math.max(16, Math.min(natH - sy, Math.round(crop.h * natH))) : natH;
 
-  const scale = sw < 2000 ? 2 : 1;
+  const longestSide = Math.max(sw, sh);
+  const scale = Math.min(2, 2000 / Math.max(1, longestSide));
   const canvas = document.createElement('canvas');
   canvas.width = Math.round(sw * scale);
   canvas.height = Math.round(sh * scale);
@@ -259,6 +261,8 @@ export default function EscanerAnuncio() {
     exifOrientation: number;
   } | null>(null);
   const [cropRect, setCropRect] = useState<CropRect>(DEFAULT_BOTTOM_CROP);
+  const [cropZoom, setCropZoom] = useState(1);
+  const pinchDistRef = useRef<{ startDist: number; startZoom: number } | null>(null);
   const cropContainerRef = useRef<HTMLDivElement | null>(null);
   const dragStateRef = useRef<{
     corner: 'nw' | 'ne' | 'sw' | 'se';
@@ -387,6 +391,7 @@ export default function EscanerAnuncio() {
       const oriented = await loadOrientedImage(file);
       setPendingImage(oriented);
       setCropRect(DEFAULT_BOTTOM_CROP);
+      setCropZoom(1);
     } catch {
       setOcrStatus('error');
       setOcrError('No se pudo abrir la imagen seleccionada.');
@@ -472,14 +477,23 @@ export default function EscanerAnuncio() {
         preprocessCropForOcr(pendingImage.url, mode === 'crop' ? cropRect : null),
       ]);
 
+      progressCbRef.current = (pct) => {
+        // Primera pasada: 5 % -> 60 %
+        setOcrProgress(Math.min(60, Math.max(5, Math.round(5 + (pct / 100) * 55))));
+      };
       const tPass1Start = performance.now();
       await worker.setParameters({ tessedit_pageseg_mode: PSM.SINGLE_BLOCK });
       const result1 = await worker.recognize(prep.canvas);
       const pass1Ms = Math.round(performance.now() - tPass1Start);
+      setOcrProgress(60);
       let parsed = extractListingFields(result1.data?.text || '');
       let pass2Ms: number | null = null;
 
       if (parsed.precio === null || parsed.metros === null) {
+        progressCbRef.current = (pct) => {
+          // Segunda pasada: 60 % -> 99 % sin reiniciar a cero
+          setOcrProgress(Math.min(99, Math.max(60, Math.round(60 + (pct / 100) * 39))));
+        };
         const tPass2Start = performance.now();
         await worker.setParameters({ tessedit_pageseg_mode: PSM.SPARSE_TEXT });
         const result2 = await worker.recognize(prep.canvas);
@@ -508,6 +522,7 @@ export default function EscanerAnuncio() {
           cleanText: [parsed.cleanText, parsed2.cleanText].filter(Boolean).join('\n'),
         };
       }
+      setOcrProgress(100);
 
       const totalMs = Math.round(performance.now() - tTotalStart);
 
@@ -670,6 +685,7 @@ export default function EscanerAnuncio() {
       escrituraAnio: operacion === 'venta' && regUsed?.anio_precio ? regUsed.anio_precio : null,
       escrituraNivel: operacion === 'venta' ? escrituraNivel : null,
     });
+    apiFetch('/health').catch(() => {});
   };
 
   useEffect(() => {
@@ -878,64 +894,141 @@ export default function EscanerAnuncio() {
               Si el OCR tarda o la foto tiene reflejos, puedes introducir los datos manualmente justo debajo. Teléfonos y emails se descartan automáticamente.
             </p>
             {pendingImage && (
-              <div style={{ marginTop: '14px', display: 'grid', gap: '10px', maxWidth: '560px' }}>
-                <p style={{ margin: 0, fontSize: '0.9rem', fontWeight: 600, color: '#7DD3FC' }}>
-                  Encuadra solo la zona con precio, superficie y barrio
-                </p>
+              <div style={{ marginTop: '14px', display: 'grid', gap: '10px', maxWidth: '560px', width: '100%', minWidth: 0 }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
+                  <p style={{ margin: 0, fontSize: '0.9rem', fontWeight: 600, color: '#7DD3FC' }}>
+                    Encuadra solo la zona con precio, superficie y barrio
+                  </p>
+                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                    <button
+                      type="button"
+                      aria-label="Alejar zoom"
+                      onClick={() => setCropZoom((z) => Math.max(1, Number((z - 0.25).toFixed(2))))}
+                      style={{
+                        width: '32px',
+                        height: '32px',
+                        borderRadius: '8px',
+                        border: '1px solid rgba(148,163,184,0.4)',
+                        background: 'rgba(15,23,42,0.8)',
+                        color: '#F8FAFC',
+                        fontWeight: 700,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      −
+                    </button>
+                    <span style={{ fontSize: '0.82rem', minWidth: '38px', textAlign: 'center', color: '#E2E8F0' }}>
+                      {cropZoom.toFixed(1)}×
+                    </span>
+                    <button
+                      type="button"
+                      aria-label="Acercar zoom"
+                      onClick={() => setCropZoom((z) => Math.min(3, Number((z + 0.25).toFixed(2))))}
+                      style={{
+                        width: '32px',
+                        height: '32px',
+                        borderRadius: '8px',
+                        border: '1px solid rgba(148,163,184,0.4)',
+                        background: 'rgba(15,23,42,0.8)',
+                        color: '#F8FAFC',
+                        fontWeight: 700,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      +
+                    </button>
+                  </div>
+                </div>
                 <div
-                  ref={cropContainerRef}
                   style={{
-                    position: 'relative',
-                    display: 'inline-block',
                     width: '100%',
-                    overflow: 'hidden',
-                    borderRadius: '10px',
-                    border: '1px solid rgba(148,163,184,0.35)',
-                    userSelect: 'none',
+                    maxWidth: '100%',
+                    overflowX: 'auto',
+                    overflowY: 'hidden',
+                    padding: '12px',
+                    boxSizing: 'border-box',
+                    borderRadius: '12px',
+                    background: 'rgba(2, 6, 23, 0.55)',
+                    border: '1px solid rgba(148,163,184,0.28)',
+                  }}
+                  onTouchStart={(ev) => {
+                    if (ev.touches.length === 2) {
+                      const dx = ev.touches[0].clientX - ev.touches[1].clientX;
+                      const dy = ev.touches[0].clientY - ev.touches[1].clientY;
+                      pinchDistRef.current = { startDist: Math.hypot(dx, dy), startZoom: cropZoom };
+                    }
+                  }}
+                  onTouchMove={(ev) => {
+                    if (ev.touches.length === 2 && pinchDistRef.current) {
+                      const dx = ev.touches[0].clientX - ev.touches[1].clientX;
+                      const dy = ev.touches[0].clientY - ev.touches[1].clientY;
+                      const dist = Math.hypot(dx, dy);
+                      if (pinchDistRef.current.startDist > 0) {
+                        const next = pinchDistRef.current.startZoom * (dist / pinchDistRef.current.startDist);
+                        setCropZoom(Math.max(1, Math.min(3, Number(next.toFixed(2)))));
+                      }
+                    }
+                  }}
+                  onTouchEnd={(ev) => {
+                    if (ev.touches.length < 2) {
+                      pinchDistRef.current = null;
+                    }
                   }}
                 >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={pendingImage.url}
-                    alt="Vista previa para recorte"
-                    draggable={false}
-                    style={{ display: 'block', width: '100%', height: 'auto' }}
-                  />
                   <div
+                    ref={cropContainerRef}
                     style={{
-                      position: 'absolute',
-                      left: `${cropRect.x * 100}%`,
-                      top: `${cropRect.y * 100}%`,
-                      width: `${cropRect.w * 100}%`,
-                      height: `${cropRect.h * 100}%`,
-                      border: '2px solid #38BDF8',
-                      boxShadow: '0 0 0 9999px rgba(2, 6, 23, 0.58)',
-                      boxSizing: 'border-box',
+                      position: 'relative',
+                      display: 'inline-block',
+                      width: `${cropZoom * 100}%`,
+                      overflow: 'hidden',
+                      borderRadius: '8px',
+                      userSelect: 'none',
                     }}
                   >
-                    {(['nw', 'ne', 'sw', 'se'] as const).map((corner) => (
-                      <div
-                        key={corner}
-                        onPointerDown={(ev) => handleCornerPointerDown(corner, ev)}
-                        onPointerMove={handleCornerPointerMove}
-                        onPointerUp={handleCornerPointerUp}
-                        onPointerCancel={handleCornerPointerUp}
-                        style={{
-                          position: 'absolute',
-                          width: '20px',
-                          height: '20px',
-                          borderRadius: '999px',
-                          background: '#38BDF8',
-                          border: '2px solid #020617',
-                          touchAction: 'none',
-                          cursor: corner === 'nw' || corner === 'se' ? 'nwse-resize' : 'nesw-resize',
-                          left: corner === 'nw' || corner === 'sw' ? '-10px' : undefined,
-                          right: corner === 'ne' || corner === 'se' ? '-10px' : undefined,
-                          top: corner === 'nw' || corner === 'ne' ? '-10px' : undefined,
-                          bottom: corner === 'sw' || corner === 'se' ? '-10px' : undefined,
-                        }}
-                      />
-                    ))}
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={pendingImage.url}
+                      alt="Vista previa para recorte"
+                      draggable={false}
+                      style={{ display: 'block', width: '100%', height: 'auto' }}
+                    />
+                    <div
+                      style={{
+                        position: 'absolute',
+                        left: `${cropRect.x * 100}%`,
+                        top: `${cropRect.y * 100}%`,
+                        width: `${cropRect.w * 100}%`,
+                        height: `${cropRect.h * 100}%`,
+                        border: '2px solid #38BDF8',
+                        boxShadow: '0 0 0 9999px rgba(2, 6, 23, 0.58)',
+                        boxSizing: 'border-box',
+                      }}
+                    >
+                      {(['nw', 'ne', 'sw', 'se'] as const).map((corner) => (
+                        <div
+                          key={corner}
+                          onPointerDown={(ev) => handleCornerPointerDown(corner, ev)}
+                          onPointerMove={handleCornerPointerMove}
+                          onPointerUp={handleCornerPointerUp}
+                          onPointerCancel={handleCornerPointerUp}
+                          style={{
+                            position: 'absolute',
+                            width: '20px',
+                            height: '20px',
+                            borderRadius: '999px',
+                            background: '#38BDF8',
+                            border: '2px solid #020617',
+                            touchAction: 'none',
+                            cursor: corner === 'nw' || corner === 'se' ? 'nwse-resize' : 'nesw-resize',
+                            left: corner === 'nw' || corner === 'sw' ? '-10px' : undefined,
+                            right: corner === 'ne' || corner === 'se' ? '-10px' : undefined,
+                            top: corner === 'nw' || corner === 'ne' ? '-10px' : undefined,
+                            bottom: corner === 'sw' || corner === 'se' ? '-10px' : undefined,
+                          }}
+                        />
+                      ))}
+                    </div>
                   </div>
                 </div>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
@@ -968,7 +1061,33 @@ export default function EscanerAnuncio() {
               </div>
             )}
             {ocrStatus === 'loading' && (
-              <p style={{ color: '#38BDF8', fontWeight: 600 }}>Leyendo texto en tu navegador… {ocrProgress} %</p>
+              <div style={{ marginTop: '12px', maxWidth: '560px', width: '100%' }}>
+                <p style={{ margin: '0 0 6px', color: '#38BDF8', fontWeight: 600 }}>
+                  Analizando texto… {ocrProgress} %
+                </p>
+                <div
+                  role="progressbar"
+                  aria-valuenow={ocrProgress}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  style={{
+                    width: '100%',
+                    height: '8px',
+                    borderRadius: '999px',
+                    background: 'rgba(148, 163, 184, 0.25)',
+                    overflow: 'hidden',
+                  }}
+                >
+                  <div
+                    style={{
+                      width: `${ocrProgress}%`,
+                      height: '100%',
+                      background: 'linear-gradient(90deg, #06B6D4, #38BDF8)',
+                      transition: 'width 180ms ease',
+                    }}
+                  />
+                </div>
+              </div>
             )}
             {ocrStatus === 'done' && (
               <p style={{ color: '#34D399', fontWeight: 600 }}>Lectura completada en tu dispositivo. Revisa y confirma los datos abajo.</p>
@@ -979,7 +1098,7 @@ export default function EscanerAnuncio() {
           {/* 2. Confirmación obligatoria editable */}
           <section className="editorial-page__section">
             <h2>2. Confirma o edita los datos antes de calcular</h2>
-            <form onSubmit={handleConfirmCalculate} style={{ display: 'grid', gap: '14px', maxWidth: '640px' }}>
+            <form onSubmit={handleConfirmCalculate} style={{ display: 'grid', gap: '14px', maxWidth: '640px', width: '100%', minWidth: 0 }}>
               <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
                 <button
                   type="button"

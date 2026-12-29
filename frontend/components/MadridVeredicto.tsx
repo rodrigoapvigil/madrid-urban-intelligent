@@ -63,6 +63,10 @@ export default function MadridVeredicto() {
   const [downloadToken, setDownloadToken] = useState<string | null>(tokenParam);
 
   useEffect(() => {
+    apiFetch('/health').catch(() => {});
+  }, []);
+
+  useEffect(() => {
     let active = true;
     apiFetch('/filters').then(response => {
       if (!response.ok) throw new Error('No se pudieron cargar los distritos.');
@@ -498,7 +502,7 @@ export default function MadridVeredicto() {
                     {isLoading ? (
                       <>
                         <div style={{ width: '14px', height: '14px', border: '2px solid color-mix(in srgb, var(--blanco-humo) 30%, transparent)', borderTopColor: 'var(--blanco-humo)', borderRadius: '50%', animation: 'spin 1s linear infinite' }} />
-                        <span>Calculando comparación...</span>
+                        <span>Calculando…</span>
                       </>
                     ) : (
                       <>
