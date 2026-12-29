@@ -46,50 +46,55 @@ interface ConfirmedVerdict {
   escrituraNivel: string | null;
 }
 
-async function preprocessImageForOcr(file: File): Promise<HTMLCanvasElement | File> {
-  if (typeof document === 'undefined') return file;
-  try {
-    const objectUrl = URL.createObjectURL(file);
-    try {
-      const img = await new Promise<HTMLImageElement>((resolve, reject) => {
-        const el = new Image();
-        el.onload = () => resolve(el);
-        el.onerror = reject;
-        el.src = objectUrl;
-      });
-      const srcW = img.naturalWidth || img.width;
-      const srcH = img.naturalHeight || img.height;
-      if (!srcW || !srcH) return file;
+interface CropRect {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
 
-      const scale = srcW < 2000 ? 2 : 1;
-      const canvas = document.createElement('canvas');
-      canvas.width = Math.round(srcW * scale);
-      canvas.height = Math.round(srcH * scale);
-      const ctx = canvas.getContext('2d');
-      if (!ctx) return file;
+const DEFAULT_BOTTOM_CROP: CropRect = { x: 0.02, y: 0.48, w: 0.96, h: 0.50 };
 
-      ctx.imageSmoothingEnabled = true;
-      ctx.imageSmoothingQuality = 'high';
-      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+async function preprocessCropForOcr(
+  imageUrl: string,
+  crop: CropRect | null
+): Promise<{ canvas: HTMLCanvasElement; width: number; height: number }> {
+  const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+    const el = new Image();
+    el.onload = () => resolve(el);
+    el.onerror = reject;
+    el.src = imageUrl;
+  });
+  const natW = img.naturalWidth || img.width;
+  const natH = img.naturalHeight || img.height;
+  const sx = crop ? Math.max(0, Math.round(crop.x * natW)) : 0;
+  const sy = crop ? Math.max(0, Math.round(crop.y * natH)) : 0;
+  const sw = crop ? Math.max(16, Math.min(natW - sx, Math.round(crop.w * natW))) : natW;
+  const sh = crop ? Math.max(16, Math.min(natH - sy, Math.round(crop.h * natH))) : natH;
 
-      const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-      const data = imageData.data;
-      const contrast = 1.45;
-      for (let i = 0; i < data.length; i += 4) {
-        const gray = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
-        const boosted = Math.max(0, Math.min(255, (gray - 128) * contrast + 128));
-        data[i] = boosted;
-        data[i + 1] = boosted;
-        data[i + 2] = boosted;
-      }
-      ctx.putImageData(imageData, 0, 0);
-      return canvas;
-    } finally {
-      URL.revokeObjectURL(objectUrl);
-    }
-  } catch {
-    return file;
+  const scale = sw < 2000 ? 2 : 1;
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round(sw * scale);
+  canvas.height = Math.round(sh * scale);
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('Canvas 2D no disponible');
+
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(img, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
+
+  const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  const data = imageData.data;
+  const contrast = 1.45;
+  for (let i = 0; i < data.length; i += 4) {
+    const gray = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+    const boosted = Math.max(0, Math.min(255, (gray - 128) * contrast + 128));
+    data[i] = boosted;
+    data[i + 1] = boosted;
+    data[i + 2] = boosted;
   }
+  ctx.putImageData(imageData, 0, 0);
+  return { canvas, width: canvas.width, height: canvas.height };
 }
 
 export default function EscanerAnuncio() {
@@ -126,6 +131,18 @@ export default function EscanerAnuncio() {
   const [ocrStatus, setOcrStatus] = useState<'idle' | 'loading' | 'done' | 'error'>('idle');
   const [ocrProgress, setOcrProgress] = useState(0);
   const [ocrError, setOcrError] = useState<string | null>(null);
+  const [pendingImage, setPendingImage] = useState<{ url: string; width: number; height: number } | null>(null);
+  const [cropRect, setCropRect] = useState<CropRect>(DEFAULT_BOTTOM_CROP);
+  const cropContainerRef = useRef<HTMLDivElement | null>(null);
+  const dragStateRef = useRef<{
+    corner: 'nw' | 'ne' | 'sw' | 'se';
+    startX: number;
+    startY: number;
+    startRect: CropRect;
+  } | null>(null);
+  const workerRef = useRef<any>(null);
+  const workerPsmRef = useRef<{ SINGLE_BLOCK: any; SPARSE_TEXT: any } | null>(null);
+  const progressCbRef = useRef<((pct: number) => void) | null>(null);
 
   const [precioStr, setPrecioStr] = useState('');
   const [metrosStr, setMetrosStr] = useState('');
@@ -147,6 +164,12 @@ export default function EscanerAnuncio() {
     operacion: ScanOperacion;
     zoneCandidates: ZoneCandidate[];
     outOfCoverageMunicipality: string | null;
+    cropMode: 'crop' | 'full';
+    processedWidth: number;
+    processedHeight: number;
+    pass1Ms: number;
+    pass2Ms: number | null;
+    totalMs: number;
   } | null>(null);
   const [gpsStatus, setGpsStatus] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
@@ -155,7 +178,21 @@ export default function EscanerAnuncio() {
     if (typeof window !== 'undefined') {
       setDebugMode(new URLSearchParams(window.location.search).get('debug') === '1');
     }
+    return () => {
+      if (workerRef.current) {
+        workerRef.current.terminate().catch(() => {});
+        workerRef.current = null;
+      }
+    };
   }, []);
+
+  useEffect(() => {
+    return () => {
+      if (pendingImage?.url) {
+        URL.revokeObjectURL(pendingImage.url);
+      }
+    };
+  }, [pendingImage]);
 
   const [confirmedResult, setConfirmedResult] = useState<ConfirmedVerdict | null>(null);
   const [copyFeedback, setCopyFeedback] = useState<string | null>(null);
@@ -179,9 +216,112 @@ export default function EscanerAnuncio() {
     if (confirmedResult) setConfirmedResult(null);
   };
 
+  const getOrCreateWorker = async () => {
+    if (workerRef.current && workerPsmRef.current) {
+      return { worker: workerRef.current, PSM: workerPsmRef.current };
+    }
+    const { createWorker, PSM } = await import('tesseract.js');
+    const worker = await createWorker('spa', 1, {
+      logger: (m: { status?: string; progress?: number }) => {
+        if (m.status === 'recognizing text' && typeof m.progress === 'number') {
+          progressCbRef.current?.(Math.max(15, Math.round(m.progress * 100)));
+        }
+      },
+    });
+    workerRef.current = worker;
+    workerPsmRef.current = PSM;
+    return { worker, PSM };
+  };
+
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+
+    invalidateResult();
+    setOcrStatus('idle');
+    setOcrProgress(0);
+    setOcrError(null);
+    setFormError(null);
+    setPrecioStr('');
+    setMetrosStr('');
+    setPrecioCandidates([]);
+    setMetrosCandidates([]);
+    setSelectedZoneSlug('');
+    setZoneQuery('');
+    setZoneCandidates([]);
+    setOutOfCoverageMsg(null);
+    setDebugPayload(null);
+
+    try {
+      const url = URL.createObjectURL(file);
+      const dims = await new Promise<{ width: number; height: number }>((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve({ width: img.naturalWidth || img.width, height: img.naturalHeight || img.height });
+        img.onerror = reject;
+        img.src = url;
+      });
+      setPendingImage({ url, width: dims.width, height: dims.height });
+      setCropRect(DEFAULT_BOTTOM_CROP);
+    } catch {
+      setOcrStatus('error');
+      setOcrError('No se pudo abrir la imagen seleccionada.');
+    } finally {
+      e.target.value = '';
+    }
+  };
+
+  const handleCornerPointerDown = (
+    corner: 'nw' | 'ne' | 'sw' | 'se',
+    e: React.PointerEvent<HTMLDivElement>
+  ) => {
+    e.preventDefault();
+    e.stopPropagation();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    dragStateRef.current = {
+      corner,
+      startX: e.clientX,
+      startY: e.clientY,
+      startRect: cropRect,
+    };
+  };
+
+  const handleCornerPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const drag = dragStateRef.current;
+    const container = cropContainerRef.current;
+    if (!drag || !container) return;
+    const rect = container.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+
+    const dx = (e.clientX - drag.startX) / rect.width;
+    const dy = (e.clientY - drag.startY) / rect.height;
+    const minSize = 0.08;
+    const s = drag.startRect;
+    let left = s.x;
+    let top = s.y;
+    let right = s.x + s.w;
+    let bottom = s.y + s.h;
+
+    if (drag.corner === 'nw' || drag.corner === 'sw') {
+      left = Math.max(0, Math.min(right - minSize, s.x + dx));
+    }
+    if (drag.corner === 'ne' || drag.corner === 'se') {
+      right = Math.min(1, Math.max(left + minSize, s.x + s.w + dx));
+    }
+    if (drag.corner === 'nw' || drag.corner === 'ne') {
+      top = Math.max(0, Math.min(bottom - minSize, s.y + dy));
+    }
+    if (drag.corner === 'sw' || drag.corner === 'se') {
+      bottom = Math.min(1, Math.max(top + minSize, s.y + s.h + dy));
+    }
+    setCropRect({ x: left, y: top, w: right - left, h: bottom - top });
+  };
+
+  const handleCornerPointerUp = () => {
+    dragStateRef.current = null;
+  };
+
+  const runOcrOnPending = async (mode: 'crop' | 'full') => {
+    if (!pendingImage) return;
 
     invalidateResult();
     setOcrStatus('loading');
@@ -198,24 +338,27 @@ export default function EscanerAnuncio() {
     setOutOfCoverageMsg(null);
     setDebugPayload(null);
 
+    progressCbRef.current = (pct) => setOcrProgress(pct);
+    const tTotalStart = performance.now();
+
     try {
-      const [{ createWorker, PSM }, ocrInput] = await Promise.all([
-        import('tesseract.js'),
-        preprocessImageForOcr(file),
+      const [{ worker, PSM }, prep] = await Promise.all([
+        getOrCreateWorker(),
+        preprocessCropForOcr(pendingImage.url, mode === 'crop' ? cropRect : null),
       ]);
-      const worker = await createWorker('spa', 1, {
-        logger: (m: { status?: string; progress?: number }) => {
-          if (m.status === 'recognizing text' && typeof m.progress === 'number') {
-            setOcrProgress(Math.max(15, Math.round(m.progress * 100)));
-          }
-        },
-      });
-      const result1 = await worker.recognize(ocrInput);
+
+      const tPass1Start = performance.now();
+      await worker.setParameters({ tessedit_pageseg_mode: PSM.SINGLE_BLOCK });
+      const result1 = await worker.recognize(prep.canvas);
+      const pass1Ms = Math.round(performance.now() - tPass1Start);
       let parsed = extractListingFields(result1.data?.text || '');
+      let pass2Ms: number | null = null;
 
       if (parsed.precio === null || parsed.metros === null) {
+        const tPass2Start = performance.now();
         await worker.setParameters({ tessedit_pageseg_mode: PSM.SPARSE_TEXT });
-        const result2 = await worker.recognize(ocrInput);
+        const result2 = await worker.recognize(prep.canvas);
+        pass2Ms = Math.round(performance.now() - tPass2Start);
         const parsed2 = extractListingFields(result2.data?.text || '');
         const mergedPrecio = parsed.precio ?? parsed2.precio;
         const mergedMetros = parsed.metros ?? parsed2.metros;
@@ -240,7 +383,8 @@ export default function EscanerAnuncio() {
           cleanText: [parsed.cleanText, parsed2.cleanText].filter(Boolean).join('\n'),
         };
       }
-      await worker.terminate();
+
+      const totalMs = Math.round(performance.now() - tTotalStart);
 
       if (parsed.precio !== null) setPrecioStr(String(parsed.precio));
       if (parsed.metros !== null) setMetrosStr(String(parsed.metros));
@@ -269,6 +413,12 @@ export default function EscanerAnuncio() {
         operacion: parsed.operacion,
         zoneCandidates: zoneMatch.zoneCandidates,
         outOfCoverageMunicipality: zoneMatch.outOfCoverageMunicipality,
+        cropMode: mode,
+        processedWidth: prep.width,
+        processedHeight: prep.height,
+        pass1Ms,
+        pass2Ms,
+        totalMs,
       });
 
       setOcrStatus('done');
@@ -276,7 +426,7 @@ export default function EscanerAnuncio() {
       setOcrStatus('error');
       setOcrError('No se pudo leer la imagen automáticamente. Introduce o corrige los datos abajo.');
     } finally {
-      e.target.value = '';
+      progressCbRef.current = null;
     }
   };
 
@@ -586,6 +736,96 @@ export default function EscanerAnuncio() {
               <Camera size={14} style={{ display: 'inline', verticalAlign: 'middle', marginRight: '6px' }} aria-hidden="true" />
               Si el OCR tarda o la foto tiene reflejos, puedes introducir los datos manualmente justo debajo. Teléfonos y emails se descartan automáticamente.
             </p>
+            {pendingImage && (
+              <div style={{ marginTop: '14px', display: 'grid', gap: '10px', maxWidth: '560px' }}>
+                <p style={{ margin: 0, fontSize: '0.9rem', fontWeight: 600, color: '#7DD3FC' }}>
+                  Encuadra solo la zona con precio, superficie y barrio
+                </p>
+                <div
+                  ref={cropContainerRef}
+                  style={{
+                    position: 'relative',
+                    display: 'inline-block',
+                    width: '100%',
+                    overflow: 'hidden',
+                    borderRadius: '10px',
+                    border: '1px solid rgba(148,163,184,0.35)',
+                    userSelect: 'none',
+                  }}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={pendingImage.url}
+                    alt="Vista previa para recorte"
+                    draggable={false}
+                    style={{ display: 'block', width: '100%', height: 'auto' }}
+                  />
+                  <div
+                    style={{
+                      position: 'absolute',
+                      left: `${cropRect.x * 100}%`,
+                      top: `${cropRect.y * 100}%`,
+                      width: `${cropRect.w * 100}%`,
+                      height: `${cropRect.h * 100}%`,
+                      border: '2px solid #38BDF8',
+                      boxShadow: '0 0 0 9999px rgba(2, 6, 23, 0.58)',
+                      boxSizing: 'border-box',
+                    }}
+                  >
+                    {(['nw', 'ne', 'sw', 'se'] as const).map((corner) => (
+                      <div
+                        key={corner}
+                        onPointerDown={(ev) => handleCornerPointerDown(corner, ev)}
+                        onPointerMove={handleCornerPointerMove}
+                        onPointerUp={handleCornerPointerUp}
+                        onPointerCancel={handleCornerPointerUp}
+                        style={{
+                          position: 'absolute',
+                          width: '20px',
+                          height: '20px',
+                          borderRadius: '999px',
+                          background: '#38BDF8',
+                          border: '2px solid #020617',
+                          touchAction: 'none',
+                          cursor: corner === 'nw' || corner === 'se' ? 'nwse-resize' : 'nesw-resize',
+                          left: corner === 'nw' || corner === 'sw' ? '-10px' : undefined,
+                          right: corner === 'ne' || corner === 'se' ? '-10px' : undefined,
+                          top: corner === 'nw' || corner === 'ne' ? '-10px' : undefined,
+                          bottom: corner === 'sw' || corner === 'se' ? '-10px' : undefined,
+                        }}
+                      />
+                    ))}
+                  </div>
+                </div>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
+                  <button
+                    type="button"
+                    disabled={ocrStatus === 'loading'}
+                    onClick={() => runOcrOnPending('crop')}
+                    className="editorial-page__button"
+                    style={{ border: 'none', cursor: 'pointer' }}
+                  >
+                    Leer esta zona
+                  </button>
+                  <button
+                    type="button"
+                    disabled={ocrStatus === 'loading'}
+                    onClick={() => runOcrOnPending('full')}
+                    style={{
+                      padding: '10px 16px',
+                      borderRadius: '10px',
+                      border: '1px solid rgba(148,163,184,0.4)',
+                      background: 'transparent',
+                      color: '#F8FAFC',
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    Leer foto entera
+                  </button>
+                </div>
+              </div>
+            )}
             {ocrStatus === 'loading' && (
               <p style={{ color: '#38BDF8', fontWeight: 600 }}>Leyendo texto en tu navegador… {ocrProgress} %</p>
             )}
@@ -862,6 +1102,11 @@ export default function EscanerAnuncio() {
                 <pre style={{ margin: '0 0 8px', whiteSpace: 'pre-wrap', wordBreak: 'break-word', color: '#E2E8F0' }}>
                   {JSON.stringify(
                     {
+                      cropMode: debugPayload.cropMode,
+                      processedSize: `${debugPayload.processedWidth}x${debugPayload.processedHeight}`,
+                      pass1Ms: debugPayload.pass1Ms,
+                      pass2Ms: debugPayload.pass2Ms,
+                      totalMs: debugPayload.totalMs,
                       precio: debugPayload.precio,
                       precioCandidates: debugPayload.precioCandidates,
                       metros: debugPayload.metros,
