@@ -29,6 +29,8 @@ export default function MadridVeredicto() {
   const zonaParam = searchParams.get('zona');
   const distritoParam = searchParams.get('distrito');
   const operacionParam = searchParams.get('operacion');
+  const precioParam = searchParams.get('precio');
+  const superficieParam = searchParams.get('superficie');
 
   const [modalidad, setModalidad] = useState<VeredictoModalidad>(
     operacionParam === 'alquiler' ? 'alquiler' : operacionParam === 'vender' ? 'vender' : 'comprar'
@@ -36,8 +38,12 @@ export default function MadridVeredicto() {
   const operacion: 'Venta' | 'Alquiler' = modalidad === 'alquiler' ? 'Alquiler' : 'Venta';
 
   // Campos del formulario
-  const [precioInput, setPrecioInput] = useState('');
-  const [metrosInput, setMetrosInput] = useState('');
+  const [precioInput, setPrecioInput] = useState(
+    precioParam && Number(precioParam) > 0 ? precioParam : ''
+  );
+  const [metrosInput, setMetrosInput] = useState(
+    superficieParam && Number(superficieParam) > 0 ? superficieParam : ''
+  );
   const [districtOptions, setDistrictOptions] = useState<string[]>([]);
   const [barrioItems, setBarrioItems] = useState<Array<{ name: string; district: string; id?: number | string }>>([]);
   const [selectedDistrict, setSelectedDistrict] = useState('Todos');

@@ -756,13 +756,23 @@ export default function EscanerAnuncio() {
       yNext += 50;
     }
 
-    ctx.fillStyle = '#34D399';
-    ctx.font = 'bold 30px system-ui, sans-serif';
-    ctx.fillText(
-      `Rango objetivo negociación: ${formatEsNumber(confirmedResult.precioObjetivoBajo, 0)} – ${formatEsNumber(confirmedResult.precioObjetivoAlto, 0)} ${unit}`,
-      60,
-      yNext + 10
-    );
+    if (confirmedResult.semaforo === 'encima') {
+      ctx.fillStyle = '#34D399';
+      ctx.font = 'bold 30px system-ui, sans-serif';
+      ctx.fillText(
+        `Rango objetivo negociación: ${formatEsNumber(confirmedResult.precioObjetivoBajo, 0)} – ${formatEsNumber(confirmedResult.precioObjetivoAlto, 0)} ${unit}`,
+        60,
+        yNext + 10
+      );
+    } else {
+      ctx.fillStyle = '#38BDF8';
+      ctx.font = 'bold 24px system-ui, sans-serif';
+      ctx.fillText(
+        'Ya está en línea o por debajo de la referencia: no hace falta pedir rebaja',
+        60,
+        yNext + 10
+      );
+    }
 
     ctx.fillStyle = '#94A3B8';
     ctx.font = '22px system-ui, sans-serif';
@@ -775,15 +785,16 @@ export default function EscanerAnuncio() {
     if (!confirmedResult) return '';
     const unit = confirmedResult.operacion === 'venta' ? '€' : '€/mes';
     const refDec = confirmedResult.operacion === 'venta' ? 0 : 2;
-    const refPart = `Según la serie de oferta del Ayuntamiento de Madrid (${OBSERVED_CUTOFF.shortLabelEs}, ${formatEsNumber(confirmedResult.refOfertaM2, refDec)} €/m²)${
-      confirmedResult.escrituraM2
-        ? ` y la estadística registral ${confirmedResult.escrituraAnio} (${formatEsNumber(confirmedResult.escrituraM2, 0)} €/m²)`
-        : ''
-    }`;
+    const metrosTxt = formatEsNumber(confirmedResult.metros, 0);
+    const precioTxt = formatEsNumber(confirmedResult.precio, 0);
+
     if (confirmedResult.semaforo === 'debajo') {
-      return `Hola, he revisado la vivienda de ${formatEsNumber(confirmedResult.metros, 0)} m² en ${confirmedResult.zone.nombre} publicada en ${formatEsNumber(confirmedResult.precio, 0)} ${unit} (${formatEsNumber(confirmedResult.anuncioM2, refDec)} €/m²). ${refPart}, el precio ya está por debajo de la referencia de la zona y me interesa visitarla cuanto antes.`;
+      return `Hola, he visto la vivienda de ${metrosTxt} m² en ${confirmedResult.zone.nombre} publicada en ${precioTxt} ${unit} y me encaja mucho. Me gustaría concertar una visita cuanto antes si sigue disponible.`;
     }
-    return `Hola, he revisado la vivienda de ${formatEsNumber(confirmedResult.metros, 0)} m² en ${confirmedResult.zone.nombre} publicada en ${formatEsNumber(confirmedResult.precio, 0)} ${unit} (${formatEsNumber(confirmedResult.anuncioM2, refDec)} €/m²). ${refPart}, estaría interesado en negociar en torno a ${formatEsNumber(confirmedResult.precioObjetivoBajo, 0)} – ${formatEsNumber(confirmedResult.precioObjetivoAlto, 0)} ${unit}.`;
+    if (confirmedResult.semaforo === 'linea') {
+      return `Hola, he visto la vivienda de ${metrosTxt} m² en ${confirmedResult.zone.nombre} publicada en ${precioTxt} ${unit}. Me gustaría concertar una visita y saber si hay algo de flexibilidad en las condiciones.`;
+    }
+    return `Hola, he visto la vivienda de ${metrosTxt} m² en ${confirmedResult.zone.nombre} publicada en ${precioTxt} ${unit} (${formatEsNumber(confirmedResult.anuncioM2, refDec)} €/m²). Según la serie de oferta del Ayuntamiento de Madrid (${OBSERVED_CUTOFF.shortLabelEs}, ${formatEsNumber(confirmedResult.refOfertaM2, refDec)} €/m²), una referencia orientativa estaría en torno a ${formatEsNumber(confirmedResult.precioObjetivoBajo, 0)} – ${formatEsNumber(confirmedResult.precioObjetivoAlto, 0)} ${unit}. ¿Habría algo de margen para negociar? Muchas gracias.`;
   }, [confirmedResult]);
 
   const fichaPath = confirmedResult
@@ -1292,8 +1303,14 @@ export default function EscanerAnuncio() {
                   )}
                   <li>
                     <strong>Precio objetivo orientativo para negociar:</strong>{' '}
-                    {formatEsNumber(confirmedResult.precioObjetivoBajo, 0)} – {formatEsNumber(confirmedResult.precioObjetivoAlto, 0)}{' '}
-                    {confirmedResult.operacion === 'venta' ? '€' : '€/mes'}
+                    {confirmedResult.semaforo === 'encima' ? (
+                      <>
+                        {formatEsNumber(confirmedResult.precioObjetivoBajo, 0)} – {formatEsNumber(confirmedResult.precioObjetivoAlto, 0)}{' '}
+                        {confirmedResult.operacion === 'venta' ? '€' : '€/mes'}
+                      </>
+                    ) : (
+                      'Ya está en línea o por debajo de la referencia: no hace falta pedir rebaja'
+                    )}
                   </li>
                 </ul>
                 {confirmedResult.escrituraM2 && (
@@ -1325,7 +1342,17 @@ export default function EscanerAnuncio() {
                   </div>
                 </div>
 
-                <p className="editorial-page__note" style={{ marginTop: '12px' }}>
+                <p
+                  className="editorial-page__note"
+                  style={{
+                    marginTop: '12px',
+                    background: 'rgba(15, 23, 42, 0.85)',
+                    color: '#CBD5E1',
+                    padding: '12px 14px',
+                    borderRadius: '10px',
+                    border: '1px solid rgba(148, 163, 184, 0.28)',
+                  }}
+                >
                   Referencia estadística informativa basada en series de oferta y registro; no es una tasación oficial.
                 </p>
               </section>
@@ -1368,7 +1395,9 @@ export default function EscanerAnuncio() {
                 {copyFeedback && <p style={{ color: '#34D399', marginTop: '8px', fontSize: '0.9rem' }}>{copyFeedback}</p>}
                 <div className="editorial-page__actions" style={{ marginTop: '14px' }}>
                   <Link href={fichaPath}>Ver ficha completa de {confirmedResult.zone.nombre}</Link>
-                  <Link href={`/madrid/veredicto?${confirmedResult.zone.kind === 'barrio' ? `zona=${encodeURIComponent(confirmedResult.zone.nombre)}` : `distrito=${encodeURIComponent(confirmedResult.zone.nombre)}`}&operacion=${confirmedResult.operacion}`}>
+                  <Link
+                    href={`/madrid/veredicto?${confirmedResult.zone.kind === 'barrio' ? `zona=${encodeURIComponent(confirmedResult.zone.nombre)}` : `distrito=${encodeURIComponent(confirmedResult.zone.nombre)}`}&precio=${confirmedResult.precio}&superficie=${confirmedResult.metros}&operacion=${confirmedResult.operacion}`}
+                  >
                     Abrir en Veredicto avanzado
                   </Link>
                 </div>
