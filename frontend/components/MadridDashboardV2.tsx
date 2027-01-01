@@ -29,6 +29,7 @@ import { useIsMobile } from '../hooks/useIsMobile';
 import { useComparacion } from '../hooks/useComparacion';
 import { useZonaSeleccionada } from '../hooks/useZonaSeleccionada';
 import { FichaZonaDesktop, FichaZonaMovil } from './ZonaSelectionPanels';
+import territories from '../lib/madrid-seo-territories.json';
 import SegmentedControl from './SegmentedControl';
 import ZoneDropdownList from './ZoneDropdownList';
 import { DashboardMapLegend, DashboardMapStatus } from './DashboardMapChrome';
@@ -762,7 +763,7 @@ const MadridDashboardV2: React.FC = () => {
 
   // Accordion states (closed by default to level sidebar with maps)
   const [isPurchaseSimOpen, setIsPurchaseSimOpen] = useState<boolean>(false);
-  const [isRentSimOpen, setIsRentSimOpen] = useState<boolean>(false);
+  const [isRentSimOpen, setIsRentSimOpen] = useState<boolean>(true);
   const [isInvSimOpen, setIsInvSimOpen] = useState<boolean>(false);
   const [isVentaMoreOpen, setIsVentaMoreOpen] = useState<boolean>(false);
 
@@ -931,7 +932,18 @@ const MadridDashboardV2: React.FC = () => {
     const query = heatmapSearch.trim().toLocaleLowerCase('es');
     return query ? heatmapData.filter(row => String(row.zona || '').toLocaleLowerCase('es').includes(query)) : heatmapData;
   }, [heatmapData, heatmapSearch]);
-  const desktopDisplayedZone = desktopZoneHover || desktopPinnedZone;
+  const resolveZoneFichaHref = useCallback((kind: 'barrio' | 'distrito', name: string): string | null => {
+    const norm = normalizeZoneLabel(name);
+    if (!norm || norm === 'todos' || norm === 'madrid') return null;
+    if (kind === 'barrio') {
+      const match = territories.barrios.find((b) => normalizeZoneLabel(b.nombre) === norm);
+      return match ? `/madrid/barrio/${match.slug}` : null;
+    }
+    const match = territories.distritos.find((d) => normalizeZoneLabel(d.nombre) === norm);
+    return match ? `/madrid/distrito/${match.slug}` : null;
+  }, []);
+
+  const desktopDisplayedZone = desktopPinnedZone || desktopZoneHover;
   const displayedMapFeature = isMobile ? selectedMapFeature : desktopDisplayedZone?.zoneId || activeMapFeature;
   const displayedZoneData = isMobile
     ? (selectedMapFeature
@@ -1034,12 +1046,13 @@ const MadridDashboardV2: React.FC = () => {
     }
     const hoverContext = desktopZoneHoverRef.current;
     const matchesHover = district && hoverContext && normalizeZoneLabel(district) === normalizeZoneLabel(hoverContext.zoneId);
-    const isAlreadySelected = Boolean(district && normalizeZoneLabel(selectedDistrict) === normalizeZoneLabel(district));
+    const isAlreadyPinned = Boolean(district && desktopPinnedZone && normalizeZoneLabel(desktopPinnedZone.zoneId) === normalizeZoneLabel(district));
+    const isAlreadySelected = isAlreadyPinned || Boolean(district && selectedBarrio === 'Todos' && normalizeZoneLabel(selectedDistrict) === normalizeZoneLabel(district));
     selectZone((isAlreadySelected || !district) ? null : matchesHover ? hoverContext!.zoneId : district);
     setDesktopPinnedZone(!isAlreadySelected && matchesHover ? hoverContext : null);
     setSelectedDistrict(isAlreadySelected || !district ? 'Todos' : district);
     setSelectedBarrio('Todos');
-  }, [isMobile, selectZone, selectedDistrict]);
+  }, [isMobile, selectZone, selectedDistrict, selectedBarrio, desktopPinnedZone]);
   const handleMapBarrioClick = useCallback((barrio: string | null) => {
     if (isMobile) {
       selectZone(barrio);
@@ -1047,7 +1060,8 @@ const MadridDashboardV2: React.FC = () => {
     }
     const hoverContext = desktopZoneHoverRef.current;
     const matchesHover = barrio && hoverContext && normalizeZoneLabel(barrio) === normalizeZoneLabel(hoverContext.zoneId);
-    const isAlreadySelected = Boolean(barrio && normalizeZoneLabel(selectedBarrio) === normalizeZoneLabel(barrio));
+    const isAlreadyPinned = Boolean(barrio && desktopPinnedZone && normalizeZoneLabel(desktopPinnedZone.zoneId) === normalizeZoneLabel(barrio));
+    const isAlreadySelected = isAlreadyPinned || Boolean(barrio && normalizeZoneLabel(selectedBarrio) === normalizeZoneLabel(barrio));
     selectZone((isAlreadySelected || !barrio) ? null : matchesHover ? hoverContext!.zoneId : barrio);
     setDesktopPinnedZone(!isAlreadySelected && matchesHover ? hoverContext : null);
     if (isAlreadySelected || !barrio) {
@@ -1058,7 +1072,7 @@ const MadridDashboardV2: React.FC = () => {
       setSelectedDistrict(feature?.distrito || 'Todos');
       setSelectedBarrio(barrio);
     }
-  }, [isMobile, selectZone, selectedBarrio, mapData.neighborhoods]);
+  }, [isMobile, selectZone, selectedBarrio, mapData.neighborhoods, desktopPinnedZone]);
 
   useEffect(() => {
     if (!isMobile || !selectedMapFeature) return;
@@ -3044,7 +3058,25 @@ const MadridDashboardV2: React.FC = () => {
                   {!isMobile && (
                     <div className="v2-kpi-context" aria-live="polite">
                       <div>
-                        <strong>{selectedBarrio !== 'Todos' ? formatZoneOption(selectedBarrio) : selectedDistrict !== 'Todos' ? formatZoneOption(selectedDistrict) : 'Madrid'}</strong>
+                        {(() => {
+                          const zoneLabel = selectedBarrio !== 'Todos' ? formatZoneOption(selectedBarrio) : selectedDistrict !== 'Todos' ? formatZoneOption(selectedDistrict) : 'Madrid';
+                          const zoneHref = selectedBarrio !== 'Todos'
+                            ? resolveZoneFichaHref('barrio', selectedBarrio)
+                            : selectedDistrict !== 'Todos'
+                              ? resolveZoneFichaHref('distrito', selectedDistrict)
+                              : null;
+                          return zoneHref ? (
+                            <Link
+                              href={zoneHref}
+                              className="v2-kpi-context-link"
+                              style={{ color: '#38BDF8', textDecoration: 'underline', textUnderlineOffset: '4px', cursor: 'pointer' }}
+                            >
+                              <strong>{zoneLabel}</strong>
+                            </Link>
+                          ) : (
+                            <strong>{zoneLabel}</strong>
+                          );
+                        })()}
                         {selectedDistrict !== 'Todos' && <small>{selectedBarrio !== 'Todos' ? `${formatZoneOption(selectedDistrict)} › ${formatZoneOption(selectedBarrio)}` : `Distrito · ${formatZoneOption(selectedDistrict)}`}</small>}
                       </div>
                     </div>
@@ -4165,7 +4197,7 @@ const MadridDashboardV2: React.FC = () => {
                       </div>
                     </div>
                   </CardLoadingOverlay>
-                  {!isMobile && desktopDisplayedZone && <FichaZonaDesktop
+                  {p.id === activeProfile.id && !isMobile && desktopDisplayedZone && <FichaZonaDesktop
                     zone={desktopDisplayedZone.zoneId}
                     zoneType={desktopDisplayedZone.zoneType === 'districts' ? 'DISTRITO' : 'BARRIO'}
                     noData={mapFeatureNoData}
@@ -4173,6 +4205,7 @@ const MadridDashboardV2: React.FC = () => {
                     position={{ point: desktopDisplayedZone.point, bounds: desktopDisplayedZone.bounds }}
                     style={{ maxWidth: Math.max(120, desktopDisplayedZone.bounds.right - desktopDisplayedZone.bounds.left - 16) }}
                     pinned={Boolean(desktopPinnedZone && normalizeZoneLabel(selectedMapFeature || '') === normalizeZoneLabel(desktopPinnedZone.zoneId))}
+                    fichaHref={desktopDisplayedZone ? resolveZoneFichaHref(desktopDisplayedZone.zoneType === 'districts' ? 'distrito' : 'barrio', desktopDisplayedZone.zoneId) : null}
                     rank={mapFeatureRankLabel}
                     primaryLabel={mapFeaturePrimaryLabel}
                     primaryValue={mapFeaturePrimary}
@@ -4181,7 +4214,7 @@ const MadridDashboardV2: React.FC = () => {
                     delta={mapFeatureDeltaLabel}
                     onClose={() => { clearSelection(); desktopZoneHoverRef.current = null; setDesktopZoneHover(null); setDesktopPinnedZone(null); }}
                   />}
-                  {isMobile && selectedMapFeature && <FichaZonaMovil
+                  {p.id === activeProfile.id && isMobile && selectedMapFeature && <FichaZonaMovil
                     zone={formatZoneOption(selectedMapFeature)}
                     zoneType={mapFeatureIsDistrict ? 'DISTRITO' : 'BARRIO'}
                     badge={isProjectionPeriod ? 'Estimación' : null}
@@ -4238,6 +4271,31 @@ const MadridDashboardV2: React.FC = () => {
                       >
                         Comparar
                       </button>
+                      {(() => {
+                        const fichaHref = selectedMapFeature
+                          ? resolveZoneFichaHref(mapFeatureIsDistrict ? 'distrito' : 'barrio', selectedMapFeature)
+                          : null;
+                        return fichaHref ? (
+                          <Link
+                            href={fichaHref}
+                            style={{
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              padding: '7px 12px',
+                              borderRadius: '8px',
+                              background: 'rgba(56, 189, 248, 0.16)',
+                              border: '1px solid rgba(56, 189, 248, 0.45)',
+                              color: '#38BDF8',
+                              fontSize: '12px',
+                              fontWeight: 600,
+                              textDecoration: 'none',
+                            }}
+                          >
+                            Ver ficha completa
+                          </Link>
+                        ) : null;
+                      })()}
                     </div>
                   </FichaZonaMovil>}
                   <DashboardMapLegend

@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import { createPortal } from 'react-dom';
 import './ZonaSelectionPanels.css';
 
@@ -16,6 +17,7 @@ type ZonaPanelProps = {
   badge?: string | null;
   noData?: boolean;
   projectionWithoutHistory?: boolean;
+  fichaHref?: string | null;
 };
 
 type DesktopCardPosition = {
@@ -46,7 +48,7 @@ function AvisoSinDatosMovil({ zoneType = 'BARRIO', zone, projectionWithoutHistor
   </div>;
 }
 
-export function FichaZonaDesktop({ zone, rank, primaryLabel, primaryValue, secondaryLabel, secondaryValue, delta, onClose, zoneType, position, pinned, style, noData, projectionWithoutHistory }: DesktopZonaPanelProps & Pick<ZonaPanelProps, 'noData' | 'projectionWithoutHistory'>) {
+export function FichaZonaDesktop({ zone, rank, primaryLabel, primaryValue, secondaryLabel, secondaryValue, delta, onClose, zoneType, position, pinned, style, noData, projectionWithoutHistory, fichaHref }: DesktopZonaPanelProps & Pick<ZonaPanelProps, 'noData' | 'projectionWithoutHistory'>) {
   const [mounted, setMounted] = useState(false);
   const panelRef = useRef<HTMLElement>(null);
   useEffect(() => setMounted(true), []);
@@ -69,13 +71,30 @@ export function FichaZonaDesktop({ zone, rank, primaryLabel, primaryValue, secon
   }, [mounted, position, zone, rank, primaryValue, secondaryValue, delta]);
 
   if (!mounted || typeof document === 'undefined' || !position) return null;
-  return createPortal(<aside ref={panelRef} className="zona-panel zona-panel-desktop" style={style} role="status" aria-live="polite">
+  return createPortal(<aside ref={panelRef} className="zona-panel zona-panel-desktop" style={{ ...style, pointerEvents: pinned ? 'auto' : 'none' }} role="status" aria-live="polite">
     <div className="zona-panel-top"><div className="zona-panel-heading"><span className="zona-panel-kind">{zoneType}</span><strong>{zone}</strong>{rank && <span>{rank}</span>}</div>{pinned && <button type="button" className="zona-panel-close" aria-label="Quitar zona seleccionada" onClick={onClose}>×</button>}</div>
     {noData ? <AvisoSinDatosDesktop projectionWithoutHistory={projectionWithoutHistory} /> : <><dl>
       <div><dt>{primaryLabel}</dt><dd>{primaryValue}</dd></div>
       <div><dt>{secondaryLabel}</dt><dd>{secondaryValue}</dd></div>
     </dl>
     {delta && <p>{delta}</p>}</>}
+    {pinned && fichaHref && (
+      <div style={{ marginTop: '10px', paddingTop: '8px', borderTop: '1px solid rgba(148, 163, 184, 0.2)' }}>
+        <Link
+          href={fichaHref}
+          style={{
+            display: 'inline-block',
+            fontSize: '12px',
+            fontWeight: 600,
+            color: '#38BDF8',
+            textDecoration: 'underline',
+            textUnderlineOffset: '3px',
+          }}
+        >
+          Ver ficha completa
+        </Link>
+      </div>
+    )}
   </aside>, document.body);
 }
 
