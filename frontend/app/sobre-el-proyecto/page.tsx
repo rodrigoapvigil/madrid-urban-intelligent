@@ -15,6 +15,11 @@ export default function AboutPage() {
       <SiteHeader />
       <main className="editorial-page">
         <div className="editorial-page__inner">
+          <nav className="editorial-breadcrumbs" aria-label="Migas de pan">
+            <Link href="/">Inicio</Link>
+            <span aria-hidden="true">/</span>
+            <span>Sobre el proyecto</span>
+          </nav>
           <p className="editorial-page__eyebrow">Sobre el proyecto</p>
           <h1>Una lectura objetiva y transparente del mercado de Madrid.</h1>
           <p className="editorial-page__lead">
@@ -89,7 +94,7 @@ export default function AboutPage() {
             </p>
             <p>
               <a href="https://github.com/rodrigoapvigil/madrid-urban-intelligent/issues" target="_blank" rel="noopener noreferrer">
-                Canal oficial de incidencias y soporte en GitHub ↗
+                Canal oficial de incidencias y soporte en GitHub
               </a>
             </p>
           </section>

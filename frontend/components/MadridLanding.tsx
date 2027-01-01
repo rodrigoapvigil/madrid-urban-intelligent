@@ -7,12 +7,11 @@ import { useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import Image from 'next/image';
-import { ArrowUpRight } from 'lucide-react';
 import { PRICE_ANALYSIS_LABEL } from '../lib/product-copy';
 import { OBSERVED_CUTOFF, PROJECTION_START, SOURCE_ATTRIBUTION } from '../lib/dmiyc-config';
 import DeferredMadridDistrictMap from './DeferredMadridDistrictMap';
 import MadridHeroArtwork from './MadridHeroArtwork';
-import LandingTrend from './LandingTrend';
+import LandingTrend, { type FlowPoint } from './LandingTrend';
 import MadridMarquee from './MadridMarquee';
 import { StatCounter } from './MadridStatsCounter';
 import './MadridLanding.css';
@@ -27,7 +26,7 @@ const profiles = [
 ];
 
 
-export default function MadridLanding() {
+export default function MadridLanding({ trendData = [] }: { trendData?: FlowPoint[] }) {
   const [trendHighlight, setTrendHighlight] = useState<'real' | 'prediction' | 'all'>('all');
   const [globeReady, setGlobeReady] = useState(false);
   const closingRef = useRef<HTMLElement | null>(null);
@@ -53,7 +52,7 @@ export default function MadridLanding() {
   return (
     <div className="mi-home" id="inicio">
       <BackgroundAurora />
-      <SiteHeader activePath="/" ctaText="Colabora con nosotros" ctaHref="/contacto" appearance="aurora" compactBrand />
+      <SiteHeader activePath="/" appearance="aurora" />
 
       <main id="contenido-principal">
         {/* 0. HERO: Claridad en 3 segundos */}
@@ -103,9 +102,8 @@ export default function MadridLanding() {
                     >
                       <div className="mi-auros-feature__header">
                         <h3>Datos de oferta observados</h3>
-                        <span className="mi-auros-arrow" aria-hidden="true"><ArrowUpRight /></span>
                       </div>
-                      <p>Trayectoria consolidada de transacciones reales mes a mes desde 2023, sin distorsión de anuncios inflados.</p>
+                      <p>Trayectoria consolidada de precios de oferta observados mes a mes desde 2023 (Ayuntamiento de Madrid · Idealista).</p>
                     </Link>
 
                     <div 
@@ -115,7 +113,6 @@ export default function MadridLanding() {
                     >
                       <div className="mi-auros-feature__header">
                         <h3>Modelado predictivo XGBoost (2023–2028)</h3>
-                        <span className="mi-auros-arrow" aria-hidden="true"><ArrowUpRight /></span>
                       </div>
                       <p>Modelos predictivos calibrados por distrito que proyectan la evolución del precio distinguiendo el dato oficial de la estimación.</p>
                     </div>
@@ -128,7 +125,6 @@ export default function MadridLanding() {
                     >
                       <div className="mi-auros-feature__header">
                         <h3>Rigor metodológico y fuentes</h3>
-                        <span className="mi-auros-arrow" aria-hidden="true"><ArrowUpRight /></span>
                       </div>
                       <p>Auditoría constante contra registros públicos y compraventas oficiales para garantizar máxima certidumbre.</p>
                     </Link>
@@ -137,7 +133,7 @@ export default function MadridLanding() {
 
                 {/* Right side: Grand Visual Pane with the Trend Chart */}
                 <div className="mi-auros-visual">
-                  <LandingTrend highlightMode={trendHighlight} />
+                  <LandingTrend data={trendData} highlightMode={trendHighlight} />
                 </div>
               </div>
             </div>
@@ -165,23 +161,8 @@ export default function MadridLanding() {
                         <strong>{title}</strong>
                         <small>{text}</small>
                       </span>
-                      <span className="mi-profile__arrow"><ArrowUpRight aria-hidden="true"/></span>
                     </Link>
                   ))}
-                  <Link href="/madrid/veredicto" className="mi-verdict">
-                    <span>
-                      <strong>{PRICE_ANALYSIS_LABEL}</strong>
-                      <small>Compara el precio anunciado con precios de oferta observados en su zona. Es una referencia informativa, no una tasación.</small>
-                    </span>
-                    <ArrowUpRight aria-hidden="true"/>
-                  </Link>
-                  <Link href="/madrid/escaner" className="mi-verdict" style={{ marginTop: '10px' }}>
-                    <span>
-                      <strong>Escanea un anuncio y mira si está caro</strong>
-                      <small>Sube una captura o foto del anuncio (100 % en tu navegador) y compáralo con su barrio.</small>
-                    </span>
-                    <ArrowUpRight aria-hidden="true"/>
-                  </Link>
                 </div>
                 <aside className="mi-city-visual">
                   <DeferredMadridDistrictMap/>
@@ -218,7 +199,7 @@ export default function MadridLanding() {
                 <span className="mi-scale__stat-label">DISTRITOS</span>
                 <div className="mi-scale__stat-bottom">
                   <strong className="mi-scale__stat-number"><StatCounter end={21} /></strong>
-                  <small className="mi-scale__stat-desc">Cobertura total de la capital de punta a punta</small>
+                  <small className="mi-scale__stat-desc">Cobertura total de la capital · Ayuntamiento de Madrid (2026)</small>
                 </div>
               </article>
 
@@ -227,7 +208,7 @@ export default function MadridLanding() {
                 <span className="mi-scale__stat-label">BARRIOS</span>
                 <div className="mi-scale__stat-bottom">
                   <strong className="mi-scale__stat-number"><StatCounter end={131} /></strong>
-                  <small className="mi-scale__stat-desc">El detalle quirúrgico detrás de cada tendencia</small>
+                  <small className="mi-scale__stat-desc">125 con serie de venta y 121 en alquiler · Ayto. Madrid ({OBSERVED_CUTOFF.shortLabelEs})</small>
                 </div>
               </article>
 
@@ -235,8 +216,8 @@ export default function MadridLanding() {
               <article className="mi-scale__stat mi-scale__stat--population">
                 <span className="mi-scale__stat-label">HABITANTES</span>
                 <div className="mi-scale__stat-bottom">
-                  <strong className="mi-scale__stat-number"><StatCounter end={3.49} decimals={2} unit="M" /></strong>
-                  <small className="mi-scale__stat-desc">Padrón oficial a 1 de enero de 2026</small>
+                  <strong className="mi-scale__stat-number"><StatCounter end={3.50} decimals={2} unit="M" /></strong>
+                  <small className="mi-scale__stat-desc">3.497.277 habitantes · Padrón Municipal Ayto. de Madrid (2026)</small>
                 </div>
               </article>
 

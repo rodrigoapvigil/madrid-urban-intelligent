@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { MethodologySequence } from '../../components/MethodologySequence';
 import { SiteFooter, SiteHeader } from '../../components/SiteChrome';
 import { MODEL_VALIDATION_METRICS, OBSERVED_CUTOFF, PROJECTION_START, SOURCE_ATTRIBUTION, SOURCE_SERIES, TERRITORIAL_COVERAGE } from '../../lib/dmiyc-config';
@@ -34,6 +35,11 @@ export default function MethodologyPage() {
       <SiteHeader />
       <main className="editorial-page editorial-page--methodology">
         <div className="editorial-page__inner">
+          <nav className="editorial-breadcrumbs editorial-breadcrumbs--dark" aria-label="Migas de pan">
+            <Link href="/">Inicio</Link>
+            <span aria-hidden="true">/</span>
+            <span>Metodología</span>
+          </nav>
           <section className="methodology-gallery" aria-labelledby="methodology-gallery-title">
             <div className="methodology-gallery__intro">
               <p className="editorial-page__eyebrow">La anatomía del proyecto</p>
@@ -51,66 +57,78 @@ export default function MethodologyPage() {
               <article>
                 <span>01</span>
                 <h3>Series de oferta observadas</h3>
-                <p>Las series históricas proceden del <strong>{SOURCE_ATTRIBUTION}</strong>: en alquiler la serie <strong>{SOURCE_SERIES.alquiler.serieId}</strong> ({SOURCE_SERIES.alquiler.tabla}, {SOURCE_SERIES.alquiler.periodo}) y en venta la serie <strong>{SOURCE_SERIES.venta.serieId}</strong> ({SOURCE_SERIES.venta.tabla}, actualización de {SOURCE_SERIES.venta.serieAnterior}, {SOURCE_SERIES.venta.periodo}). El corte observado llega hasta <strong>{OBSERVED_CUTOFF.labelEs}</strong> ({OBSERVED_CUTOFF.iso}); desde <strong>{PROJECTION_START.labelEs}</strong> ({PROJECTION_START.iso}) son estimaciones del modelo. Los indicadores de renta usan fuentes del INE.</p>
+                <p>
+                  Datos del <strong>{SOURCE_ATTRIBUTION}</strong>: serie <strong>{SOURCE_SERIES.alquiler.serieId}</strong> en alquiler y <strong>{SOURCE_SERIES.venta.serieId}</strong> en venta. Corte observado hasta <strong>{OBSERVED_CUTOFF.labelEs}</strong>; desde <strong>{PROJECTION_START.labelEs}</strong> son estimaciones del modelo. Renta de hogares vía INE.
+                </p>
               </article>
               <article>
                 <span>02</span>
                 <h3>Cobertura territorial ({TERRITORIAL_COVERAGE.barriosOficiales} barrios)</h3>
-                <p>Las tablas municipales suman {TERRITORIAL_COVERAGE.unidadesSerieMunicipal} unidades ({TERRITORIAL_COVERAGE.distritosOficiales} distritos + {TERRITORIAL_COVERAGE.barriosOficiales} barrios oficiales). Tienen serie en venta {TERRITORIAL_COVERAGE.barriosConSerieVenta} barrios (quedan fuera sin muestra {TERRITORIAL_COVERAGE.barriosExcluidosSinSerie.join(', ')}) y {TERRITORIAL_COVERAGE.barriosConSerieAlquiler} en alquiler (además sin muestra {TERRITORIAL_COVERAGE.barriosAdicionalesSinAlquiler.join(', ')}). El código es Apache License 2.0.</p>
+                <p>
+                  Cobertura municipal de {TERRITORIAL_COVERAGE.distritosOficiales} distritos y {TERRITORIAL_COVERAGE.barriosOficiales} barrios oficiales: <strong>{TERRITORIAL_COVERAGE.barriosConSerieVenta} con serie en venta</strong> y <strong>{TERRITORIAL_COVERAGE.barriosConSerieAlquiler} en alquiler</strong>. Los barrios sin muestra suficiente muestran tramado y referencia del distrito, nunca ceros inventados.
+                </p>
               </article>
               <article>
                 <span>03</span>
                 <h3>Validación y límites</h3>
-                <p>{MODEL_VALIDATION_METRICS.notaExplicativa} En términos llanos: el precio de oferta observado puede situarse alrededor de {MODEL_VALIDATION_METRICS.barrio.venta.maeLabel} por encima o por debajo en venta por barrio ({MODEL_VALIDATION_METRICS.distrito.venta.maeLabel} por distrito) y {MODEL_VALIDATION_METRICS.barrio.alquiler.maeLabel} en alquiler por barrio ({MODEL_VALIDATION_METRICS.distrito.alquiler.maeLabel} por distrito). Una estimación estadística no es una tasación ni garantiza precios futuros.</p>
+                <p>
+                  Error validado a horizonte de 2 meses (octubre-noviembre 2026, sin fuga de datos): <strong>{MODEL_VALIDATION_METRICS.barrio.venta.maeLabel}</strong> en venta y <strong>{MODEL_VALIDATION_METRICS.barrio.alquiler.maeLabel}</strong> en alquiler por barrio ({MODEL_VALIDATION_METRICS.distrito.venta.maeLabel} / {MODEL_VALIDATION_METRICS.distrito.alquiler.maeLabel} por distrito). El error crece en horizontes largos; no es tasación.
+                </p>
               </article>
             </div>
-            <div style={{ marginTop: '1.5rem', overflowX: 'auto' }}>
-              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.92rem' }}>
-                <thead>
-                  <tr style={{ textAlign: 'left', borderBottom: '1px solid rgba(255,255,255,0.18)' }}>
-                    <th style={{ padding: '0.55rem 0.5rem' }}>Nivel</th>
-                    <th style={{ padding: '0.55rem 0.5rem' }}>Mercado</th>
-                    <th style={{ padding: '0.55rem 0.5rem' }}>Error medio (MAE)</th>
-                    <th style={{ padding: '0.55rem 0.5rem' }}>Error relativo (MAPE)</th>
-                    <th style={{ padding: '0.55rem 0.5rem' }}>Muestra (N)</th>
-                    <th style={{ padding: '0.55rem 0.5rem' }}>Periodo ciego</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
-                    <td style={{ padding: '0.5rem' }}>Distrito</td>
-                    <td style={{ padding: '0.5rem' }}>Venta</td>
-                    <td style={{ padding: '0.5rem' }}>{MODEL_VALIDATION_METRICS.distrito.venta.maeLabel}</td>
-                    <td style={{ padding: '0.5rem' }}>{MODEL_VALIDATION_METRICS.distrito.venta.mapeLabel}</td>
-                    <td style={{ padding: '0.5rem' }}>{MODEL_VALIDATION_METRICS.distrito.venta.n}</td>
-                    <td style={{ padding: '0.5rem' }}>{MODEL_VALIDATION_METRICS.periodo}</td>
-                  </tr>
-                  <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
-                    <td style={{ padding: '0.5rem' }}>Distrito</td>
-                    <td style={{ padding: '0.5rem' }}>Alquiler</td>
-                    <td style={{ padding: '0.5rem' }}>{MODEL_VALIDATION_METRICS.distrito.alquiler.maeLabel}</td>
-                    <td style={{ padding: '0.5rem' }}>{MODEL_VALIDATION_METRICS.distrito.alquiler.mapeLabel}</td>
-                    <td style={{ padding: '0.5rem' }}>{MODEL_VALIDATION_METRICS.distrito.alquiler.n}</td>
-                    <td style={{ padding: '0.5rem' }}>{MODEL_VALIDATION_METRICS.periodo}</td>
-                  </tr>
-                  <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
-                    <td style={{ padding: '0.5rem' }}>Barrio</td>
-                    <td style={{ padding: '0.5rem' }}>Venta</td>
-                    <td style={{ padding: '0.5rem' }}>{MODEL_VALIDATION_METRICS.barrio.venta.maeLabel}</td>
-                    <td style={{ padding: '0.5rem' }}>{MODEL_VALIDATION_METRICS.barrio.venta.mapeLabel}</td>
-                    <td style={{ padding: '0.5rem' }}>{MODEL_VALIDATION_METRICS.barrio.venta.n}</td>
-                    <td style={{ padding: '0.5rem' }}>{MODEL_VALIDATION_METRICS.periodo}</td>
-                  </tr>
-                  <tr>
-                    <td style={{ padding: '0.5rem' }}>Barrio</td>
-                    <td style={{ padding: '0.5rem' }}>Alquiler</td>
-                    <td style={{ padding: '0.5rem' }}>{MODEL_VALIDATION_METRICS.barrio.alquiler.maeLabel}</td>
-                    <td style={{ padding: '0.5rem' }}>{MODEL_VALIDATION_METRICS.barrio.alquiler.mapeLabel}</td>
-                    <td style={{ padding: '0.5rem' }}>{MODEL_VALIDATION_METRICS.barrio.alquiler.n}</td>
-                    <td style={{ padding: '0.5rem' }}>{MODEL_VALIDATION_METRICS.periodo}</td>
-                  </tr>
-                </tbody>
-              </table>
+            <div className="methodology-error-card">
+              <div className="methodology-error-card__header">
+                <h3>Tabla de error en validación ciega ({MODEL_VALIDATION_METRICS.periodo})</h3>
+                <p>Horizonte T+1 / T+2 · {MODEL_VALIDATION_METRICS.notaExplicativa}</p>
+              </div>
+              <div className="methodology-error-card__table-wrap">
+                <table className="methodology-error-table">
+                  <thead>
+                    <tr>
+                      <th>Nivel</th>
+                      <th>Mercado</th>
+                      <th>Error medio (MAE)</th>
+                      <th>Error relativo (MAPE)</th>
+                      <th>Muestra (N)</th>
+                      <th>Periodo ciego</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td data-label="Nivel">Distrito</td>
+                      <td data-label="Mercado">Venta</td>
+                      <td data-label="MAE">{MODEL_VALIDATION_METRICS.distrito.venta.maeLabel}</td>
+                      <td data-label="MAPE">{MODEL_VALIDATION_METRICS.distrito.venta.mapeLabel}</td>
+                      <td data-label="Muestra">{MODEL_VALIDATION_METRICS.distrito.venta.n}</td>
+                      <td data-label="Periodo">{MODEL_VALIDATION_METRICS.periodo}</td>
+                    </tr>
+                    <tr>
+                      <td data-label="Nivel">Distrito</td>
+                      <td data-label="Mercado">Alquiler</td>
+                      <td data-label="MAE">{MODEL_VALIDATION_METRICS.distrito.alquiler.maeLabel}</td>
+                      <td data-label="MAPE">{MODEL_VALIDATION_METRICS.distrito.alquiler.mapeLabel}</td>
+                      <td data-label="Muestra">{MODEL_VALIDATION_METRICS.distrito.alquiler.n}</td>
+                      <td data-label="Periodo">{MODEL_VALIDATION_METRICS.periodo}</td>
+                    </tr>
+                    <tr>
+                      <td data-label="Nivel">Barrio</td>
+                      <td data-label="Mercado">Venta</td>
+                      <td data-label="MAE">{MODEL_VALIDATION_METRICS.barrio.venta.maeLabel}</td>
+                      <td data-label="MAPE">{MODEL_VALIDATION_METRICS.barrio.venta.mapeLabel}</td>
+                      <td data-label="Muestra">{MODEL_VALIDATION_METRICS.barrio.venta.n}</td>
+                      <td data-label="Periodo">{MODEL_VALIDATION_METRICS.periodo}</td>
+                    </tr>
+                    <tr>
+                      <td data-label="Nivel">Barrio</td>
+                      <td data-label="Mercado">Alquiler</td>
+                      <td data-label="MAE">{MODEL_VALIDATION_METRICS.barrio.alquiler.maeLabel}</td>
+                      <td data-label="MAPE">{MODEL_VALIDATION_METRICS.barrio.alquiler.mapeLabel}</td>
+                      <td data-label="Muestra">{MODEL_VALIDATION_METRICS.barrio.alquiler.n}</td>
+                      <td data-label="Periodo">{MODEL_VALIDATION_METRICS.periodo}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
             </div>
           </section>
         </div>

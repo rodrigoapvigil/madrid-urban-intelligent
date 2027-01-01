@@ -156,7 +156,7 @@ export default function ContactForm() {
 
       <button className="contact-form__submit" type="submit" disabled={status === 'sending'}>
         {status === 'sending' && <span className="contact-form__spinner" aria-hidden="true" />}
-        {status === 'sending' ? 'Enviando…' : status === 'error' ? 'Reintentar envío ↗' : 'Enviar mensaje ↗'}
+        {status === 'sending' ? 'Enviando…' : status === 'error' ? 'Reintentar envío' : 'Enviar mensaje'}
       </button>
       <p className="contact-form__privacy-note">Tus datos se usarán únicamente para gestionar y responder tu consulta. Consulta la <Link href="/privacidad" target="_blank">Política de privacidad</Link>.</p>
 

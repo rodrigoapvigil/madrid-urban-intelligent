@@ -1,7 +1,6 @@
 'use client';
 
 import Link from 'next/link';
-import { ArrowUpRight } from 'lucide-react';
 
 const ARTICLES = [
   {
@@ -55,9 +54,6 @@ export default function MadridInsights() {
             <Link href={art.href} key={art.title} className="mi-insight-card">
               <div className="mi-insight-card__top">
                 <span className="mi-insight-card__tag">{art.tag}</span>
-                <span className="mi-insight-card__arrow" aria-hidden="true">
-                  <ArrowUpRight />
-                </span>
               </div>
               <div className="mi-insight-card__body">
                 <p className="mi-insight-card__kicker">{art.kicker}</p>

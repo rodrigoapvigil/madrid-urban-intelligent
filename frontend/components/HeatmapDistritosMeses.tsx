@@ -442,7 +442,7 @@ export const HeatmapDistritosMeses: React.FC<HeatmapDistritosMesesProps> = ({
               className="hdm-footer-link"
               title="Consultar Ficha Técnica y Códice Metodológico"
             >
-              Códice Metodológico y Fuentes Oficiales ↗
+              Códice Metodológico y Fuentes Oficiales
             </button>
           )}
         </div>

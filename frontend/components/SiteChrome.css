@@ -435,9 +435,7 @@
   }
 
   .mi-brand__subtitle {
-    font-size: 9px !important;
-    line-height: 1.15 !important;
-    white-space: normal !important;
+    display: none !important;
   }
 }
   .auros-footer__top {
@@ -1138,13 +1136,13 @@ main.editorial-page:not(.editorial-page--methodology) { padding-bottom: 40px !im
    Paso 1: Cabecera, Pastilla de Estado y Fuentes & Metodología
    ========================================================================== */
 
-/* Alineación exacta de cabecera con el contenido (panel lateral y mapas) */
+/* Alineación exacta de cabecera con el contenido (mismo color unificado en todo el sitio) */
 .v2-root .site-header-container,
 .v2-root .mi-header-container {
-  background: rgba(10, 42, 79, 0.85) !important;
+  background: rgba(2, 20, 43, 0.94) !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
-  backdrop-filter: blur(12px) !important;
-  -webkit-backdrop-filter: blur(12px) !important;
+  backdrop-filter: blur(16px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(140%) !important;
 }
 
 .v2-root .site-header,

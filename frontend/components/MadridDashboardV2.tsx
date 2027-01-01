@@ -8,7 +8,7 @@ import dynamic from 'next/dynamic';
 import ChartJS from 'chart.js/auto';
 import ChartDataLabels from 'chartjs-plugin-datalabels';
 import { cssColorResolverPlugin, colorWithAlpha, resolveCssColor } from '../lib/colors';
-import { Activity, ArrowUpRight, Building2, ChevronDown, Compass, HelpCircle, Home, Info, RotateCw, Settings, SlidersHorizontal, Tag, X } from 'lucide-react';
+import { Activity, Building2, ChevronDown, Compass, HelpCircle, Home, Info, RotateCw, Settings, SlidersHorizontal, Tag, X } from 'lucide-react';
 import './MadridDashboardV2.css';
 import './TrustArchitecture.css';
 import { TrustTelemetryBadge } from './TrustTelemetryBadge';
@@ -5390,7 +5390,6 @@ const MadridDashboardV2: React.FC = () => {
                                   }}
                                 >
                                   <span>¿Decidir entre estas dos zonas? [Ver balance Alquilar vs. Comprar]</span>
-                                  <ArrowUpRight size={14} />
                                 </button>
                               )}
                               <button
@@ -5504,7 +5503,6 @@ const MadridDashboardV2: React.FC = () => {
               <div style={{ marginTop: '20px' }}>
                 <Link href="/madrid/veredicto" className="v2-mobile-verdict-cta">
                   <span>¿Es buen precio? Analiza un anuncio</span>
-                  <ArrowUpRight size={15} aria-hidden="true" />
                 </Link>
               </div>
             )}

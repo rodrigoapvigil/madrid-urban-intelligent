@@ -1,14 +1,18 @@
 .contact-page-shell {
   position: relative;
   isolation: isolate;
+  display: flex;
+  flex-direction: column;
   min-height: 100vh;
   overflow: clip;
   background: transparent;
 }
 
 .contact-page {
-  min-height: 100vh;
-  padding: 28px 32px 88px;
+  flex: 1 0 auto;
+  display: flex;
+  align-items: center;
+  padding: 24px 24px 40px;
   background: transparent;
   color: #E6F0FA;
 }

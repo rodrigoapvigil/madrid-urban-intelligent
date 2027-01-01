@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import type { ReactNode } from 'react';
-import { ArrowUpRight, ChevronDown, Compass, Linkedin, X } from 'lucide-react';
+import { ChevronDown, Compass, Linkedin, X } from 'lucide-react';
 import './TrustArchitecture.css';
 import { PRICE_ANALYSIS_LABEL } from '../lib/product-copy';
 
@@ -78,8 +78,9 @@ export function SiteHeader({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
-  const effectiveCtaHref = ctaHref || (activePath === '/madrid' ? '/madrid/veredicto' : '/contacto');
-  const effectiveCtaText = ctaText || (activePath === '/madrid' ? PRICE_ANALYSIS_LABEL : 'Colabora con nosotros');
+  const isContact = activePath === '/contacto';
+  const effectiveCtaHref = ctaHref || (isContact ? '/madrid' : '/contacto');
+  const effectiveCtaText = ctaText || (isContact ? 'Explorar precios de Madrid' : 'Colabora con nosotros');
 
   return (
     <>
@@ -91,13 +92,13 @@ export function SiteHeader({
         )}
         <header className={`mi-header site-header${appearance === 'aurora' ? ' site-header--aurora' : ''}${compactBrand ? ' site-header--compact-brand' : ''}${isScrolled ? ' is-scrolled' : ''}`} role="banner">
         {/* Brand: Logo + Title */}
-        <Link href="/" className="mi-brand site-brand" aria-label={compactBrand ? 'DMIYC, inicio' : 'DMIYC - Datos de Mercado Inmobiliario y Cierres'}>
+        <Link href="/" className="mi-brand site-brand" aria-label="DMIYC - Datos de Mercado Inmobiliario y Cierres">
           <span className="mi-brand__mark">
             <Image src="/dmiyc-logo-glow-transparent.webp" alt="DMIYC" width={40} height={40} priority unoptimized />
           </span>
           <span className="mi-brand__text">
             <strong className="mi-brand__acronym">DMIYC</strong>
-            {!compactBrand && !isScrolled && <small className="mi-brand__subtitle">DATOS DE MERCADO INMOBILIARIO Y CIERRES</small>}
+            <small className="mi-brand__subtitle">DATOS DE MERCADO INMOBILIARIO Y CIERRES</small>
           </span>
         </Link>
 
@@ -242,7 +243,6 @@ export function SiteHeader({
                 onClick={() => setIsMobileMenuOpen(false)}
               >
                 <span>PLATAFORMA</span>
-                <ArrowUpRight size={18} className="mi-mobile-drawer__link-arrow" aria-hidden="true" />
               </Link>
               <Link
                 href="/#impacto"
@@ -250,7 +250,6 @@ export function SiteHeader({
                 onClick={() => setIsMobileMenuOpen(false)}
               >
                 <span>A QUIÉN AYUDA</span>
-                <ArrowUpRight size={18} className="mi-mobile-drawer__link-arrow" aria-hidden="true" />
               </Link>
               <Link
                 href="/madrid/chat"
@@ -258,7 +257,6 @@ export function SiteHeader({
                 onClick={() => setIsMobileMenuOpen(false)}
               >
                 <span>AMBI (AGENTE IA)</span>
-                <ArrowUpRight size={18} className="mi-mobile-drawer__link-arrow" aria-hidden="true" />
               </Link>
               <Link
                 href="/madrid/veredicto"
@@ -266,7 +264,6 @@ export function SiteHeader({
                 onClick={() => setIsMobileMenuOpen(false)}
               >
                 <span>{PRICE_ANALYSIS_LABEL.toLocaleUpperCase('es-ES')}</span>
-                <ArrowUpRight size={18} className="mi-mobile-drawer__link-arrow" aria-hidden="true" />
               </Link>
               <Link
                 href="/madrid"
@@ -274,7 +271,6 @@ export function SiteHeader({
                 onClick={() => setIsMobileMenuOpen(false)}
               >
                 <span>CUADRO DE MANDO</span>
-                <ArrowUpRight size={18} className="mi-mobile-drawer__link-arrow" aria-hidden="true" />
               </Link>
               {onOpenMethodology ? (
                 <button
@@ -343,7 +339,7 @@ export function SiteHeader({
   );
 }
 
-export function SiteFooter() {
+export function SiteFooter({ hideContactCta = false }: { hideContactCta?: boolean }) {
   return (
     <footer className="auros-footer" aria-label="Pie de página">
       <div className="auros-footer__inner">
@@ -354,12 +350,14 @@ export function SiteFooter() {
               Haciendo transparente<br />el mercado de Madrid
             </h2>
           </div>
-          <div className="auros-footer__cta-wrap">
-            <span className="auros-footer__cta-label">Conecta con el proyecto</span>
-            <Link href="/contacto" prefetch={false} className="auros-footer__cta-button">
-              CONTACTAR
-            </Link>
-          </div>
+          {!hideContactCta && (
+            <div className="auros-footer__cta-wrap">
+              <span className="auros-footer__cta-label">Conecta con el proyecto</span>
+              <Link href="/contacto" prefetch={false} className="auros-footer__cta-button">
+                CONTACTAR
+              </Link>
+            </div>
+          )}
         </div>
 
         {/* Fila central: Enlaces horizontales + Redes sociales */}
@@ -396,7 +394,7 @@ export function SiteFooter() {
             PROYECTO PERSONAL E INDEPENDIENTE.<br />NO ES UNA PLATAFORMA DEL AYUNTAMIENTO DE MADRID NI CUENTA CON SU AVAL.<br />NO CONSTITUYE ASESORAMIENTO FINANCIERO, DE INVERSIÓN NI INMOBILIARIO.
           </span>
           <span className="auros-footer__copyright">
-            © 2026 DMIYC
+            © {new Date().getFullYear()} DMIYC
           </span>
         </div>
       </div>

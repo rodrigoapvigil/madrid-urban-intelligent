@@ -15,10 +15,14 @@ export default function ContactPage() {
   return (
     <div className="contact-page-shell">
       <BackgroundAurora />
-      <SiteHeader activePath="/contacto" ctaText="Volver al dashboard" ctaHref="/madrid" appearance="aurora" />
+      <SiteHeader activePath="/contacto" appearance="aurora" />
       <main className="contact-page">
         <div className="contact-page__inner">
-          <Link className="contact-page__back" href="/" aria-label="Volver al inicio">↖</Link>
+          <nav className="editorial-breadcrumbs editorial-breadcrumbs--dark" aria-label="Migas de pan">
+            <Link href="/">Inicio</Link>
+            <span aria-hidden="true">/</span>
+            <span>Contacto</span>
+          </nav>
           <section className="contact-layout" aria-labelledby="contact-title">
             <div className="contact-intro">
             <p className="contact-card__eyebrow">HABLEMOS</p>
@@ -31,7 +35,7 @@ export default function ContactPage() {
           </section>
         </div>
       </main>
-      <SiteFooter />
+      <SiteFooter hideContactCta />
     </div>
   );
 }

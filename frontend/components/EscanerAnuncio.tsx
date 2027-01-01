@@ -855,7 +855,7 @@ export default function EscanerAnuncio() {
 
   return (
     <>
-      <SiteHeader activePath="/madrid/escaner" ctaText="Ver dashboard" ctaHref="/madrid" />
+      <SiteHeader activePath="/madrid/escaner" />
       <main className="editorial-page">
         <div className="editorial-page__inner">
           <p className="editorial-page__eyebrow">100 % en tu navegador · sin subir imágenes</p>

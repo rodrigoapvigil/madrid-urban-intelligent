@@ -611,3 +611,108 @@ body:has(.editorial-page--methodology) {
 .editorial-page__table th { padding: 10px 12px; border-bottom: 1px solid rgba(186, 204, 214, .3); color: #FFFFFF; text-align: left; }
 .editorial-page__table td { padding: 10px 12px; border-bottom: 1px solid rgba(186, 204, 214, .14); color: #FFFFFF; }
 .editorial-page__table tr:last-child td { border-bottom: 0; }
+
+/* Migas de pan en páginas interiores */
+.editorial-breadcrumbs {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+  font-size: 13px;
+  color: #B8CBD5;
+}
+.editorial-breadcrumbs a {
+  color: #38BDF8;
+  text-decoration: none;
+  font-weight: 500;
+}
+.editorial-breadcrumbs a:hover {
+  text-decoration: underline;
+}
+.editorial-breadcrumbs span[aria-hidden="true"] {
+  opacity: 0.55;
+}
+.editorial-breadcrumbs--dark {
+  margin-bottom: 20px;
+}
+
+/* Tarjeta propia para tabla de errores en Metodología */
+.methodology-error-card {
+  margin-top: 2.5rem;
+  padding: 24px;
+  border-radius: 18px;
+  background: rgba(7, 25, 50, 0.85);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  box-shadow: 0 14px 36px rgba(0, 12, 28, 0.35);
+}
+.methodology-error-card__header {
+  margin-bottom: 16px;
+}
+.methodology-error-card__header h3 {
+  margin: 0 0 6px;
+  font-size: 1.08rem;
+  color: #FFFFFF;
+}
+.methodology-error-card__header p {
+  margin: 0;
+  font-size: 0.88rem;
+  color: #94A3B8;
+  text-align: left;
+}
+.methodology-error-card__table-wrap {
+  overflow-x: auto;
+}
+.methodology-error-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+  color: #E2E8F0;
+}
+.methodology-error-table thead th {
+  padding: 10px 12px;
+  text-align: left;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #7DD3FC;
+  border-bottom: 1px solid rgba(56, 189, 248, 0.3);
+}
+.methodology-error-table tbody td {
+  padding: 12px;
+  text-align: left;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+}
+.methodology-error-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+@media (max-width: 650px) {
+  .methodology-error-card {
+    padding: 16px;
+  }
+  .methodology-error-table thead {
+    display: none;
+  }
+  .methodology-error-table tbody tr {
+    display: block;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.22);
+  }
+  .methodology-error-table tbody tr:last-child {
+    border-bottom: 0;
+  }
+  .methodology-error-table tbody td {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 5px 0;
+    border-bottom: 0;
+    font-size: 0.88rem;
+  }
+  .methodology-error-table tbody td::before {
+    content: attr(data-label);
+    font-weight: 600;
+    color: #7DD3FC;
+  }
+}

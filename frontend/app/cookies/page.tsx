@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { SiteFooter, SiteHeader } from '../../components/SiteChrome';
 import '../editorial.css';
 
@@ -13,6 +14,11 @@ export default function CookiesPage() {
     <>
       <SiteHeader />
       <main className="editorial-page"><div className="editorial-page__inner">
+        <nav className="editorial-breadcrumbs" aria-label="Migas de pan">
+          <Link href="/">Inicio</Link>
+          <span aria-hidden="true">/</span>
+          <span>Cookies</span>
+        </nav>
         <p className="editorial-page__eyebrow">Transparencia y gestión del navegador</p>
         <h1>Política de Cookies</h1>
         <p className="editorial-page__lead">Última actualización: <strong>27 de diciembre de 2026</strong>.</p>
