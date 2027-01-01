@@ -49,7 +49,6 @@ export default function MethodologyPage() {
           </section>
           <section className="methodology-facts" aria-labelledby="methodology-facts-title">
             <div className="methodology-facts__heading">
-              <span className="editorial-page__eyebrow">Cómo leer el resultado</span>
               <h2 id="methodology-facts-title">Tres reglas antes de interpretar una cifra.</h2>
             </div>
             <div className="methodology-facts__grid">
