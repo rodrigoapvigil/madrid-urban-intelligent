@@ -1,0 +1,349 @@
+{
+  "run_id": "simple_20270101T202915Z",
+  "max_obs_ym": 202611,
+  "target_end_ym": 202705,
+  "total_rows": 4620,
+  "hist_rows": 2892,
+  "proj_rows": 1728,
+  "eval_metrics": [
+    {
+      "operacion": "venta",
+      "nivel": "barrio",
+      "horizonte_h": 1,
+      "n": 1337,
+      "mae": 66.0606,
+      "mape_pct": 1.2342,
+      "q90_pct": 2.82,
+      "q95_pct": 3.53
+    },
+    {
+      "operacion": "venta",
+      "nivel": "barrio",
+      "horizonte_h": 2,
+      "n": 1332,
+      "mae": 106.0728,
+      "mape_pct": 2.0092,
+      "q90_pct": 4.56,
+      "q95_pct": 5.77
+    },
+    {
+      "operacion": "venta",
+      "nivel": "barrio",
+      "horizonte_h": 3,
+      "n": 1330,
+      "mae": 142.9955,
+      "mape_pct": 2.7232,
+      "q90_pct": 6.2,
+      "q95_pct": 7.69
+    },
+    {
+      "operacion": "venta",
+      "nivel": "barrio",
+      "horizonte_h": 6,
+      "n": 1320,
+      "mae": 243.0735,
+      "mape_pct": 4.7002,
+      "q90_pct": 10.87,
+      "q95_pct": 13.36
+    },
+    {
+      "operacion": "venta",
+      "nivel": "distrito",
+      "horizonte_h": 1,
+      "n": 231,
+      "mae": 42.4545,
+      "mape_pct": 0.8142,
+      "q90_pct": 1.78,
+      "q95_pct": 2.34
+    },
+    {
+      "operacion": "venta",
+      "nivel": "distrito",
+      "horizonte_h": 2,
+      "n": 231,
+      "mae": 75.2641,
+      "mape_pct": 1.3858,
+      "q90_pct": 2.87,
+      "q95_pct": 3.69
+    },
+    {
+      "operacion": "venta",
+      "nivel": "distrito",
+      "horizonte_h": 3,
+      "n": 231,
+      "mae": 107.9567,
+      "mape_pct": 2.0032,
+      "q90_pct": 4.2,
+      "q95_pct": 4.76
+    },
+    {
+      "operacion": "venta",
+      "nivel": "distrito",
+      "horizonte_h": 6,
+      "n": 231,
+      "mae": 148.9048,
+      "mape_pct": 2.7827,
+      "q90_pct": 6.25,
+      "q95_pct": 7.23
+    },
+    {
+      "operacion": "alquiler",
+      "nivel": "barrio",
+      "horizonte_h": 1,
+      "n": 1064,
+      "mae": 0.2776,
+      "mape_pct": 1.3549,
+      "q90_pct": 3.03,
+      "q95_pct": 3.91
+    },
+    {
+      "operacion": "alquiler",
+      "nivel": "barrio",
+      "horizonte_h": 2,
+      "n": 1051,
+      "mae": 0.4063,
+      "mape_pct": 1.9866,
+      "q90_pct": 4.16,
+      "q95_pct": 5.17
+    },
+    {
+      "operacion": "alquiler",
+      "nivel": "barrio",
+      "horizonte_h": 3,
+      "n": 1042,
+      "mae": 0.4941,
+      "mape_pct": 2.4174,
+      "q90_pct": 5.19,
+      "q95_pct": 6.13
+    },
+    {
+      "operacion": "alquiler",
+      "nivel": "barrio",
+      "horizonte_h": 6,
+      "n": 1043,
+      "mae": 0.6421,
+      "mape_pct": 3.1062,
+      "q90_pct": 6.09,
+      "q95_pct": 7.55
+    },
+    {
+      "operacion": "alquiler",
+      "nivel": "distrito",
+      "horizonte_h": 1,
+      "n": 230,
+      "mae": 0.1824,
+      "mape_pct": 0.9311,
+      "q90_pct": 2.05,
+      "q95_pct": 2.92
+    },
+    {
+      "operacion": "alquiler",
+      "nivel": "distrito",
+      "horizonte_h": 2,
+      "n": 230,
+      "mae": 0.268,
+      "mape_pct": 1.3394,
+      "q90_pct": 2.79,
+      "q95_pct": 3.47
+    },
+    {
+      "operacion": "alquiler",
+      "nivel": "distrito",
+      "horizonte_h": 3,
+      "n": 230,
+      "mae": 0.3429,
+      "mape_pct": 1.7037,
+      "q90_pct": 3.47,
+      "q95_pct": 4.18
+    },
+    {
+      "operacion": "alquiler",
+      "nivel": "distrito",
+      "horizonte_h": 6,
+      "n": 230,
+      "mae": 0.5511,
+      "mape_pct": 2.6851,
+      "q90_pct": 4.8,
+      "q95_pct": 5.31
+    }
+  ],
+  "band_summary": [
+    {
+      "operacion": "venta",
+      "nivel": "barrio",
+      "horizonte_h": 1,
+      "mes_destino": "2026-12",
+      "n_zonas": 125,
+      "hw90_pct": 2.82,
+      "hw95_pct": 3.53,
+      "ancho_95_eur": 405.56,
+      "fuente": "conformal_empirico"
+    },
+    {
+      "operacion": "venta",
+      "nivel": "barrio",
+      "horizonte_h": 3,
+      "mes_destino": "2027-02",
+      "n_zonas": 125,
+      "hw90_pct": 6.2,
+      "hw95_pct": 7.69,
+      "ancho_95_eur": 881.89,
+      "fuente": "conformal_empirico"
+    },
+    {
+      "operacion": "venta",
+      "nivel": "barrio",
+      "horizonte_h": 6,
+      "mes_destino": "2027-05",
+      "n_zonas": 125,
+      "hw90_pct": 10.87,
+      "hw95_pct": 13.36,
+      "ancho_95_eur": 1531.88,
+      "fuente": "conformal_empirico"
+    },
+    {
+      "operacion": "venta",
+      "nivel": "distrito",
+      "horizonte_h": 1,
+      "mes_destino": "2026-12",
+      "n_zonas": 21,
+      "hw90_pct": 1.78,
+      "hw95_pct": 2.34,
+      "ancho_95_eur": 266.86,
+      "fuente": "conformal_empirico"
+    },
+    {
+      "operacion": "venta",
+      "nivel": "distrito",
+      "horizonte_h": 3,
+      "mes_destino": "2027-02",
+      "n_zonas": 21,
+      "hw90_pct": 4.2,
+      "hw95_pct": 4.76,
+      "ancho_95_eur": 544.04,
+      "fuente": "conformal_empirico"
+    },
+    {
+      "operacion": "venta",
+      "nivel": "distrito",
+      "horizonte_h": 6,
+      "mes_destino": "2027-05",
+      "n_zonas": 21,
+      "hw90_pct": 6.25,
+      "hw95_pct": 7.23,
+      "ancho_95_eur": 825.66,
+      "fuente": "conformal_empirico"
+    },
+    {
+      "operacion": "alquiler",
+      "nivel": "barrio",
+      "horizonte_h": 1,
+      "mes_destino": "2026-12",
+      "n_zonas": 121,
+      "hw90_pct": 3.03,
+      "hw95_pct": 3.91,
+      "ancho_95_eur": 1.63,
+      "fuente": "conformal_empirico"
+    },
+    {
+      "operacion": "alquiler",
+      "nivel": "barrio",
+      "horizonte_h": 3,
+      "mes_destino": "2027-02",
+      "n_zonas": 121,
+      "hw90_pct": 5.19,
+      "hw95_pct": 6.13,
+      "ancho_95_eur": 2.59,
+      "fuente": "conformal_empirico"
+    },
+    {
+      "operacion": "alquiler",
+      "nivel": "barrio",
+      "horizonte_h": 6,
+      "mes_destino": "2027-05",
+      "n_zonas": 121,
+      "hw90_pct": 6.1,
+      "hw95_pct": 7.55,
+      "ancho_95_eur": 3.19,
+      "fuente": "conformal_empirico"
+    },
+    {
+      "operacion": "alquiler",
+      "nivel": "distrito",
+      "horizonte_h": 1,
+      "mes_destino": "2026-12",
+      "n_zonas": 21,
+      "hw90_pct": 2.04,
+      "hw95_pct": 2.92,
+      "ancho_95_eur": 1.23,
+      "fuente": "conformal_empirico"
+    },
+    {
+      "operacion": "alquiler",
+      "nivel": "distrito",
+      "horizonte_h": 3,
+      "mes_destino": "2027-02",
+      "n_zonas": 21,
+      "hw90_pct": 3.48,
+      "hw95_pct": 4.19,
+      "ancho_95_eur": 1.79,
+      "fuente": "conformal_empirico"
+    },
+    {
+      "operacion": "alquiler",
+      "nivel": "distrito",
+      "horizonte_h": 6,
+      "mes_destino": "2027-05",
+      "n_zonas": 21,
+      "hw90_pct": 4.81,
+      "hw95_pct": 5.32,
+      "ancho_95_eur": 2.27,
+      "fuente": "conformal_empirico"
+    }
+  ],
+  "invariants": {
+    "all_pass": true,
+    "checks": [
+      {
+        "check": "01_sin_duplicados_clave",
+        "status": "PASS",
+        "detail": "duplicados=0"
+      },
+      {
+        "check": "02_proyeccion_sin_real",
+        "status": "PASS",
+        "detail": "filas=0"
+      },
+      {
+        "check": "03_historico_sin_predicho",
+        "status": "PASS",
+        "detail": "filas=0"
+      },
+      {
+        "check": "04_proyeccion_sin_nulos",
+        "status": "PASS",
+        "detail": "nulos=0"
+      },
+      {
+        "check": "05_predicho_positivo",
+        "status": "PASS",
+        "detail": "no_positivos=0"
+      },
+      {
+        "check": "06_orden_intervalos_95_90_pred",
+        "status": "PASS",
+        "detail": "checked=1728 filas"
+      },
+      {
+        "check": "07_banda_venta_ensancha_con_h",
+        "status": "PASS",
+        "detail": "h=1:3.53% -> h=3:7.69% -> h=6:13.36%"
+      },
+      {
+        "check": "08_fact_operacion_intacta",
+        "status": "PASS",
+        "detail": "rows=12684 hash_match=True"
+      }
+    ]
+  }
+}

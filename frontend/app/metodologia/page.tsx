@@ -16,9 +16,9 @@ const METHODOLOGY_ASSETS = [
   ['02-transformacion', '02 · Transformación', 'Limpieza, normalización territorial y homogeneización de formatos.'],
   ['03-carga', '03 · Carga', 'Las observaciones reales se almacenan en el DataMart histórico.'],
   ['04-entrenamiento-mayo', '04 · Entrenamiento base', 'Primeros cortes con históricos hasta 2025 y seguimiento de marzo y junio 2026.'],
-  ['05-entrenamiento-septiembre', '05 · Reentrenamiento noviembre 2026', 'Reentrenamiento XGBoost con la Nueva Serie homogénea hasta noviembre de 2026.'],
-  ['06-validacion', '06 · Validación ciega', 'Evaluación sobre octubre y noviembre de 2026 sin fuga de datos (MAPE 0,8 %–1,9 %).'],
-  ['07-datamart', '07 · Histórico real', 'La base analítica no guarda predicciones ni sobrescribe observaciones.'],
+  ['05-entrenamiento-septiembre', '05 · Modelado simple y sin fuga', 'Sustitución de árboles en nivel por persistencia (naive_last), drift_3m acotado en venta y Ridge (alpha=10) en alquiler a 2–3 meses.'],
+  ['06-validacion', '06 · Validación rodante estricta', 'Evaluación en 11 meses de 2026 (h=1) y 9 meses (h=3): MAPE 0,8 %–1,4 % en h=1 con intervalos conformales empíricos (90 % / 95 %).'],
+  ['07-datamart', '07 · Histórico y proyecciones separados', 'Fact_Operacion solo almacena observaciones reales; Fact_Prediccion se guarda aparte y sincronizada 1:1 con predictions.csv (es_proyeccion=0/1).'],
   ['08-rag', '08 · Memoria RAG', 'Documentos y conocimiento contrastado convertidos en memoria vectorial.'],
   ['09-ambi', '09 · AMBI', 'El agente conversacional responde usando el contexto recuperado del proyecto.'],
 ] as const;
@@ -70,14 +70,14 @@ export default function MethodologyPage() {
                 <span>03</span>
                 <h3>Validación y límites</h3>
                 <p>
-                  Error validado a horizonte de 2 meses (octubre-noviembre 2026, sin fuga de datos): <strong>{MODEL_VALIDATION_METRICS.barrio.venta.maeLabel}</strong> en venta y <strong>{MODEL_VALIDATION_METRICS.barrio.alquiler.maeLabel}</strong> en alquiler por barrio ({MODEL_VALIDATION_METRICS.distrito.venta.maeLabel} / {MODEL_VALIDATION_METRICS.distrito.alquiler.maeLabel} por distrito). El error crece en horizontes largos; no es tasación.
+                  Error validado en auditoría rodante a h=1 ({MODEL_VALIDATION_METRICS.periodo}, sin fuga de datos): <strong>{MODEL_VALIDATION_METRICS.barrio.venta.maeLabel}</strong> ({MODEL_VALIDATION_METRICS.barrio.venta.mapeLabel}) en venta y <strong>{MODEL_VALIDATION_METRICS.barrio.alquiler.maeLabel}</strong> ({MODEL_VALIDATION_METRICS.barrio.alquiler.mapeLabel}) en alquiler por barrio ({MODEL_VALIDATION_METRICS.distrito.venta.maeLabel} / {MODEL_VALIDATION_METRICS.distrito.alquiler.maeLabel} por distrito). Publicamos hasta <strong>{MODEL_VALIDATION_METRICS.horizontePublicado}</strong> ({MODEL_VALIDATION_METRICS.horizonteAltaFiabilidad} con alta fiabilidad); no es tasación.
                 </p>
               </article>
             </div>
             <div className="methodology-error-card">
               <div className="methodology-error-card__header">
-                <h3>Tabla de error en validación ciega ({MODEL_VALIDATION_METRICS.periodo})</h3>
-                <p>Horizonte T+1 / T+2 · {MODEL_VALIDATION_METRICS.notaExplicativa}</p>
+                <h3>Tabla de error en validación rodante ({MODEL_VALIDATION_METRICS.periodo})</h3>
+                <p>Horizonte h=1 · {MODEL_VALIDATION_METRICS.intervaloTipo} · {MODEL_VALIDATION_METRICS.notaExplicativa}</p>
               </div>
               <div className="methodology-error-card__table-wrap">
                 <table className="methodology-error-table">
@@ -88,7 +88,7 @@ export default function MethodologyPage() {
                       <th>Error medio (MAE)</th>
                       <th>Error relativo (MAPE)</th>
                       <th>Muestra (N)</th>
-                      <th>Periodo ciego</th>
+                      <th>Banda 95 % (h=1 / h=3 / h=6)</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -98,7 +98,7 @@ export default function MethodologyPage() {
                       <td data-label="MAE">{MODEL_VALIDATION_METRICS.distrito.venta.maeLabel}</td>
                       <td data-label="MAPE">{MODEL_VALIDATION_METRICS.distrito.venta.mapeLabel}</td>
                       <td data-label="Muestra">{MODEL_VALIDATION_METRICS.distrito.venta.n}</td>
-                      <td data-label="Periodo">{MODEL_VALIDATION_METRICS.periodo}</td>
+                      <td data-label="Banda 95 %">{MODEL_VALIDATION_METRICS.distrito.venta.banda95H1} / {MODEL_VALIDATION_METRICS.distrito.venta.banda95H3} / {MODEL_VALIDATION_METRICS.distrito.venta.banda95H6}</td>
                     </tr>
                     <tr>
                       <td data-label="Nivel">Distrito</td>
@@ -106,7 +106,7 @@ export default function MethodologyPage() {
                       <td data-label="MAE">{MODEL_VALIDATION_METRICS.distrito.alquiler.maeLabel}</td>
                       <td data-label="MAPE">{MODEL_VALIDATION_METRICS.distrito.alquiler.mapeLabel}</td>
                       <td data-label="Muestra">{MODEL_VALIDATION_METRICS.distrito.alquiler.n}</td>
-                      <td data-label="Periodo">{MODEL_VALIDATION_METRICS.periodo}</td>
+                      <td data-label="Banda 95 %">{MODEL_VALIDATION_METRICS.distrito.alquiler.banda95H1} / {MODEL_VALIDATION_METRICS.distrito.alquiler.banda95H3} / {MODEL_VALIDATION_METRICS.distrito.alquiler.banda95H6}</td>
                     </tr>
                     <tr>
                       <td data-label="Nivel">Barrio</td>
@@ -114,7 +114,7 @@ export default function MethodologyPage() {
                       <td data-label="MAE">{MODEL_VALIDATION_METRICS.barrio.venta.maeLabel}</td>
                       <td data-label="MAPE">{MODEL_VALIDATION_METRICS.barrio.venta.mapeLabel}</td>
                       <td data-label="Muestra">{MODEL_VALIDATION_METRICS.barrio.venta.n}</td>
-                      <td data-label="Periodo">{MODEL_VALIDATION_METRICS.periodo}</td>
+                      <td data-label="Banda 95 %">{MODEL_VALIDATION_METRICS.barrio.venta.banda95H1} / {MODEL_VALIDATION_METRICS.barrio.venta.banda95H3} / {MODEL_VALIDATION_METRICS.barrio.venta.banda95H6}</td>
                     </tr>
                     <tr>
                       <td data-label="Nivel">Barrio</td>
@@ -122,7 +122,7 @@ export default function MethodologyPage() {
                       <td data-label="MAE">{MODEL_VALIDATION_METRICS.barrio.alquiler.maeLabel}</td>
                       <td data-label="MAPE">{MODEL_VALIDATION_METRICS.barrio.alquiler.mapeLabel}</td>
                       <td data-label="Muestra">{MODEL_VALIDATION_METRICS.barrio.alquiler.n}</td>
-                      <td data-label="Periodo">{MODEL_VALIDATION_METRICS.periodo}</td>
+                      <td data-label="Banda 95 %">{MODEL_VALIDATION_METRICS.barrio.alquiler.banda95H1} / {MODEL_VALIDATION_METRICS.barrio.alquiler.banda95H3} / {MODEL_VALIDATION_METRICS.barrio.alquiler.banda95H6}</td>
                     </tr>
                   </tbody>
                 </table>

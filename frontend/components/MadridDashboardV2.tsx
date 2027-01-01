@@ -3178,7 +3178,7 @@ const MadridDashboardV2: React.FC = () => {
                           <div className="v2-rent-main-value">
                             {isKpiFetching ? (
                               <span className="v2-kpi-shimmer v2-kpi-shimmer--hero" aria-label="Calculando métrica principal" />
-                            ) : (kpiData.sin_muestra || kpiData.p_m2 === null || kpiData.p_m2 === undefined) ? (
+                            ) : (kpiData.sin_muestra || kpiData.p_m2 === null || kpiData.p_m2 === undefined || Number(kpiData.p_m2) <= 0) ? (
                               <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
                                 <strong style={{ fontSize: '1.25rem', lineHeight: 1.2 }}>Sin muestra suficiente</strong>
                                 {Number(kpiData.district_ref_m2) > 0 && (
@@ -3334,14 +3334,28 @@ const MadridDashboardV2: React.FC = () => {
                     {(() => {
                       const invRatio = isNetYieldActive && netYieldValue !== null ? Number(netYieldValue) : Number(kpiData.p_m2);
                       const invPercent = Number.isFinite(invRatio) && invRatio > 0 ? toPercent(invRatio) : 0;
+                      const noSample = Boolean(kpiData.sin_muestra) || kpiData.p_m2 === null || kpiData.p_m2 === undefined || Number(kpiData.p_m2) <= 0;
                       return (
                         <>
                           <div className="v2-val">
-                            {activeProfile.id === 'inversion'
+                            {noSample ? (
+                              <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                                <span style={{ fontSize: '1.05rem', lineHeight: 1.2 }}>Sin muestra suficiente</span>
+                                {Number(kpiData.district_ref_m2) > 0 && (
+                                  <span style={{ fontSize: '0.78rem', color: '#94A3B8', fontWeight: 500 }}>
+                                    Ref. {kpiData.district_name || 'distrito'}: {activeProfile.id === 'inversion'
+                                      ? `${toPercent(Number(kpiData.district_ref_m2)).toFixed(2).replace('.', ',')} %`
+                                      : (activeProfile.id === 'compra' || activeProfile.id === 'venta')
+                                        ? formatCurrencyInt(kpiData.district_ref_m2, ' €/m²')
+                                        : formatCurrencyDec(kpiData.district_ref_m2, 2, ' €/m²')}
+                                  </span>
+                                )}
+                              </div>
+                            ) : activeProfile.id === 'inversion'
                               ? (invPercent > 0 ? formatSpanishPercentage(invPercent, 2, false) : '—')
                               : formatCurrencyDec(kpiData.p_m2, 2, '€/m²')}
                           </div>
-                          {(kpiData.is_prediction || isProjectionPeriod) && Number(kpiData.p_m2) > 0 && (
+                          {!noSample && (kpiData.is_prediction || isProjectionPeriod) && Number(kpiData.p_m2) > 0 && (
                             <ConfidenceIntervalBadge
                               centralValue={activeProfile.id === 'inversion' ? invPercent : Number(kpiData.p_m2)}
                               unit={activeProfile.id === 'inversion' ? '%' : '€/m²'}
@@ -3368,7 +3382,9 @@ const MadridDashboardV2: React.FC = () => {
                       />
                     </div>
                     <div className="v2-val">
-                      {formatCurrencyInt(kpiData.p_vivienda, activeProfile.id === 'alquiler' ? '€/mes' : '€')}
+                      {(kpiData.sin_muestra || kpiData.p_vivienda === null || kpiData.p_vivienda === undefined || Number(kpiData.p_vivienda) <= 0)
+                        ? 'Sin muestra suficiente'
+                        : formatCurrencyInt(kpiData.p_vivienda, activeProfile.id === 'alquiler' ? '€/mes' : '€')}
                     </div>
                   </div>
 

@@ -65,7 +65,7 @@ export default function AboutPage() {
             </p>
             <ul>
               <li><strong>Cuadro de Precios de Edificación y Urbanización (madrid.es):</strong> Base técnica para proyectos de obra municipal y presupuestos de construcción, complementada por la Base de Precios de la Construcción de la Comunidad de Madrid.</li>
-              <li><strong>Series de operaciones de vivienda (DMIYC):</strong> Datos abiertos del Ayuntamiento de Madrid, Comunidad de Madrid e INE agregados por mes, distrito y barrio hasta junio de 2026.</li>
+              <li><strong>Series de operaciones de vivienda (DMIYC):</strong> Datos abiertos del Ayuntamiento de Madrid, Comunidad de Madrid e INE agregados por mes, distrito y barrio hasta noviembre de 2026 (con proyección calibrada a 6 meses, diciembre de 2026 a mayo de 2027).</li>
               <li><strong>Consulta directa sin descargas técnicas:</strong> Explora el <Link href="/madrid/barrios">índice de barrios y 21 distritos</Link> o abre el <Link href="/madrid">cuadro de mando interactivo</Link>.</li>
             </ul>
           </section>

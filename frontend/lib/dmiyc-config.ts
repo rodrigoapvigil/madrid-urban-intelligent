@@ -98,23 +98,27 @@ export const TERRITORIAL_COVERAGE = {
 } as const;
 
 /**
- * Métricas únicas de validación temporal ciega (oct–nov 2026, entrenamiento <= 2026-09,
- * inferencia recursiva T+1/T+2 sin fuga de datos sobre la Nueva Serie 2023-01..2026-11).
- * Fuente: lab_reentrenamiento_2026_11/outputs/metrics_summary_2026_11.json
+ * Métricas únicas de validación temporal rodante estricta (h=1: 11 meses 2026-01..2026-11;
+ * h=3: 9 meses 2026-03..2026-11) sobre la Nueva Serie 2023-01..2026-11.
+ * Fuente: analisis_auditoria_2027/outputs/benchmark_rolling.csv y
+ *         data/forecast_metrics.json (intervalos conformales empíricos rodantes).
  */
 export const MODEL_VALIDATION_METRICS = {
-  periodo: 'Oct–Nov 2026',
-  entrenamientoHasta: '2026-09',
-  algoritmo: 'XGBoost',
+  periodo: 'Ene–Nov 2026 (validación rodante h=1 / h=3)',
+  entrenamientoHasta: '2026-11',
+  algoritmo: 'Persistencia (naive_last), drift_3m y Ridge (alpha=10)',
+  horizontePublicado: '2026-12 a 2027-05 (h=6)',
+  horizonteAltaFiabilidad: '2026-12 a 2027-02 (h=3)',
+  intervaloTipo: 'Intervalos conformales empíricos rodantes (90 % / 95 %)',
   notaExplicativa:
-    'Validación temporal ciega recursiva a horizonte corto de 2 meses (T+1 oct. y T+2 nov. 2026) con modelo entrenado hasta septiembre de 2026 sobre las series 0504030000154 (venta) y 0504030000215 (alquiler) del Ayuntamiento de Madrid / Idealista (precios de oferta). El error medido corresponde únicamente a este horizonte de 2 meses: en proyecciones más largas (por ejemplo hacia 2027) la incertidumbre y el error esperado crecen progresivamente.',
+    'Auditoría temporal rodante estricta sin fuga de datos ni variables contemporáneas (2026-01..2026-11). En horizonte h=1 ningún modelo de árboles (XGBoost/LightGBM) superó de forma estadísticamente significativa a repetir el último valor observado (naive_last). En alquiler a h=3, Ridge lineal (B2_spatial) ganó 9/9 meses en barrio frente a naive_last. Las antiguas bandas fijas ±15 % fueron sustituidas por intervalos conformales empíricos que crecen con el horizonte (h=1..6).',
   distrito: {
-    venta: { mae: 47.92, maeLabel: '47,9 €/m²', mape: 0.87, mapeLabel: '0,87 %', n: 42 },
-    alquiler: { mae: 0.25, maeLabel: '0,25 €/m²', mape: 1.26, mapeLabel: '1,26 %', n: 41 },
+    venta: { mae: 42.45, maeLabel: '42,5 €/m²', mape: 0.81, mapeLabel: '0,81 %', n: 231, modelo: 'naive_last (h=1) / drift_3m (h=2..3)', banda95H1: '±2,34 %', banda95H3: '±4,76 %', banda95H6: '±7,23 %' },
+    alquiler: { mae: 0.18, maeLabel: '0,18 €/m²', mape: 0.93, mapeLabel: '0,93 %', n: 230, modelo: 'naive_last (h=1) / Ridge B0 (h=2..3)', banda95H1: '±2,92 %', banda95H3: '±4,19 %', banda95H6: '±5,32 %' },
   },
   barrio: {
-    venta: { mae: 87.63, maeLabel: '87,6 €/m²', mape: 1.62, mapeLabel: '1,62 %', n: 238 },
-    alquiler: { mae: 0.40, maeLabel: '0,40 €/m²', mape: 1.84, mapeLabel: '1,84 %', n: 178 },
+    venta: { mae: 66.06, maeLabel: '66,1 €/m²', mape: 1.23, mapeLabel: '1,23 %', n: 1337, modelo: 'naive_last', banda95H1: '±3,53 %', banda95H3: '±7,69 %', banda95H6: '±13,36 %' },
+    alquiler: { mae: 0.28, maeLabel: '0,28 €/m²', mape: 1.35, mapeLabel: '1,35 %', n: 1064, modelo: 'naive_last (h=1) / Ridge B2 (h=2..3)', banda95H1: '±3,91 %', banda95H3: '±6,13 %', banda95H6: '±7,55 %' },
   },
 } as const;
 

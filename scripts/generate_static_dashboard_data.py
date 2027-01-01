@@ -77,9 +77,10 @@ def write_json(path: Path, payload: Any) -> int:
 
 
 def main() -> None:
+    preserve = {"context-territories.json"}
     if OUT_DIR.exists():
         for p in sorted(OUT_DIR.rglob("*"), reverse=True):
-            if p.is_file():
+            if p.is_file() and p.name not in preserve:
                 p.unlink()
     OUT_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -222,12 +223,27 @@ def main() -> None:
                 },
             )
 
+    forecast_meta: dict[str, Any] = {}
+    fm_path = ROOT / "data" / "forecast_metrics.json"
+    if fm_path.exists():
+        try:
+            forecast_meta = json.loads(fm_path.read_text(encoding="utf-8"))
+        except Exception:
+            forecast_meta = {}
+
     total_bytes = sum(file_sizes.values())
     manifest = {
-        "version": f"{FECHA_CORTE_OBSERVADO}.1",
+        "version": f"{FECHA_CORTE_OBSERVADO}.2",
+        "schema_version": "2.0-simple-conformal",
         "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "fecha_corte_observado": FECHA_CORTE_OBSERVADO,
         "fecha_inicio_proyeccion": FECHA_INICIO_PROYECCION,
+        "horizonte_publicado": "2026-12..2027-05 (h=6)",
+        "horizonte_alta_fiabilidad": "2026-12..2027-02 (h=3)",
+        "modelo_venta": "naive_last (barrio) / drift_3m acotado h<=3 (distrito)",
+        "modelo_alquiler": "naive_last (h=1) / Ridge alpha=10 B2_spatial barrio y B0_lags distrito (h=2..3)",
+        "intervalo_tipo": "conformal_empirico_rodante_90_95",
+        "run_id": forecast_meta.get("run_id"),
         "years": years,
         "profiles": list(PROFILE_CONFIG.keys()),
         "file_count": len(file_sizes),

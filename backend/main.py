@@ -234,6 +234,14 @@ def get_kpis(
     p_m2, p_vivienda, v_mes, v_tri, v_anual, renta_media, sup_media, p_vivienda_venta, esfuerzo, estado, is_pred, rentabilidad, transactions = data.get_kpi_data(
         year, month, op, district, barrio
     )
+    sin_muestra = bool(p_m2 is None or (float(p_m2) <= 0))
+    district_name = None
+    district_ref_m2 = None
+    if sin_muestra:
+        p_m2 = None
+        p_vivienda = None
+        estado = "Sin muestra suficiente"
+        district_name, district_ref_m2 = data.get_district_ref_for_kpi(year, month, op, district, barrio)
     return {
         "precio_m2": p_m2,
         "precio_vivienda": p_vivienda,
@@ -245,12 +253,15 @@ def get_kpis(
         "p_vivienda_venta": p_vivienda_venta,
         # Mantener ambos nombres para compatibilidad con clientes antiguos,
         # pero exponer la métrica con el significado correcto según la operación.
-        "esfuerzo_alquiler": esfuerzo if op.lower() == "alquiler" else None,
-        "esfuerzo_compra": esfuerzo if op.lower() != "alquiler" else None,
+        "esfuerzo_alquiler": esfuerzo if (op.lower() == "alquiler" and not sin_muestra) else None,
+        "esfuerzo_compra": esfuerzo if (op.lower() != "alquiler" and not sin_muestra) else None,
         "estado_mercado": estado,
         "is_prediction": is_pred,
         "rentabilidad": rentabilidad,
-        "transacciones": transactions
+        "transacciones": transactions,
+        "sin_muestra": sin_muestra,
+        "district_name": district_name,
+        "district_ref_m2": district_ref_m2,
     }
 
 @app.get("/api/series")

@@ -28,6 +28,11 @@ def _get_predictions_df():
             _predictions_df['id_distrito'] = _predictions_df['id_distrito'].astype(int)
             _predictions_df['anio'] = _predictions_df['anio'].astype(int)
             _predictions_df['mes'] = _predictions_df['mes'].astype(int)
+            # Filtro defensivo: nunca mezclar observaciones reales dentro del DataFrame de proyecciones.
+            if 'es_proyeccion' in _predictions_df.columns:
+                _predictions_df = _predictions_df[_predictions_df['es_proyeccion'] == 1].copy()
+            elif 'precio_m2_predicho' in _predictions_df.columns:
+                _predictions_df = _predictions_df[_predictions_df['precio_m2_predicho'].notna()].copy()
             return _predictions_df
         except Exception as e:
             print("Error loading predictions.csv:", e)
@@ -532,6 +537,61 @@ def _get_price_for_period(year, month_id, op, district, barrio):
     return 0.0
 
 
+def get_district_ref_for_kpi(anio: int, mes: str, op: str, distrito: str = "Todos", barrio: str = "Todos"):
+    """Devuelve (nombre_distrito, valor_ref_m2) del distrito padre para zonas sin muestra."""
+    if not os.path.exists(DB_PATH):
+        return None, None
+    month_id = MONTH_IDS.get(mes, 1)
+    op_l = _clean_op(op)
+    real_op = "alquiler" if op_l == "inversion" else op_l
+    val_col = "rentabilidad_bruta" if op_l == "inversion" else "precio_m2"
+    conn = _conn()
+    try:
+        dist_name = None
+        if barrio and barrio != "Todos":
+            row = conn.execute(
+                """
+                SELECT d.nombre, d.id_distrito
+                FROM Dim_Barrio b
+                JOIN Dim_Distrito d ON b.id_distrito = d.id_distrito
+                WHERE b.nombre = ? AND b.id_barrio != -1
+                LIMIT 1
+                """,
+                (str(barrio),),
+            ).fetchone()
+            if row:
+                dist_name, dist_id = row[0], row[1]
+            else:
+                return None, None
+        elif distrito and distrito != "Todos":
+            row = conn.execute(
+                "SELECT nombre, id_distrito FROM Dim_Distrito WHERE nombre = ? LIMIT 1",
+                (str(distrito),),
+            ).fetchone()
+            if row:
+                dist_name, dist_id = row[0], row[1]
+            else:
+                return None, None
+        else:
+            return None, None
+
+        ref = conn.execute(
+            f"""
+            SELECT AVG(f.{val_col})
+            FROM Fact_Operacion f
+            JOIN Dim_Tiempo t ON f.id_tiempo = t.id_tiempo
+            WHERE t.anio = ? AND t.mes = ? AND f.tipo_operacion = ? AND f.id_distrito = ? AND f.id_barrio = -1
+            """,
+            (int(anio), int(month_id), real_op, int(dist_id)),
+        ).fetchone()
+        ref_val = float(ref[0]) if ref and ref[0] is not None and ref[0] > 0 else None
+        return dist_name, ref_val
+    except Exception:
+        return None, None
+    finally:
+        conn.close()
+
+
 def get_kpi_data(anio: int, mes: str, op: str, distrito: str = "Todos", barrio: str = "Todos"):
     """Retorna (precio_m2, precio_vivienda, var_mensual, var_trimestral, var_anual, renta_media, sup_media, p_vivienda_venta, esfuerzo_compra, estado_mercado, is_prediction, rentabilidad, transactions)."""
     if not os.path.exists(DB_PATH):
@@ -580,8 +640,32 @@ def get_kpi_data(anio: int, mes: str, op: str, distrito: str = "Todos", barrio: 
 
     try:
         res_df = pd.read_sql(q, conn, params=params)
-        
-        # FALLBACK A PREDICCIONES (Desde CSV)
+
+        # Si es consulta a nivel distrito y no hay filas de barrio ese mes,
+        # consultar la fila real agregada del distrito (id_barrio = -1) en Fact_Operacion.
+        if (res_df.empty or res_df.iloc[0]['p_m2'] is None) and (barrio == "Todos" or barrio == "") and (distrito != "Todos" and distrito != ""):
+            q_dist_row = f"""
+                SELECT AVG(f.{val_col}) as p_m2,
+                       AVG(f.precio_promedio_vivienda) as p_vivienda,
+                       AVG(d.renta_media_hogar) as r_m,
+                       AVG(f.variacion_mensual) as v_m,
+                       AVG(f.variacion_trimestral) as v_t,
+                       AVG(f.variacion_anual) as v_a,
+                       AVG(d.superficie_media_vivienda) as s_m,
+                       AVG(f.rentabilidad_bruta) as rentabilidad
+                FROM Fact_Operacion f
+                JOIN Dim_Tiempo t ON f.id_tiempo = t.id_tiempo
+                JOIN Dim_Distrito d ON f.id_distrito = d.id_distrito
+                WHERE t.anio = ? AND t.mes = ?
+                  AND f.tipo_operacion = ?
+                  AND f.id_barrio = -1
+                  AND d.nombre = ?
+            """
+            res_dist = pd.read_sql(q_dist_row, conn, params=params)
+            if not res_dist.empty and res_dist.iloc[0]['p_m2'] is not None:
+                res_df = res_dist
+
+        # FALLBACK A PREDICCIONES (Desde CSV, solo si hay proyeccion real con avg_p_m2 > 0)
         is_pred = False
         if (res_df.empty or res_df.iloc[0]['p_m2'] is None) and anio >= 2023:
             is_pred = True
@@ -621,7 +705,7 @@ def get_kpi_data(anio: int, mes: str, op: str, distrito: str = "Todos", barrio: 
                         avg_sup = float(df_dist_info.iloc[0]['avg_sup']) if df_dist_info.iloc[0]['avg_sup'] is not None else 90.0
                         avg_renta = float(df_dist_info.iloc[0]['avg_renta']) if df_dist_info.iloc[0]['avg_renta'] is not None else 40000.0
 
-                if True: # Always True to keep structure
+                if avg_p_m2 > 0: # Nunca inventar 0.0 si no hay proyeccion para ese mes/zona
                     v_m_val = 0.0
                     v_t_val = 0.0
                     v_a_val = 0.0
@@ -696,8 +780,8 @@ def get_kpi_data(anio: int, mes: str, op: str, distrito: str = "Todos", barrio: 
                         'rentabilidad': avg_rent_val
                     }])
 
-        if res_df.empty or res_df.iloc[0]['p_m2'] is None:
-            return 0, 0, 0, 0, 0, 0, 0, 0, 0, "N/A", False, 0.0
+        if res_df.empty or res_df.iloc[0]['p_m2'] is None or (res_df.iloc[0]['p_m2'] or 0) <= 0:
+            return None, None, None, None, None, 0.0, 0.0, None, None, "Sin muestra suficiente", False, 0.0, transactions
 
         res = res_df.iloc[0]
         p_m2 = res['p_m2'] or 0
