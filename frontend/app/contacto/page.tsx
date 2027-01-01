@@ -18,14 +18,13 @@ export default function ContactPage() {
       <SiteHeader activePath="/contacto" appearance="aurora" />
       <main className="contact-page">
         <div className="contact-page__inner">
-          <nav className="editorial-breadcrumbs editorial-breadcrumbs--dark" aria-label="Migas de pan">
-            <Link href="/">Inicio</Link>
-            <span aria-hidden="true">/</span>
-            <span>Contacto</span>
-          </nav>
           <section className="contact-layout" aria-labelledby="contact-title">
             <div className="contact-intro">
-            <p className="contact-card__eyebrow">HABLEMOS</p>
+            <nav className="editorial-breadcrumbs editorial-breadcrumbs--dark" aria-label="Migas de pan">
+              <Link href="/">Inicio</Link>
+              <span aria-hidden="true">·</span>
+              <span>Contacto</span>
+            </nav>
             <h1 id="contact-title">Contacto</h1>
             <p className="contact-card__intro">Cuéntanos cómo podemos colaborar o ayudarte.</p>
             </div>

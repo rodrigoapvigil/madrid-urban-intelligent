@@ -51,10 +51,9 @@ export default function PreguntasFrecuentesPage() {
         <div className="editorial-page__inner">
           <nav className="editorial-breadcrumbs" aria-label="Migas de pan">
             <Link href="/">Inicio</Link>
-            <span aria-hidden="true">/</span>
-            <span>Preguntas frecuentes</span>
+            <span aria-hidden="true">·</span>
+            <span>Preguntas frecuentes · Madrid {source_period}</span>
           </nav>
-          <p className="editorial-page__eyebrow">Preguntas frecuentes · Madrid {source_period}</p>
           <h1>Preguntas frecuentes sobre el mercado inmobiliario de Madrid y DMIYC</h1>
           <p className="editorial-page__lead">
             Respuestas directas basadas en los datos consolidados de los {distritos.length} distritos y {barrios.length} barrios de Madrid ({source_period}).

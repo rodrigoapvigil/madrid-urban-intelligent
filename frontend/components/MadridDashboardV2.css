@@ -6040,16 +6040,17 @@ body.v2-fullscreen-open footer { display: none !important; }
 /* Collapsible personal simulation accordion in KPI sidebar */
 .v2-root .v2-sim-accordion {
   flex: 0 0 auto;
-  border-radius: 12px;
-  background: rgba(2, 20, 43, 0.72);
-  border: 1px solid color-mix(in srgb, var(--v2-profile-color, #00F0FF) 35%, transparent);
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgba(8, 36, 70, 0.92), rgba(2, 20, 43, 0.94));
+  border: 1.5px solid color-mix(in srgb, var(--v2-profile-color, #00F0FF) 52%, transparent);
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--v2-profile-color, #00F0FF) 10%, transparent);
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .v2-root .v2-sim-accordion:hover,
 .v2-root .v2-sim-accordion.is-open {
-  border-color: color-mix(in srgb, var(--v2-profile-color, #00F0FF) 70%, transparent);
-  box-shadow: 0 4px 16px color-mix(in srgb, var(--v2-profile-color, #00F0FF) 12%, transparent);
+  border-color: color-mix(in srgb, var(--v2-profile-color, #00F0FF) 80%, transparent);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--v2-profile-color, #00F0FF) 16%, transparent);
 }
 
 .v2-root .v2-sim-accordion-trigger {
@@ -6058,13 +6059,13 @@ body.v2-fullscreen-open footer { display: none !important; }
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 10px 14px;
+  padding: 12px 14px;
   background: transparent;
   border: none;
-  border-radius: 11px;
-  color: #e2eff7;
-  font-size: 11.5px;
-  font-weight: 650;
+  border-radius: 12px;
+  color: #FFFFFF;
+  font-size: 13px;
+  font-weight: 700;
   text-align: left;
   cursor: pointer;
   transition: background 0.16s ease, color 0.16s ease;

@@ -761,11 +761,11 @@ const MadridDashboardV2: React.FC = () => {
   const [userInvDuration, setUserInvDuration] = useState<string>('');
   const [showInvSim, setShowInvSim] = useState<boolean>(false);
 
-  // Accordion states (closed by default to level sidebar with maps)
-  const [isPurchaseSimOpen, setIsPurchaseSimOpen] = useState<boolean>(false);
+  // Accordion states (calculators open by default so tools stand out immediately)
+  const [isPurchaseSimOpen, setIsPurchaseSimOpen] = useState<boolean>(true);
   const [isRentSimOpen, setIsRentSimOpen] = useState<boolean>(true);
-  const [isInvSimOpen, setIsInvSimOpen] = useState<boolean>(false);
-  const [isVentaMoreOpen, setIsVentaMoreOpen] = useState<boolean>(false);
+  const [isInvSimOpen, setIsInvSimOpen] = useState<boolean>(true);
+  const [isVentaMoreOpen, setIsVentaMoreOpen] = useState<boolean>(true);
 
   const [ltvPercent, setLtvPercent] = useState<number>(65);
   const [madridInvYield, setMadridInvYield] = useState<number>(0);

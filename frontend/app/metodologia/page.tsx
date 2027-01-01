@@ -35,14 +35,13 @@ export default function MethodologyPage() {
       <SiteHeader />
       <main className="editorial-page editorial-page--methodology">
         <div className="editorial-page__inner">
-          <nav className="editorial-breadcrumbs editorial-breadcrumbs--dark" aria-label="Migas de pan">
-            <Link href="/">Inicio</Link>
-            <span aria-hidden="true">/</span>
-            <span>Metodología</span>
-          </nav>
           <section className="methodology-gallery" aria-labelledby="methodology-gallery-title">
             <div className="methodology-gallery__intro">
-              <p className="editorial-page__eyebrow">La anatomía del proyecto</p>
+              <nav className="editorial-breadcrumbs editorial-breadcrumbs--dark" aria-label="Migas de pan">
+                <Link href="/">Inicio</Link>
+                <span aria-hidden="true">·</span>
+                <span>Metodología</span>
+              </nav>
               <h1 id="methodology-gallery-title">Nueve pasos, una misma trazabilidad.</h1>
               <p>Cada imagen representa una pieza concreta del recorrido: desde la fuente pública hasta una respuesta contextualizada de AMBI.</p>
             </div>

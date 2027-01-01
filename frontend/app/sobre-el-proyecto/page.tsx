@@ -17,10 +17,9 @@ export default function AboutPage() {
         <div className="editorial-page__inner">
           <nav className="editorial-breadcrumbs" aria-label="Migas de pan">
             <Link href="/">Inicio</Link>
-            <span aria-hidden="true">/</span>
+            <span aria-hidden="true">·</span>
             <span>Sobre el proyecto</span>
           </nav>
-          <p className="editorial-page__eyebrow">Sobre el proyecto</p>
           <h1>Una lectura objetiva y transparente del mercado de Madrid.</h1>
           <p className="editorial-page__lead">
             <strong>Datos de Mercado Inmobiliario y Cierres (DMIYC)</strong> es una plataforma analítica y de inteligencia territorial independiente concebida para erradicar las asimetrías de información que sufren los ciudadanos en el mercado inmobiliario madrileño. Integra series históricas oficiales, microdatos de transacciones consolidadas y modelización predictiva de machine learning para ofrecer una visión real de los 21 distritos y 131 barrios de la capital.
