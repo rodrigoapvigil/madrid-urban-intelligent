@@ -1962,3 +1962,32 @@ footer.auros-footer,
 @media (min-width: 1051px) {
   .mi-home .mi-hero-artwork__canvas { bottom: clamp(36px, 6vh, 72px); }
 }
+
+/* Tanda 9.11: desktop (>1024px) hero scale-up (+30% title, +18% subtitle, proportional CTA). */
+@media (min-width: 1025px) {
+  .mi-home .mi-hero__content {
+    width: min(1160px, calc(100% - 48px));
+    padding-top: clamp(24px, 3.2vh, 44px);
+  }
+  .mi-home .mi-hero h1 {
+    font-size: clamp(56px, 6.2vw, 88px);
+    line-height: 1.08;
+  }
+  .mi-home .mi-hero__lead {
+    max-width: 1120px;
+    margin-top: 22px;
+    font-size: clamp(19px, 1.55vw, 22px);
+    white-space: nowrap;
+  }
+  .mi-home .mi-hero__content .mi-hero__cta-main,
+  .mi-home .mi-hero__content .mi-button {
+    min-height: 58px;
+    margin-top: 30px;
+    padding-inline: 34px;
+    font-size: 15px;
+  }
+  .mi-home .mi-hero-artwork__canvas {
+    bottom: 0;
+    height: 56%;
+  }
+}
