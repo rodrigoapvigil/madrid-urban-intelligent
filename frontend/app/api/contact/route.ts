@@ -104,22 +104,8 @@ export async function POST(request: NextRequest) {
     message: string;
   };
 
-  const endpoint = process.env.CONTACT_ENDPOINT?.trim();
-  if (!endpoint) return jsonError('El envío de contacto no está configurado.', 503);
-  const recipient = process.env.CONTACT_TO?.trim();
-  if (!recipient || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipient)) {
-    return jsonError('El destinatario de contacto no está configurado.', 503);
-  }
-
-  let endpointUrl: URL;
-  try {
-    endpointUrl = new URL(endpoint);
-  } catch {
-    return jsonError('El envío de contacto no está configurado correctamente.', 503);
-  }
-  if (endpointUrl.protocol !== 'https:' && !(process.env.NODE_ENV !== 'production' && endpointUrl.hostname === 'localhost' && endpointUrl.protocol === 'http:')) {
-    return jsonError('El endpoint de contacto debe usar HTTPS.', 503);
-  }
+  const apiKey = process.env.BREVO_API_KEY?.trim();
+  if (!apiKey) return jsonError('El envío de contacto no está configurado.', 503);
 
   try {
     const name = contact.name.trim();
@@ -131,29 +117,27 @@ export async function POST(request: NextRequest) {
       `Motivo: ${contact.reason}`,
       `Nombre: ${name}`,
       `Email: ${email}`,
-      'Mensaje:',
-      message,
       ...(organization ? [`Organización: ${organization}`] : []),
       '',
-      'Origen: formulario de contacto de DMIYC (Datos de Mercado Inmobiliario y Cierres).',
+      'Mensaje:',
+      message,
+      '',
+      'Origen: formulario de contacto de DMIYC.',
     ].join('\n');
 
-    const response = await fetch(endpointUrl, {
+    const response = await fetch('https://api.brevo.com/v3/smtp/email', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        Accept: 'application/json',
+        'Content-Type': 'application/json',
+        'api-key': apiKey,
+      },
       body: JSON.stringify({
-        to: recipient,
-        fromName: 'DMIYC · Datos de Mercado Inmobiliario y Cierres',
-        replyTo: email,
+        sender: { name: 'DMIYC', email: 'alertas@dmiyc.com' },
+        to: [{ email: 'privacidad@dmiyc.com', name: 'DMIYC' }],
+        replyTo: { email, name },
         subject,
-        text,
-        name,
-        email,
-        organization,
-        reason: contact.reason,
-        message,
-        privacyAccepted: true,
-        source: 'DMIYC — Datos de Mercado Inmobiliario y Cierres',
+        textContent: text,
       }),
       signal: AbortSignal.timeout(10_000),
       cache: 'no-store',
